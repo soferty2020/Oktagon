@@ -4,6 +4,7 @@ import type { LinkedAthlete, UserProfile } from '@octagon/contracts';
 
 import { AuthGuard, CurrentUser, type AuthenticatedUser } from '../../shared/auth-stub';
 import { IdentityService } from './identity.service';
+import { AuthenticatedOnly } from '../../shared/route-access';
 
 /**
  * Эндпоинты текущего пользователя (docs/23-api-contract-plan.md).
@@ -14,6 +15,7 @@ import { IdentityService } from './identity.service';
 @ApiTags('identity')
 @ApiBearerAuth()
 @UseGuards(AuthGuard)
+@AuthenticatedOnly('профиль и спортсмены самого вызывающего: данные берутся по его id')
 @Controller()
 export class IdentityController {
   constructor(private readonly identity: IdentityService) {}
