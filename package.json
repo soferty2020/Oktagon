@@ -6,6 +6,7 @@
   "engines": {
     "node": ">=22"
   },
+  "packageManager": "pnpm@10.34.7",
   "scripts": {
     "build:packages": "pnpm --filter \"./packages/**\" build",
     "build": "pnpm build:packages && pnpm --filter @octagon/api build",
