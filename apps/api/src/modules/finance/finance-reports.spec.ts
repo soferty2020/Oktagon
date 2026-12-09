@@ -45,7 +45,9 @@ describe('FinanceService: отчёты', () => {
         ]),
       athleteIdsWithMembershipInMonth: jest
         .fn()
-        .mockResolvedValue([{ athleteId: 'athlete-1', joinedAt: new Date('2026-09-01'), leftAt: null }]),
+        .mockResolvedValue([
+          { athleteId: 'athlete-1', joinedAt: new Date('2026-09-01'), leftAt: null },
+        ]),
       hasGroupTrainingInMonth: jest.fn().mockResolvedValue(true),
       athleteIdsWithGroupTrainingInMonth: jest.fn().mockResolvedValue(['athlete-1']),
       listPeriodsForMonth: jest.fn().mockResolvedValue([period]),
@@ -65,15 +67,20 @@ describe('FinanceService: отчёты', () => {
           note: 'октябрь',
         },
       ]),
+      inTransaction: jest.fn((fn: () => Promise<unknown>) => fn()),
+      lockPeriod: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<FinanceRepository>;
 
     const freezes = { listFrozenAthleteIds: jest.fn().mockResolvedValue([]) };
     scope = {
-    assertAthleteAccess: jest.fn().mockResolvedValue({ allowed: true }),
-    // Отчёты проверяются без ограничения зоны доступа.
-    visibleAthleteIds: jest.fn().mockResolvedValue(null),
-  };
-    const audit = { recordSafely: jest.fn().mockResolvedValue(null) };
+      assertAthleteAccess: jest.fn().mockResolvedValue({ allowed: true }),
+      // Отчёты проверяются без ограничения зоны доступа.
+      visibleAthleteIds: jest.fn().mockResolvedValue(null),
+    };
+    const audit = {
+      record: jest.fn().mockResolvedValue(null),
+      recordSafely: jest.fn().mockResolvedValue(null),
+    };
     const debtRules = { getConfigForDate: jest.fn().mockResolvedValue(DEFAULT_DEBT_RULES) };
     const settings = { getClubProfile: jest.fn().mockResolvedValue({ paymentDueDay: null }) };
 
