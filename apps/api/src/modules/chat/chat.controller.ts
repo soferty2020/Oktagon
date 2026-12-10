@@ -27,6 +27,7 @@ import { AuthGuard, CurrentUser, type AuthenticatedUser } from '../../shared/aut
 import { PermissionsGuard } from '../../shared/permissions.guard';
 import { CreateConversationDto, ListMessagesQueryDto, SendMessageDto } from './chat.dto';
 import { ChatService } from './chat.service';
+import { AuthenticatedOnly } from '../../shared/route-access';
 
 /**
  * Диалоги: групповые чаты и личные переписки (BR-012, ADR-0011, ADR-0012).
@@ -46,6 +47,7 @@ import { ChatService } from './chat.service';
 @ApiTags('chat')
 @ApiBearerAuth()
 @UseGuards(AuthGuard, PermissionsGuard)
+@AuthenticatedOnly('диалоги по участию (ADR-0011): членство проверяет ChatService.requireAccess')
 @Controller('conversations')
 export class ChatController {
   constructor(private readonly chat: ChatService) {}
@@ -111,6 +113,7 @@ export class ChatController {
 @ApiTags('chat')
 @ApiBearerAuth()
 @UseGuards(AuthGuard, PermissionsGuard)
+@AuthenticatedOnly('удаление своего сообщения: участие и авторство проверяет ChatService')
 @Controller('messages')
 export class MessagesController {
   constructor(private readonly chat: ChatService) {}

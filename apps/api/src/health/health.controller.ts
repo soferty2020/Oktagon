@@ -1,9 +1,16 @@
 import { Controller, Get, HttpCode, HttpStatus, ServiceUnavailableException } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiServiceUnavailableResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 import { HealthService, type LivenessReport, type ReadinessReport } from './health.service';
+import { Public } from '../shared/route-access';
 
 @ApiTags('health')
+@Public('health-пробы оркестратора и мониторинга: без данных пользователей')
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}

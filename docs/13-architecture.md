@@ -30,3 +30,9 @@ Modular monolith для MVP.
 - permission checks выполняются на backend;
 - domain rules покрываются unit/integration tests;
 - внешние интеграции изолируются adapters/interfaces.
+- операция, которая проверяет инвариант и потом пишет (лимит возврата, итоги
+  периода), выполняется в одной транзакции вместе с аудитом:
+  `PrismaService.transaction()` кладёт клиент транзакции в async-контекст, и
+  репозитории получают его через `prisma.db` без передачи параметром. Деньги
+  одного расчётного периода меняются под блокировкой его строки
+  (`FinanceRepository.lockPeriod`, `SELECT … FOR UPDATE`) — #170.

@@ -40,15 +40,22 @@ describe('FinanceService: статус оплаты участника', () => {
       findPeriod: jest.fn().mockResolvedValue(period()),
       athleteIdsWithMembershipInMonth: jest
         .fn()
-        .mockResolvedValue([{ athleteId: 'athlete-1', joinedAt: new Date('2026-09-01'), leftAt: null }]),
+        .mockResolvedValue([
+          { athleteId: 'athlete-1', joinedAt: new Date('2026-09-01'), leftAt: null },
+        ]),
       listFrozenAthleteIds: jest.fn().mockResolvedValue([]),
       hasGroupTrainingInMonth: jest.fn().mockResolvedValue(true),
       athleteIdsWithGroupTrainingInMonth: jest.fn().mockResolvedValue(['athlete-1']),
+      inTransaction: jest.fn((fn: () => Promise<unknown>) => fn()),
+      lockPeriod: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<FinanceRepository>;
 
     const freezes = { listFrozenAthleteIds: jest.fn().mockResolvedValue([]) };
     scope = { assertAthleteAccess: jest.fn().mockResolvedValue({ allowed: true }) };
-    const audit = { recordSafely: jest.fn().mockResolvedValue(null) };
+    const audit = {
+      record: jest.fn().mockResolvedValue(null),
+      recordSafely: jest.fn().mockResolvedValue(null),
+    };
     const debtRules = { getConfigForDate: jest.fn().mockResolvedValue(DEFAULT_DEBT_RULES) };
     const settings = { getClubProfile: jest.fn().mockResolvedValue({ paymentDueDay: null }) };
 
@@ -71,7 +78,9 @@ describe('FinanceService: статус оплаты участника', () => {
   });
 
   it('частично: деньги были, но остаток больше допуска', async () => {
-    repository.findPeriod.mockResolvedValue(period({ paidAmount: 30000, status: 'PARTIALLY_PAID' }));
+    repository.findPeriod.mockResolvedValue(
+      period({ paidAmount: 30000, status: 'PARTIALLY_PAID' }),
+    );
 
     const status = await service.getAthletePaymentStatus('user-1', 'athlete-1', 2026, 10);
 
@@ -89,7 +98,10 @@ describe('FinanceService: статус оплаты участника', () => {
 
   it('не требуется: заморозка', async () => {
     const freezes = { listFrozenAthleteIds: jest.fn().mockResolvedValue(['athlete-1']) };
-    const audit = { recordSafely: jest.fn().mockResolvedValue(null) };
+    const audit = {
+      record: jest.fn().mockResolvedValue(null),
+      recordSafely: jest.fn().mockResolvedValue(null),
+    };
     const debtRules = { getConfigForDate: jest.fn().mockResolvedValue(DEFAULT_DEBT_RULES) };
     const settings = { getClubProfile: jest.fn().mockResolvedValue({ paymentDueDay: null }) };
 
@@ -152,7 +164,10 @@ describe('FinanceService: статус оплаты участника', () => {
   describe('срок оплаты', () => {
     it('показывает дату, если клуб задал срок', async () => {
       const settings = { getClubProfile: jest.fn().mockResolvedValue({ paymentDueDay: 10 }) };
-      const audit = { recordSafely: jest.fn().mockResolvedValue(null) };
+      const audit = {
+        record: jest.fn().mockResolvedValue(null),
+        recordSafely: jest.fn().mockResolvedValue(null),
+      };
       const debtRules = { getConfigForDate: jest.fn().mockResolvedValue(DEFAULT_DEBT_RULES) };
 
       service = new FinanceService(
@@ -174,7 +189,10 @@ describe('FinanceService: статус оплаты участника', () => {
     it('помечает просрочку, если срок прошел', async () => {
       // Декабрь 2020: срок давно прошел.
       const settings = { getClubProfile: jest.fn().mockResolvedValue({ paymentDueDay: 10 }) };
-      const audit = { recordSafely: jest.fn().mockResolvedValue(null) };
+      const audit = {
+        record: jest.fn().mockResolvedValue(null),
+        recordSafely: jest.fn().mockResolvedValue(null),
+      };
       const debtRules = { getConfigForDate: jest.fn().mockResolvedValue(DEFAULT_DEBT_RULES) };
 
       service = new FinanceService(
@@ -195,7 +213,10 @@ describe('FinanceService: статус оплаты участника', () => {
 
     it('оплаченный месяц не бывает просроченным', async () => {
       const settings = { getClubProfile: jest.fn().mockResolvedValue({ paymentDueDay: 10 }) };
-      const audit = { recordSafely: jest.fn().mockResolvedValue(null) };
+      const audit = {
+        record: jest.fn().mockResolvedValue(null),
+        recordSafely: jest.fn().mockResolvedValue(null),
+      };
       const debtRules = { getConfigForDate: jest.fn().mockResolvedValue(DEFAULT_DEBT_RULES) };
 
       service = new FinanceService(

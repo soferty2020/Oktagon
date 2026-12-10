@@ -31,6 +31,7 @@ import {
   RejectLinkRequestDto,
 } from './onboarding.dto';
 import { OnboardingService } from './onboarding.service';
+import { AuthenticatedOnly } from '../../shared/route-access';
 
 /**
  * Привязка родителя к ребёнку (ADR-0015).
@@ -47,6 +48,9 @@ export class OnboardingController {
   constructor(private readonly onboarding: OnboardingService) {}
 
   /** Родитель вводит код, который дал тренер или администратор. */
+  @AuthenticatedOnly(
+    'родитель привязывает ребёнка по одноразовому коду (ADR-0015): 8 символов из 31, хеш в БД',
+  )
   @Post('me/link-code')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Привязать ребёнка по коду' })
@@ -59,6 +63,7 @@ export class OnboardingController {
   }
 
   /** Родитель оставляет заявку, если кода нет. */
+  @AuthenticatedOnly('заявка родителя на привязку ребёнка (ADR-0015); решает администратор')
   @Post('me/link-requests')
   @ApiOperation({ summary: 'Оставить заявку на привязку' })
   @ApiCreatedResponse({ description: 'Заявка создана и ждёт решения администратора' })
@@ -70,6 +75,7 @@ export class OnboardingController {
   }
 
   /** Свои заявки: статус и причина отказа. */
+  @AuthenticatedOnly('свои заявки вызывающего: выборка по его id')
   @Get('me/link-requests')
   @ApiOperation({ summary: 'Мои заявки на привязку' })
   @ApiOkResponse({ description: 'Список заявок со статусами' })

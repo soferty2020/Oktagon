@@ -1,6 +1,23 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request } from 'express';
-import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { PermissionCode, TrialRequestStatus, type TrialRequestView } from '@octagon/contracts';
 
 import { AuthGuard, CurrentUser, type AuthenticatedUser } from '../../shared/auth-stub';
@@ -8,6 +25,7 @@ import { clientIp } from '../../shared/client-ip';
 import { PermissionsGuard, RequirePermissions } from '../../shared/permissions.guard';
 import { CreateTrialRequestDto, UpdateTrialRequestDto } from './trial-requests.dto';
 import { TrialRequestsService } from './trial-requests.service';
+import { Public } from '../../shared/route-access';
 
 /**
  * Публичная форма заявки (ADR-0013).
@@ -16,6 +34,7 @@ import { TrialRequestsService } from './trial-requests.service';
  * аккаунта. Защита — honeypot и лимит по IP в сервисе.
  */
 @ApiTags('trial-requests')
+@Public('публичная форма заявки (ADR-0013): honeypot и лимит по IP в сервисе')
 @Controller('trial-requests')
 export class PublicTrialRequestsController {
   constructor(private readonly requests: TrialRequestsService) {}
@@ -23,10 +42,7 @@ export class PublicTrialRequestsController {
   @Post()
   @ApiOperation({ summary: 'Оставить заявку на пробную тренировку (без авторизации)' })
   @ApiCreatedResponse({ description: 'Заявка принята' })
-  async create(
-    @Body() dto: CreateTrialRequestDto,
-    @Req() request: Request,
-  ): Promise<{ ok: true }> {
+  async create(@Body() dto: CreateTrialRequestDto, @Req() request: Request): Promise<{ ok: true }> {
     // `dto` уже содержит consent: DTO пропускает только `true`.
     await this.requests.submit({ ...dto, consent: dto.consent === true }, clientIp(request));
 

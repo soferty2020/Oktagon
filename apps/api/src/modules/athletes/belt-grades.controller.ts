@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swa
 import { BELT_GRADES, type BeltGradeView } from '@octagon/contracts';
 
 import { AuthGuard } from '../../shared/auth-stub';
+import { AuthenticatedOnly } from '../../shared/route-access';
 
 /**
  * Справочник поясов (K3, BR-015).
@@ -17,6 +18,7 @@ import { AuthGuard } from '../../shared/auth-stub';
 @ApiTags('belt-grades')
 @ApiBearerAuth()
 @UseGuards(AuthGuard)
+@AuthenticatedOnly('справочник поясов: общие данные без персональной информации')
 @Controller('belt-grades')
 export class BeltGradesController {
   @Get()
