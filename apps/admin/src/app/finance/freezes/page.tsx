@@ -80,7 +80,7 @@ export default async function FreezesPage({
       <AppShell user={user}>
         <PageHeader title="Заморозки" />
         <Notice tone="error">
-          Раздел доступен только с правом: {describePermission('freezes.view')} (BR-010). Права выдаются в разделе
+          Раздел доступен только с правом: {describePermission('freezes.view')}. Права выдаются в разделе
           «Пользователи».
         </Notice>
       </AppShell>
@@ -91,7 +91,7 @@ export default async function FreezesPage({
     <AppShell user={user}>
       <PageHeader
         title="Заморозки"
-        description="Заморозка — открытый период приостановления: начало и завершение можно внести задним числом (BR-005)."
+        description="Заморозка — открытый период приостановления: начало и завершение можно внести задним числом."
         actions={
           <Link href="/finance" className="text-sm text-muted hover:text-ink">
             ← Финансы
@@ -184,7 +184,7 @@ export default async function FreezesPage({
               )}
 
               <table className="mt-4 w-full text-left text-sm">
-                <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+                <thead className="border-b border-line text-xs font-medium text-muted">
                   <tr>
                     <th className="py-2">Начало</th>
                     <th className="py-2">Завершение</th>
@@ -232,7 +232,7 @@ export default async function FreezesPage({
         <div className="mt-6">
           <Notice>
             Выберите спортсмена, чтобы открыть или завершить заморозку. Заморозка освобождает от
-            задолженности только за месяц, который она накрывает (BR-004).
+            задолженности только за месяц, который она накрывает.
           </Notice>
         </div>
       ) : null}

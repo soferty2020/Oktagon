@@ -186,7 +186,7 @@ export default async function ReportsPage({
 
           {summaryOk.branches.length > 0 ? (
             <section className="mb-8">
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">
+              <h2 className="mb-3 text-[15px] font-semibold text-ink">
                 По филиалам
               </h2>
               <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
@@ -217,7 +217,7 @@ export default async function ReportsPage({
 
           {points.length > 0 ? (
             <section className="mb-8">
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">
+              <h2 className="mb-3 text-[15px] font-semibold text-ink">
                 Динамика за полгода
               </h2>
               <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
@@ -256,7 +256,7 @@ export default async function ReportsPage({
 
       {canSeeSports ? (
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">
+          <h2 className="mb-3 text-[15px] font-semibold text-ink">
             Спорт
           </h2>
           {eventRows.length === 0 && competitionRows.length === 0 ? (

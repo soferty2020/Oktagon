@@ -211,7 +211,7 @@ export default async function AttendancePage({
       {rows.length > 0 ? (
         <div className="overflow-x-auto rounded-card border border-line bg-white">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+            <thead className="border-b border-line text-xs font-medium text-muted">
               <tr>
                 <th className="px-4 py-3">Спортсмен</th>
                 <th className="px-4 py-3 text-right">Занятий</th>
@@ -255,7 +255,7 @@ export default async function AttendancePage({
 
       {selectedGroupName ? (
         <p className="mt-3 text-xs text-muted">
-          Группа «{selectedGroupName}», период {rangeFrom} — {rangeTo}. Процент считается от
+          Группа «{selectedGroupName}», период {isoToRu(rangeFrom)} — {isoToRu(rangeTo)}. Процент считается от
           отмеченных занятий: занятие без отметки не занижает показатель, а показывается отдельно.
         </p>
       ) : null}
@@ -311,4 +311,10 @@ function clubToday(): string {
   return new Intl.DateTimeFormat('sv-SE', {
     timeZone: process.env.CLUB_TIMEZONE ?? 'Asia/Almaty',
   }).format(new Date());
+}
+
+/** «2026-12-01» → «01.12.2026»: даты в интерфейсе — как в остальной админке (#220). */
+function isoToRu(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : value;
 }

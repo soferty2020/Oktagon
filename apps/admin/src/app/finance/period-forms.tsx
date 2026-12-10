@@ -203,7 +203,7 @@ export function PeriodRow({
           </span>
         ) : null}
         {period.fullyPaidMarkedAt ? (
-          <span className="text-xs text-emerald-700">отмечен вручную (BR-003)</span>
+          <span className="text-xs text-emerald-700">отмечен вручную</span>
         ) : null}
         {overpaid !== null ? (
           <span className="text-xs text-amber-700">
@@ -232,7 +232,7 @@ export function PeriodRow({
           ) : (
             <>
               <p className="mt-1 text-xs text-muted">
-                Лента целиком: поступления и возвраты. Зачтено = поступления − возвраты (ADR-0010).
+                Лента целиком: поступления и возвраты. Зачтено = поступления − возвраты.
               </p>
 
               <ul className="mt-2 flex flex-col gap-2">

@@ -97,7 +97,7 @@ export default async function FinancePage({
       <AppShell user={user}>
         <PageHeader title="Финансы" />
         <Notice tone="error">
-          Раздел доступен только с правом: {describePermission('payments.view')} (BR-010). Права выдаются в разделе
+          Раздел доступен только с правом: {describePermission('payments.view')}. Права выдаются в разделе
           «Пользователи».
         </Notice>
       </AppShell>
@@ -119,7 +119,7 @@ export default async function FinancePage({
     <AppShell user={user}>
       <PageHeader
         title="Финансы"
-        description={`Месяц: ${formatMonth(year, month)}. Выручка — по датам движений, задолженность — по расчетному месяцу (BR-004).`}
+        description={`Месяц: ${formatMonth(year, month)}. Выручка — по датам движений, задолженность — по расчетному месяцу.`}
         actions={
           <Link
             href={`/finance/debtors?${monthQuery(year, month)}`}
@@ -221,7 +221,7 @@ export default async function FinancePage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+              <thead className="border-b border-line text-xs font-medium text-muted">
                 <tr>
                   <th className="px-4 py-3">Зал</th>
                   <th className="px-4 py-3">Выручка</th>
@@ -296,7 +296,7 @@ export default async function FinancePage({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+            <thead className="border-b border-line text-xs font-medium text-muted">
               <tr>
                 <th className="px-4 py-3">Спортсмен</th>
                 <th className="px-4 py-3">Ожидается</th>
@@ -368,7 +368,7 @@ export default async function FinancePage({
 
       <section className="mt-6 rounded-card border border-line bg-white p-5">
         <h2 className="text-sm font-semibold text-ink">
-          Как считается задолженность (BR-004)
+          Как считается задолженность
         </h2>
         <p className="mt-1 text-sm text-muted">
           Спортсмен попадает в должники, только если он активен, месяц не отмечен оплаченным

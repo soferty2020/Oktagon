@@ -63,7 +63,7 @@ const CATEGORIES: readonly SettingsCategory[] = [
   },
   {
     title: 'Финансовые правила',
-    description: 'Правила расчёта задолженности. Действует BR-004 до утверждения новых.',
+    description: 'Правила расчёта задолженности. Пока новые не утверждены, действуют правила по умолчанию.',
     icon: 'sliders',
     href: '/settings/finance',
     superadminOnly: true,

@@ -5,6 +5,10 @@ import { Icon, type IconName } from '@/components/icons';
 import { MobileNav } from '@/components/mobile-nav';
 import { NavLink } from '@/components/nav-link';
 import type { CurrentUser } from '@/lib/server/session';
+import packageJson from '../../package.json';
+
+/** Версия из package.json админки, а не зашитая строка (#220). */
+const APP_VERSION = packageJson.version;
 
 /**
  * Разделы навигации.
@@ -97,8 +101,8 @@ const NAVIGATION: readonly {
  * пользователем.
  *
  * Сайдбар тёмный, чтобы рабочий интерфейс отличался от клиентского приложения.
- * Пункты идут без иконок: в макете их нет, а в двадцати строках иконки
- * превращались в шум. Ширина 248px — по макету.
+ * Пункты с иконками: в макете их нет, но владелец клуба решил их оставить
+ * (10.12.2026, #220) — по иконке раздел находится быстрее. Ширина 248px — по макету.
  */
 export function AppShell({ user, children }: { user: CurrentUser; children: React.ReactNode }) {
   const navigation = NAVIGATION.filter(
@@ -137,7 +141,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
           ))}
         </nav>
 
-        <div className="px-6 py-4 text-[11px] text-white/60">Версия 1.0.0</div>
+        <div className="px-6 py-4 text-[11px] text-white/60">Версия {APP_VERSION}</div>
       </aside>
 
       <div className="md:pl-[206px] xl:pl-[248px]">
