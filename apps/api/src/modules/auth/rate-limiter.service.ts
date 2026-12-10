@@ -15,11 +15,27 @@ export interface RateLimitResult {
 }
 
 /**
+ * Атомарный шаг окна (#175): счётчик + TTL одной операцией.
+ *
+ * TTL ставится на первой попытке окна — иначе окно продлевалось бы каждым
+ * запросом и никогда не закрывалось. Ключ без TTL (`TTL == -1`), оставшийся от
+ * прежней неатомарной реализации, получает TTL здесь же и перестаёт быть
+ * вечной блокировкой.
+ */
+const CONSUME_SCRIPT = `
+local count = redis.call('INCR', KEYS[1])
+if count == 1 or redis.call('TTL', KEYS[1]) == -1 then
+  redis.call('EXPIRE', KEYS[1], ARGV[1])
+end
+return { count, redis.call('TTL', KEYS[1]) }
+`;
+
+/**
  * Счетчик запросов в фиксированном окне на Redis.
  *
  * Реализует требование docs/15-security.md (rate limiting auth-эндпоинтов).
- * Фиксированное окно выбрано для MVP: `INCR` + `EXPIRE` — две команды без
- * транзакций, поэтому лимитер не станет узким местом и не требует Lua.
+ * Фиксированное окно выбрано для MVP. Шаг окна (`INCR` + `EXPIRE`) выполняется
+ * одним Lua-скриптом: так он атомарен и стоит один запрос к Redis (#175).
  *
  * Ключ строится по назначению и субъекту, например `ratelimit:auth:ip:<ip>`.
  */
@@ -62,14 +78,14 @@ export class RateLimiterService {
     const client = this.clientOverride ?? this.redis.client;
     const redisKey = `ratelimit:${key}`;
 
-    const count = await client.incr(redisKey);
-    if (count === 1) {
-      // TTL ставим только на первой попытке: иначе окно продлевалось бы
-      // каждым запросом и никогда не закрывалось.
-      await client.expire(redisKey, windowSeconds);
-    }
+    // INCR и EXPIRE — одним Lua-скриптом (#175): Redis выполняет его атомарно.
+    // Раньше это были две команды, и сбой между ними оставлял ключ без TTL —
+    // IP или email оказывался заблокирован навсегда.
+    const [count, ttl] = (await client.eval(CONSUME_SCRIPT, 1, redisKey, windowSeconds)) as [
+      number,
+      number,
+    ];
 
-    const ttl = await client.ttl(redisKey);
     const allowed = count <= max;
 
     return {
