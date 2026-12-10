@@ -196,7 +196,7 @@ class _ChatIcon extends StatelessWidget {
 
     return Badge(
       label: Text(unread > 9 ? '9+' : '$unread'),
-      backgroundColor: AppColors.accent,
+      backgroundColor: AppColors.accentFill,
       child: icon,
     );
   }

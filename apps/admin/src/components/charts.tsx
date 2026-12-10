@@ -80,7 +80,7 @@ export function PaidAgainstDebt({
         <div className="flex items-baseline justify-between gap-3">
           <dt className="text-muted">Задолженность</dt>
           <dd className="text-right">
-            <span className={debt > 0 ? 'font-semibold text-danger' : 'font-semibold text-ink'}>
+            <span className={debt > 0 ? 'font-semibold text-danger-text' : 'font-semibold text-ink'}>
               {debtText}
             </span>
             <span className="ml-2 text-xs text-muted">{debtPercent}%</span>

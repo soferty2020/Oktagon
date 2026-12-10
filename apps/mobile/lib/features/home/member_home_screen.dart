@@ -323,7 +323,7 @@ class _AthleteChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.accent : AppColors.surfaceMuted,
+      color: selected ? AppColors.accentFill : AppColors.surfaceMuted,
       borderRadius: BorderRadius.circular(AppRadius.pill),
       child: InkWell(
         onTap: onTap,
@@ -375,7 +375,7 @@ class _NextSessionCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.accent, Color(0xFFFF8A3D)],
+          colors: [AppColors.accentFill, Color(0xFFB24A00)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -532,7 +532,7 @@ class _QuickAction extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.accent,
+                            color: AppColors.accentFill,
                             borderRadius: BorderRadius.circular(AppRadius.chip),
                           ),
                           child: Text(

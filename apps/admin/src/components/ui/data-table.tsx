@@ -184,7 +184,7 @@ export function DataTable<T>({
                           } ${column.align === 'right' ? 'ml-auto' : ''}`}
                         >
                           {column.header}
-                          <span aria-hidden="true" className={isActive ? 'text-accent' : ''}>
+                          <span aria-hidden="true" className={isActive ? 'text-accent-text' : ''}>
                             {isActive ? (activeSort.direction === 'asc' ? '↑' : '↓') : '↕'}
                           </span>
                         </button>

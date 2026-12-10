@@ -100,7 +100,7 @@ export default async function AthletesPage({
 
       {!result.ok ? (
         <p
-          className="mt-4 rounded-card border border-line bg-white px-4 py-3 text-sm text-danger"
+          className="mt-4 rounded-card border border-line bg-white px-4 py-3 text-sm text-danger-text"
           role="alert"
         >
           {describeError(result.error)}

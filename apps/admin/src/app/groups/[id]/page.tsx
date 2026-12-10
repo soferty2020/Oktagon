@@ -326,7 +326,7 @@ export default async function GroupPage({
                             <input name="groupId" type="hidden" value={group.data.id} />
                             <input name="athleteId" type="hidden" value={athlete.id} />
                             <button
-                              className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent/90"
+                              className="rounded-md bg-accent-fill px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-text"
                               type="submit"
                             >
                               Добавить в группу

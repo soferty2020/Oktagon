@@ -170,7 +170,7 @@ export default async function ChatsPage({
 
                     <div className="shrink-0 text-right">
                       {conversation.unreadCount > 0 ? (
-                        <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-white">
+                        <span className="rounded-full bg-accent-fill px-2 py-0.5 text-xs text-white">
                           {conversation.unreadCount}
                         </span>
                       ) : null}

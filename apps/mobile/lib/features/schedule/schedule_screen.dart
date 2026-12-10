@@ -258,7 +258,7 @@ class _DateStrip extends StatelessWidget {
           final hasAny = hasSessions(date);
 
           return Material(
-            color: isSelected ? AppColors.accent : Colors.transparent,
+            color: isSelected ? AppColors.accentFill : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.control),
             child: InkWell(
               onTap: () => onSelect(date),
@@ -268,7 +268,7 @@ class _DateStrip extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.control),
-                  border: Border.all(color: isSelected ? AppColors.accent : AppColors.divider),
+                  border: Border.all(color: isSelected ? AppColors.accentFill : AppColors.divider),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

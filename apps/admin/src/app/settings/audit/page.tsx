@@ -154,7 +154,7 @@ export default async function AuditPage({
 
             <button
               type="submit"
-              className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white"
+              className="rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-white"
             >
               Показать
             </button>
@@ -208,7 +208,7 @@ export default async function AuditPage({
                         <td className="text-muted">{record.ipAddress ?? '—'}</td>
                         <td>
                           <details>
-                            <summary className="cursor-pointer text-xs text-accent">
+                            <summary className="cursor-pointer text-xs text-accent-text">
                               до/после
                             </summary>
                             <div className="mt-2 grid gap-2 text-xs">
@@ -238,7 +238,7 @@ export default async function AuditPage({
                 {result.data.nextCursor ? (
                   <Link
                     href={`/settings/audit?${nextPageQuery(params, result.data.nextCursor)}`}
-                    className="text-accent hover:underline"
+                    className="text-accent-text hover:underline"
                   >
                     Следующая страница →
                   </Link>

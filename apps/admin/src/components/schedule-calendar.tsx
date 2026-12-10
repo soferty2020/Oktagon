@@ -107,7 +107,7 @@ export function ScheduleCalendar({
               <Link
                 className={
                   view === 'month'
-                    ? 'bg-accent px-3 py-1 text-white'
+                    ? 'bg-accent-fill px-3 py-1 text-white'
                     : 'px-3 py-1 text-muted hover:bg-canvas'
                 }
                 href={withParams({ view: 'month', anchor })}
@@ -117,7 +117,7 @@ export function ScheduleCalendar({
               <Link
                 className={
                   view === 'week'
-                    ? 'bg-accent px-3 py-1 text-white'
+                    ? 'bg-accent-fill px-3 py-1 text-white'
                     : 'px-3 py-1 text-muted hover:bg-canvas'
                 }
                 href={withParams({ view: 'week', anchor })}

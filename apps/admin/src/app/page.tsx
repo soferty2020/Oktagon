@@ -220,7 +220,7 @@ export default async function DashboardPage() {
         actions={
           <Link
             href="/schedule/sessions"
-            className="inline-flex items-center gap-1.5 rounded-control bg-accent px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+            className="inline-flex items-center gap-1.5 rounded-control bg-accent-fill px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
           >
             <Icon name="plus" size={16} />
             Быстрое действие
@@ -242,7 +242,7 @@ export default async function DashboardPage() {
           </div>
 
           {attendanceByGroup.error ? (
-            <p className="text-sm text-danger">{attendanceByGroup.error}</p>
+            <p className="text-sm text-danger-text">{attendanceByGroup.error}</p>
           ) : (
             <ProgressList items={attendanceByGroup.items} />
           )}
@@ -254,13 +254,13 @@ export default async function DashboardPage() {
               <h2 className="text-sm font-semibold text-ink">
                 Финансы за {MONTH_NAMES[month - 1]} {year}
               </h2>
-              <Link href="/finance" className="text-xs text-accent hover:underline">
+              <Link href="/finance" className="text-xs text-accent-text hover:underline">
                 Открыть финансы →
               </Link>
             </div>
 
             {finance && !finance.ok ? (
-              <p className="text-sm text-danger">{describeError(finance.error)}</p>
+              <p className="text-sm text-danger-text">{describeError(finance.error)}</p>
             ) : (
               <PaidAgainstDebt
                 paid={received}
@@ -292,13 +292,13 @@ export default async function DashboardPage() {
       <section className="mt-4 rounded-card border border-line bg-white p-5">
         <div className="mb-4 flex items-baseline justify-between gap-2">
           <h2 className="text-sm font-semibold text-ink">Ближайшие тренировки</h2>
-          <Link href="/schedule" className="text-xs text-accent hover:underline">
+          <Link href="/schedule" className="text-xs text-accent-text hover:underline">
             Все
           </Link>
         </div>
 
         {!sessions.ok ? (
-          <p className="text-sm text-danger">{describeError(sessions.error)}</p>
+          <p className="text-sm text-danger-text">{describeError(sessions.error)}</p>
         ) : upcoming.length === 0 ? (
           <p className="text-sm text-muted">На неделю занятий не запланировано.</p>
         ) : (
@@ -364,7 +364,7 @@ function KpiCard({ label, value, note, href, accent = false }: KpiCardProps) {
       </div>
       <p
         className={
-          accent ? 'mt-3 text-3xl font-extrabold text-accent' : 'mt-3 text-3xl font-extrabold text-ink'
+          accent ? 'mt-3 text-3xl font-extrabold text-accent-text' : 'mt-3 text-3xl font-extrabold text-ink'
         }
       >
         {value}
