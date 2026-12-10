@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/club_clock.dart';
 import '../../design/tokens.dart';
 import '../attendance/attendance_repository.dart';
 import '../auth/auth_controller.dart';
@@ -522,7 +523,5 @@ class _ErrorView extends StatelessWidget {
   }
 }
 
-String _time(DateTime value) {
-  return '${value.hour.toString().padLeft(2, '0')}:'
-      '${value.minute.toString().padLeft(2, '0')}';
-}
+/// Время занятия по часам клуба, а не телефона (#218).
+String _time(DateTime value) => ClubClock.hhmm(value);
