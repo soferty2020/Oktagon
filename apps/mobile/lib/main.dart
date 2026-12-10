@@ -59,6 +59,8 @@ void main() {
   final client = RefreshingApiClient(
     inner: httpClient,
     onRefresh: authController.refreshSession,
+    // Токен всегда из текущей сессии: экраны могли запомнить устаревший (#193).
+    currentToken: () => authController.session?.accessToken,
   );
 
   // Посещаемость нужна и главной (сводка), и истории с предупреждением об

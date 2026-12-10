@@ -91,7 +91,12 @@ class AuthRepository {
   /// (401/400 на `/auth/refresh`). Временные сбои — сеть, таймаут, 5xx —
   /// пробрасываются: стирать токены из-за недоступного сервера значило бы
   /// разлогинивать человека в метро.
-  Future<AuthSession?> refresh(String refreshToken) async {
+  ///
+  /// [persist] = `false` оставляет хранилище нетронутым: и запись новой пары,
+  /// и очистку при отказе решает вызывающий код ([save], [discard]). Так
+  /// `AuthController` не даёт обновлению, завершившемуся после выхода,
+  /// вернуть токены в хранилище (#193).
+  Future<AuthSession?> refresh(String refreshToken, {bool persist = true}) async {
     try {
       final response = await _client.postJson(
         '/auth/refresh',
@@ -99,7 +104,9 @@ class AuthRepository {
       );
 
       final session = AuthSession.fromJson(response);
-      await _storage.write(_toStored(session));
+      if (persist) {
+        await _storage.write(_toStored(session));
+      }
       return session;
     } on ApiException catch (error) {
       if (!_isSessionRejected(error)) {
@@ -107,8 +114,29 @@ class AuthRepository {
       }
       // Подтверждённая недействительность: токены нужно убрать, иначе
       // приложение будет бесконечно пытаться обновиться при каждом запуске.
-      await _storage.clear();
+      if (persist) {
+        await _storage.clear();
+      }
       return null;
+    }
+  }
+
+  /// Сохраняет сессию, полученную через `refresh(persist: false)`.
+  Future<void> save(AuthSession session) => _storage.write(_toStored(session));
+
+  /// Стирает сохранённые токены после подтверждённого отказа сервера.
+  Future<void> discard() => _storage.clear();
+
+  /// Отзывает refresh-токен на сервере, не трогая хранилище.
+  ///
+  /// Нужен для пары, выданной уже после выхода: её никто не сохранит, и
+  /// оставлять её живой на сервере незачем. Ошибки не пробрасываются:
+  /// это уборка, а не действие пользователя.
+  Future<void> revoke(String refreshToken) async {
+    try {
+      await _client.postJson('/auth/logout', body: {'refreshToken': refreshToken});
+    } on ApiException {
+      // Не отозвали — токен истечёт сам.
     }
   }
 
