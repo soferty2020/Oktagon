@@ -265,6 +265,9 @@ model RefreshToken {
   tokenHash String    @unique @map("token_hash")
   expiresAt DateTime  @map("expires_at")
   revokedAt DateTime? @map("revoked_at")
+  /// Токен, выданный взамен при ротации (#169). Пусто у токенов, отозванных
+  /// выходом или массовым отзывом: им льготное окно повтора не положено.
+  replacedById String? @map("replaced_by_id") @db.Uuid
   createdAt DateTime  @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

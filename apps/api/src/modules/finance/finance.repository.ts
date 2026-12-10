@@ -72,6 +72,20 @@ export interface PaymentExportRecord {
  * без БД (docs/13-architecture.md).
  */
 export abstract class FinanceRepository {
+  /**
+   * Выполняет `fn` в одной транзакции (#170): все вызовы репозитория и аудита
+   * внутри неё атомарны.
+   */
+  abstract inTransaction<T>(fn: () => Promise<T>): Promise<T>;
+
+  /**
+   * Блокирует строку периода до конца транзакции (`SELECT … FOR UPDATE`).
+   *
+   * Операции с деньгами одного периода выполняются по очереди: проверки
+   * лимитов и пересчёт итогов видят результат предыдущей операции.
+   */
+  abstract lockPeriod(periodId: string): Promise<void>;
+
   abstract findPeriod(
     athleteId: string,
     year: number,
@@ -243,6 +257,15 @@ const PERIOD_SELECT = {
 export class PrismaFinanceRepository extends FinanceRepository {
   constructor(private readonly prisma: PrismaService) {
     super();
+  }
+
+  inTransaction<T>(fn: () => Promise<T>): Promise<T> {
+    return this.prisma.transaction(fn);
+  }
+
+  async lockPeriod(periodId: string): Promise<void> {
+    await this.prisma.db
+      .$queryRaw`SELECT id FROM membership_periods WHERE id = ${periodId}::uuid FOR UPDATE`;
   }
 
   async findPeriod(
@@ -540,7 +563,7 @@ export class PrismaFinanceRepository extends FinanceRepository {
     return session !== null;
   }
 
-/**
+  /**
    * Спортсмены, у групп которых были занятия в диапазоне.
    *
    * Пакетная замена `hasGroupTrainingInMonth` в цикле: один запрос на месяц

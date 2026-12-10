@@ -41,6 +41,7 @@ import {
   YearQueryDto,
 } from './finance.dto';
 import { FinanceService } from './finance.service';
+import { AuthenticatedOnly } from '../../shared/route-access';
 
 /**
  * Финансы: расчетные периоды и оплаты (эпик F).
@@ -358,6 +359,9 @@ export class FinanceSummaryController {
 @ApiTags('me')
 @ApiBearerAuth()
 @UseGuards(AuthGuard)
+@AuthenticatedOnly(
+  'статус оплаты своих детей: связь аккаунта со спортсменом проверяет ResourceScopeService',
+)
 @Controller('me/athletes')
 export class MePaymentStatusController {
   constructor(private readonly finance: FinanceService) {}

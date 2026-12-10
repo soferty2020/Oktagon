@@ -5,9 +5,11 @@ import {
   UnauthorizedException,
   createParamDecorator,
 } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import type { Request } from 'express';
 
 import { AccessTokenVerifier } from './access-token.verifier';
+import { PermissionResolver } from './permissions.guard';
 
 /**
  * Аутентифицированный пользователь запроса.
@@ -27,7 +29,12 @@ type RequestWithUser = Request & { user?: AuthenticatedUser };
 /** Проверяет access-токен из заголовка `Authorization: Bearer <token>`. */
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private readonly verifier: AccessTokenVerifier) {}
+  private resolver?: PermissionResolver;
+
+  constructor(
+    private readonly verifier: AccessTokenVerifier,
+    private readonly moduleRef: ModuleRef,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<RequestWithUser>();
@@ -43,8 +50,24 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException('Access-токен недействителен или истек');
     }
 
-    request.user = { id: payload.sub, email: payload.email, role: payload.role };
+    // Статус и роль — из базы, а не из токена (#174). Access-токен живёт до 15
+    // минут: без этой проверки заблокированный пользователь продолжал работать
+    // на маршрутах без `@RequirePermissions` (чаты, новости, `me/*`), пока
+    // токен не истечёт. `getRole` бросает USER_BLOCKED для заблокированного.
+    const role = await this.permissionResolver().getRole(payload.sub);
+
+    request.user = { id: payload.sub, email: payload.email, role };
     return true;
+  }
+
+  /**
+   * Источник прав живёт в IdentityModule, а AuthGuard — в глобальном
+   * TokenModule: прямая зависимость дала бы цикл модулей, поэтому резолвер
+   * берётся из контейнера при первом запросе.
+   */
+  private permissionResolver(): PermissionResolver {
+    this.resolver ??= this.moduleRef.get(PermissionResolver, { strict: false });
+    return this.resolver;
   }
 }
 

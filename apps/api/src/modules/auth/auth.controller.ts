@@ -8,6 +8,7 @@ import { AuthService } from './auth.service';
 import { LoginDto, LogoutDto, RefreshDto, RegisterDto } from './auth.dto';
 import { AcceptInviteCodeDto, AcceptInviteDto } from './invite.dto';
 import { InviteService } from './invite.service';
+import { Public } from '../../shared/route-access';
 
 /**
  * Аутентификация (docs/09-api.md, docs/23-api-contract-plan.md).
@@ -16,6 +17,9 @@ import { InviteService } from './invite.service';
  * email отдельно и требуют Redis (docs/15-security.md).
  */
 @ApiTags('auth')
+@Public(
+  'вход, регистрация, обновление и приглашения — до появления сессии; лимиты по IP и email в AuthService',
+)
 @Controller('auth')
 export class AuthController {
   constructor(
