@@ -20,6 +20,7 @@ import {
 import {
   type ConversationDetails,
   type ConversationView,
+  type DirectContactView,
   type MessageView,
 } from '@octagon/contracts';
 
@@ -57,6 +58,14 @@ export class ChatController {
   @ApiOkResponse({ description: 'Групповые чаты своих групп и личные переписки' })
   list(@CurrentUser() user: AuthenticatedUser): Promise<ConversationView[]> {
     return this.chat.list(user.id);
+  }
+
+  // Объявлен до `:id`: иначе `contacts` попадал бы в обработчик истории диалога.
+  @Get('contacts')
+  @ApiOperation({ summary: 'Тренеры, которым можно написать лично (BR-012)' })
+  @ApiOkResponse({ description: 'Свои тренеры (группы детей) первыми, затем остальные' })
+  contacts(@CurrentUser() user: AuthenticatedUser): Promise<DirectContactView[]> {
+    return this.chat.listContacts(user.id);
   }
 
   @Post()

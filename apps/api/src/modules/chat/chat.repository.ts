@@ -51,6 +51,13 @@ export interface DirectCandidateRecord {
   isActiveTrainer: boolean;
 }
 
+/** Тренер-собеседник для личного диалога (#195). */
+export interface DirectContactRecord {
+  userId: string;
+  displayName: string;
+  isMyTrainer: boolean;
+}
+
 export abstract class ChatRepository {
   abstract listConversationsForUser(userId: string): Promise<ConversationRecord[]>;
   abstract findConversation(id: string): Promise<ConversationRecord | null>;
@@ -92,6 +99,12 @@ export abstract class ChatRepository {
    * действующий профиль тренера. `null` — пользователя нет.
    */
   abstract findDirectCandidate(userId: string): Promise<DirectCandidateRecord | null>;
+
+  /**
+   * Действующие тренеры с активным аккаунтом, кроме самого вызывающего:
+   * ровно те, с кем родитель может начать личный диалог (BR-012).
+   */
+  abstract listDirectContacts(callerUserId: string): Promise<DirectContactRecord[]>;
 
   abstract listMessages(
     conversationId: string,
@@ -405,6 +418,49 @@ export class PrismaChatRepository extends ChatRepository {
         user.trainerProfile.isActive &&
         user.trainerProfile.archivedAt === null,
     };
+  }
+
+  async listDirectContacts(callerUserId: string): Promise<DirectContactRecord[]> {
+    // Тот же критерий, что в findDirectCandidate: профиль действует и не в
+    // архиве. Дополнительно — аккаунт активен: заблокированному и ещё не
+    // принявшему приглашение писать бессмысленно.
+    const rows = await this.prisma.db.trainerProfile.findMany({
+      where: {
+        isActive: true,
+        archivedAt: null,
+        user: { status: 'ACTIVE', id: { not: callerUserId } },
+      },
+      select: {
+        userId: true,
+        displayName: true,
+        // Группы детей вызывающего, которые ведёт тренер: достаточно одной.
+        groupTrainers: {
+          where: {
+            unassignedAt: null,
+            group: {
+              archivedAt: null,
+              memberships: {
+                some: {
+                  state: 'ACTIVE',
+                  athlete: { userLinks: { some: { userId: callerUserId } } },
+                },
+              },
+            },
+          },
+          select: { id: true },
+          take: 1,
+        },
+      },
+      orderBy: { displayName: 'asc' },
+    });
+
+    return rows
+      .filter((row): row is typeof row & { userId: string } => row.userId !== null)
+      .map((row) => ({
+        userId: row.userId,
+        displayName: row.displayName,
+        isMyTrainer: row.groupTrainers.length > 0,
+      }));
   }
 
   async groupsForTrainer(userId: string): Promise<string[]> {

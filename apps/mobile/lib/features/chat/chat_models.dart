@@ -79,7 +79,7 @@ class ChatConversation {
 
   final String id;
 
-  /// `GROUP` — чат группы, `PRIVATE` — личная переписка.
+  /// `GROUP` — чат группы, `DIRECT` — личная переписка.
   final String type;
 
   /// У группового чата — имя группы, у личного — имя собеседника.
@@ -142,4 +142,26 @@ class ChatDetails {
           : const [],
     );
   }
+}
+
+/// Тренер, которому можно написать лично (BR-012, #195).
+class DirectContact {
+  const DirectContact({
+    required this.userId,
+    required this.displayName,
+    required this.isMyTrainer,
+  });
+
+  /// Аккаунт тренера: уходит в `participantIds` при создании диалога.
+  final String userId;
+  final String displayName;
+
+  /// Ведёт группу одного из детей: такие тренеры показываются первыми.
+  final bool isMyTrainer;
+
+  factory DirectContact.fromJson(Map<String, dynamic> json) => DirectContact(
+        userId: json['userId'] as String,
+        displayName: (json['displayName'] as String?) ?? 'Тренер',
+        isMyTrainer: json['isMyTrainer'] as bool? ?? false,
+      );
 }

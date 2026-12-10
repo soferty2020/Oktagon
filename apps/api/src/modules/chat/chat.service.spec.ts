@@ -99,6 +99,7 @@ describe('ChatService', () => {
       softDeleteMessage: jest.fn().mockResolvedValue({ ...message, deletedAt: new Date() }),
       // По умолчанию собеседник — действующий тренер: существующие сценарии
       // «родитель пишет тренеру» проходят без изменений (#190).
+      listDirectContacts: jest.fn().mockResolvedValue([]),
       findDirectCandidate: jest
         .fn()
         .mockResolvedValue({ role: 'STAFF', status: 'ACTIVE', isActiveTrainer: true }),
@@ -532,6 +533,22 @@ describe('ChatService', () => {
       const details = await service.get('parent-1', 'conv-group');
 
       expect(details.messages[0]?.sender.role).toBe('TRAINER');
+    });
+  });
+
+  describe('listContacts (#195)', () => {
+    it('свои тренеры первыми, затем остальные по имени', async () => {
+      chat.listDirectContacts.mockResolvedValue([
+        { userId: 'u-a', displayName: 'Аслан', isMyTrainer: false },
+        { userId: 'u-b', displayName: 'Борис', isMyTrainer: true },
+        { userId: 'u-v', displayName: 'Вера', isMyTrainer: false },
+        { userId: 'u-g', displayName: 'Алия', isMyTrainer: true },
+      ]);
+
+      const contacts = await service.listContacts('parent-1');
+
+      expect(contacts.map((c) => c.userId)).toEqual(['u-g', 'u-b', 'u-a', 'u-v']);
+      expect(chat.listDirectContacts).toHaveBeenCalledWith('parent-1');
     });
   });
 });

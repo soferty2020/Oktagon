@@ -95,3 +95,17 @@ export interface CreateConversationInput {
 export interface SendMessageInput {
   body: string;
 }
+
+/**
+ * Тренер, которому можно написать лично (BR-012, #195).
+ *
+ * Только то, что нужно для выбора собеседника: телефон и прочие поля профиля
+ * тренера родителю не отдаются.
+ */
+export interface DirectContactView {
+  /** Аккаунт тренера: передаётся в `participantIds` при создании диалога. */
+  userId: string;
+  displayName: string;
+  /** Ведёт группу одного из детей вызывающего — такие тренеры идут первыми. */
+  isMyTrainer: boolean;
+}

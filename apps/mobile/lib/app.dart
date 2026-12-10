@@ -154,6 +154,8 @@ class OctagonApp extends StatelessWidget {
       attestations: attestationController,
       news: newsController,
       attendanceFactory: attendanceFactory,
+      chats: chatsController,
+      chatFactory: chatFactory,
     );
   }
 }
