@@ -59,9 +59,14 @@ class TrainerRepository {
       ),
     );
 
-    final all = results.expand((sessions) => sessions).toList()
-      ..sort((left, right) => left.startsAt.compareTo(right.startsAt));
-    return all;
+    // Одно занятие могло прийти в ответах на несколько групп: до #214 сервер
+    // игнорировал `groupId` для тренера и отдавал все его занятия на каждый
+    // запрос. Дубли по `id` убираются, чтобы счетчики и карточки не множились.
+    final byId = <String, TrainingSession>{};
+    for (final session in results.expand((sessions) => sessions)) {
+      byId.putIfAbsent(session.id, () => session);
+    }
+    return byId.values.toList()..sort((left, right) => left.startsAt.compareTo(right.startsAt));
   }
 
   /// Состав группы (`GET /groups/{id}`).

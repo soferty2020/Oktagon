@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app_theme.dart';
 import '../../design/tokens.dart';
 import '../auth/auth_controller.dart';
 import 'attestation_controller.dart';
@@ -153,22 +154,27 @@ class _AttestationScreenState extends State<AttestationScreen> {
                   runSpacing: AppSpacing.sm,
                   children: [
                     OutlinedButton(
+                      style: AppTheme.compactButton,
                       onPressed: () => _setAdmission(token, participant, 'ADMITTED'),
                       child: const Text('Допустить'),
                     ),
                     OutlinedButton(
+                      style: AppTheme.compactButton,
                       onPressed: () => _setAdmission(token, participant, 'REJECTED'),
                       child: const Text('Не допускать'),
                     ),
                     FilledButton(
+                      style: AppTheme.compactButton,
                       onPressed: () => _recordResult(token, participant, 'PASSED'),
                       child: const Text('Сдал'),
                     ),
                     OutlinedButton(
+                      style: AppTheme.compactButton,
                       onPressed: () => _recordResult(token, participant, 'FAILED'),
                       child: const Text('Не сдал'),
                     ),
                     OutlinedButton(
+                      style: AppTheme.compactButton,
                       onPressed: () => _recordResult(token, participant, 'NO_SHOW'),
                       child: const Text('Не явился'),
                     ),
