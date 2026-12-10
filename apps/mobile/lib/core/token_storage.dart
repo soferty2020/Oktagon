@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Хранилище токенов сессии.
@@ -48,9 +49,20 @@ class SecureTokenStorage implements TokenStorage {
 
   @override
   Future<StoredTokens?> read() async {
-    final access = await _storage.read(key: _accessKey);
-    final refresh = await _storage.read(key: _refreshKey);
-    final expires = await _storage.read(key: _expiresKey);
+    final String? access;
+    final String? refresh;
+    final String? expires;
+    try {
+      access = await _storage.read(key: _accessKey);
+      refresh = await _storage.read(key: _refreshKey);
+      expires = await _storage.read(key: _expiresKey);
+    } on PlatformException {
+      // Хранилище не расшифровывается: например, Android восстановил данные
+      // из бэкапа на другом телефоне, а ключа Keystore там нет. Сессию уже не
+      // вернуть, и без очистки ошибка повторялась бы при каждом запуске (#192).
+      await _clearSafely();
+      return null;
+    }
 
     if (access == null || refresh == null || expires == null) {
       return null;
@@ -69,6 +81,16 @@ class SecureTokenStorage implements TokenStorage {
       refreshToken: refresh,
       accessExpiresAt: expiresAt,
     );
+  }
+
+  /// Очистка, которая не падает: при повреждённом хранилище удаление тоже
+  /// может бросить, а показать экран входа нужно в любом случае.
+  Future<void> _clearSafely() async {
+    try {
+      await _storage.deleteAll();
+    } on PlatformException {
+      // Нечего делать: следующая запись перезапишет ключи.
+    }
   }
 
   @override

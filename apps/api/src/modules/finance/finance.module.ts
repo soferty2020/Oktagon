@@ -14,6 +14,10 @@ import {
   RefundsController,
 } from './finance.controller';
 import { FinanceRepository, PrismaFinanceRepository } from './finance.repository';
+import { FinanceDebtsService } from './finance-debts.service';
+import { FinancePaymentsService } from './finance-payments.service';
+import { FinancePeriodsService } from './finance-periods.service';
+import { FinanceReportsService } from './finance-reports.service';
 import { FinanceService } from './finance.service';
 
 /**
@@ -36,7 +40,7 @@ import { FinanceService } from './finance.service';
   imports: [IdentityModule, FreezesModule, SettingsModule],
   controllers: [
     MePaymentStatusController,
-  MembershipPeriodsController,
+    MembershipPeriodsController,
     MembershipPeriodActionsController,
     PaymentsController,
     RefundsController,
@@ -45,6 +49,10 @@ import { FinanceService } from './finance.service';
     DebtRulesPreviewController,
   ],
   providers: [
+    FinancePeriodsService,
+    FinancePaymentsService,
+    FinanceDebtsService,
+    FinanceReportsService,
     FinanceService,
     PrismaFinanceRepository,
     { provide: FinanceRepository, useExisting: PrismaFinanceRepository },

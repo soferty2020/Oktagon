@@ -9,6 +9,10 @@ class FakeApiClient implements ApiClient {
   /// Ошибки по тому же ключу: проверяют обработку отказов.
   final Map<String, ApiException> errors = {};
 
+  /// Задержки по тому же ключу: ответ приходит, когда завершится future.
+  /// Нужны тестам гонок (выход во время обновления сессии).
+  final Map<String, Future<void>> gates = {};
+
   /// Журнал вызовов: позволяет проверить, что запрос действительно ушел.
   final List<String> calls = [];
 
@@ -65,6 +69,11 @@ class FakeApiClient implements ApiClient {
   Future<Map<String, dynamic>> _respond(String call, String? token) async {
     calls.add(call);
     tokens.add(token);
+
+    final gate = gates[call];
+    if (gate != null) {
+      await gate;
+    }
 
     final error = errors[call];
     if (error != null) {

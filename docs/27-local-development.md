@@ -242,6 +242,7 @@ pnpm --filter @octagon/api build && pnpm --filter @octagon/api start:prod
 - API: `http://localhost:3000/api/v1`
 - Swagger UI: `http://localhost:3000/api/v1/docs`
 - OpenAPI JSON: `http://localhost:3000/api/v1/openapi.json`
+- В production оба адреса по умолчанию отключены, включаются `API_DOCS_ENABLED=true` (#178).
 
 Контракт для клиентов лежит в `openapi.yaml` в корне репозитория и
 проверяется командой `pnpm openapi:validate`. Swagger UI строится из
@@ -523,18 +524,22 @@ APK лежит в `build/app/outputs/flutter-apk/app-release.apk`. Первая 
 сети:
 
 ```powershell
-flutter build apk --release `
+flutter build apk --debug `
   --dart-define=API_BASE_URL=http://192.168.54.45:3000/api/v1
 ```
+
+Сборка именно debug: release-сборка принимает только `https://`-адрес и без него
+падает при запуске с ошибкой конфигурации (#196), а Android в release всё равно
+блокирует http. APK лежит в `build/app/outputs/flutter-apk/app-debug.apk`.
 
 Телефон должен быть в той же Wi-Fi сети, а API — запущен и не заблокирован
 брандмауэром Windows (для порта 3000 нужно разрешение на входящие подключения).
 
 **Сеть в манифесте.** В шаблоне Flutter разрешение `INTERNET` есть только в
 debug-манифесте: release-сборка без него не обратится к API. Оно добавлено в
-`android/app/src/main/AndroidManifest.xml` вместе с `usesCleartextTraffic`
-(локальный API работает по http, а Android 9+ блокирует такие запросы). Для
-production `usesCleartextTraffic` нужно убрать и перейти на https.
+`android/app/src/main/AndroidManifest.xml`. `usesCleartextTraffic` (локальный API
+работает по http, а Android 9+ блокирует такие запросы) задан только в
+debug-манифесте (#55, M-2).
 
 **Подпись.** Без настроенного keystore release-APK подписывается debug-ключом
 (`CN=Android Debug`): на телефон установить можно, в Google Play — нельзя. Для

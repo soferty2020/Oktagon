@@ -135,7 +135,7 @@ describe('FinanceService', () => {
     // Срок оплаты по умолчанию не задан: сообщения без даты.
     settings = { getClubProfile: jest.fn().mockResolvedValue({ paymentDueDay: null }) };
 
-    service = new FinanceService(
+    service = FinanceService.compose(
       repository,
       freezes as unknown as FreezeRepository,
       scope as unknown as ResourceScopeService,
