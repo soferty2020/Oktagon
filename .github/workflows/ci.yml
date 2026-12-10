@@ -131,6 +131,9 @@ jobs:
           PGPASSWORD=octagon psql -h localhost -U octagon -d octagon_test -tAc \
             "select count(*) from information_schema.tables where table_schema = 'public'"
 
+      - name: Check encoding (#212)
+        run: node scripts/check-encoding.mjs
+
       - name: Lint
         run: pnpm lint
 

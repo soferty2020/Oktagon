@@ -266,6 +266,7 @@ pnpm test        # unit-тесты
 pnpm test:e2e    # e2e без БД: контракт HTTP-ответов
 pnpm test:e2e:db # e2e на реальной БД: права, аудит, справочник (нужна octagon_test)
 pnpm lint        # Biome
+node scripts/check-encoding.mjs  # нет ли текста в неверной кодировке (#212)
 ```
 
 На Linux/macOS те же шаги выполняет `bash scripts/ci-verify.sh` — он же
