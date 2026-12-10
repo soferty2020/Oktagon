@@ -71,7 +71,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
+                      Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
                       const SizedBox(height: AppSpacing.md),
                       Text(error, textAlign: TextAlign.center),
                       const SizedBox(height: AppSpacing.lg),
@@ -104,17 +104,17 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                   const SizedBox(height: AppSpacing.md),
 
                   if (controller.records.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
                       child: Column(
                         children: [
                           Icon(Icons.event_busy, size: 36, color: AppColors.textSecondary),
-                          SizedBox(height: AppSpacing.md),
-                          Text(
+                          const SizedBox(height: AppSpacing.md),
+                          const Text(
                             'Отметок пока нет',
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                           ),
-                          SizedBox(height: AppSpacing.sm),
+                          const SizedBox(height: AppSpacing.sm),
                           Text(
                             'Когда тренер отметит посещение, оно появится здесь.',
                             textAlign: TextAlign.center,
@@ -169,7 +169,7 @@ class _SummaryCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
                   'из ${controller.total} отмеченных',
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             ],
@@ -220,7 +220,7 @@ class _CountChip extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -274,7 +274,7 @@ class _RecordTile extends StatelessWidget {
                   record.groupName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
                 if (record.comment != null && record.comment!.isNotEmpty) ...[
                   const SizedBox(height: 2),
@@ -282,7 +282,7 @@ class _RecordTile extends StatelessWidget {
                     record.comment!,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                 ],
               ],

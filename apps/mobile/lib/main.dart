@@ -6,6 +6,7 @@ import 'app.dart';
 import 'core/api_client.dart';
 import 'core/refreshing_api_client.dart';
 import 'core/api_config.dart';
+import 'core/theme_controller.dart';
 import 'core/token_storage.dart';
 import 'session_controllers.dart';
 import 'features/attendance/attendance_repository.dart';
@@ -60,6 +61,10 @@ void main() {
   // человека на мгновение мелькал бы экран входа.
   unawaited(authController.restore());
 
+  // Тема (ADR-0023): до чтения сохранённого выбора — как в системе.
+  final themeController = ThemeController(storage: SecureThemeModeStorage());
+  unawaited(themeController.load());
+
   runApp(
     OctagonApp(
       authController: authController,
@@ -75,6 +80,7 @@ void main() {
       apiClient: client,
       attendanceFactory: () => AttendanceController(repository: trainerRepository),
       chatFactory: () => ChatController(repository: chatRepository),
+      themeController: themeController,
     ),
   );
 }

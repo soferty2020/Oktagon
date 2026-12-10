@@ -134,7 +134,7 @@ class _NewDirectChatScreenState extends State<NewDirectChatScreen> {
             backgroundColor: AppColors.accentSoft,
             child: Text(
               contact.displayName.isNotEmpty ? contact.displayName.characters.first : '?',
-              style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
+              style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
             ),
           ),
           title: Text(contact.displayName),

@@ -48,7 +48,10 @@
 - сайдбар админки и шапка тренера тёмные в обеих темах — это отдельный токен,
   не основной текст;
 - контраст текста не ниже 4,5:1 в обеих темах, его проверяют тесты
-  (`apps/admin/src/lib/theme-contrast.test.ts`).
+  (`apps/admin/src/lib/theme-contrast.test.ts`, `apps/mobile/test/dark_theme_test.dart`);
+- в мобильном приложении `AppColors.*` — геттеры активной палитры, а не константы:
+  в `const`-выражениях их использовать нельзя. Статус текстом — `dangerText`,
+  `successText`, `warningText`; `danger`/`success`/`warning` — для иконок и заливок.
 
 ## Дизайн-система мобильного приложения
 

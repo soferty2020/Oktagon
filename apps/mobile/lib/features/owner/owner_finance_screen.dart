@@ -108,7 +108,7 @@ class _OwnerFinanceScreenState extends State<OwnerFinanceScreen> {
           const SizedBox(height: 4),
           Text(
             '${months[now.month - 1]} ${now.year}',
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 16),
           if (_loading)
@@ -199,7 +199,7 @@ class _TariffNotice extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline, size: 18, color: AppColors.accentDark),
+          Icon(Icons.info_outline, size: 18, color: AppColors.accentDark),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -210,7 +210,7 @@ class _TariffNotice extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'По ним долг не рассчитывается — это не нулевая задолженность. '
                   'Сумма задаётся в веб-админке.',
                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
@@ -240,7 +240,7 @@ class _BigMoney extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadius.card),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -257,9 +257,9 @@ class _BigMoney extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(label, style: const TextStyle(color: AppColors.textSecondary)),
+                    child: Text(label, style: TextStyle(color: AppColors.textSecondary)),
                   ),
-                  const Icon(Icons.chevron_right, size: 18, color: AppColors.textTertiary),
+                  Icon(Icons.chevron_right, size: 18, color: AppColors.textTertiary),
                 ],
               ),
               const SizedBox(height: 4),
@@ -272,7 +272,7 @@ class _BigMoney extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(hint, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text(hint, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             ],
           ),
         ),
@@ -297,7 +297,7 @@ class _SmallMoney extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadius.card),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -316,10 +316,10 @@ class _SmallMoney extends StatelessWidget {
                   Expanded(
                     child: Text(
                       label,
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                   ),
-                  const Icon(Icons.chevron_right, size: 16, color: AppColors.textTertiary),
+                  Icon(Icons.chevron_right, size: 16, color: AppColors.textTertiary),
                 ],
               ),
               const SizedBox(height: 4),
@@ -331,7 +331,7 @@ class _SmallMoney extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: danger ? AppColors.danger : AppColors.textPrimary,
+                    color: danger ? AppColors.dangerText : AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -355,13 +355,13 @@ class _ErrorBlock extends StatelessWidget {
       margin: const EdgeInsets.only(top: 24),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         children: [
-          const Icon(Icons.error_outline, color: AppColors.danger, size: 32),
+          Icon(Icons.error_outline, color: AppColors.danger, size: 32),
           const SizedBox(height: 12),
           Text(message, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 16),

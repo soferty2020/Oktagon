@@ -56,7 +56,7 @@ class OwnerMoreScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           user == null ? '' : '${_roleLabel(user.role)} · ${user.email}',
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 16),
         for (final section in ownerSections)
@@ -126,7 +126,7 @@ class _MenuTile extends StatelessWidget {
       // Material обязателен: ListTile рисует фон и всплеск на ближайшем Material,
       // а цветной Container их скрывает (Flutter предупреждает об этом).
       child: Material(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
@@ -140,7 +140,7 @@ class _MenuTile extends StatelessWidget {
             child: Icon(icon, size: 17, color: AppColors.accentDark),
           ),
           title: Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
-          trailing: const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+          trailing: Icon(Icons.chevron_right, color: AppColors.textTertiary),
           onTap: onTap,
         ),
       ),

@@ -171,7 +171,7 @@ class _TrialRequestsScreenState extends State<TrialRequestsScreen> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: Text(_error!, style: const TextStyle(color: Colors.red)),
+                child: Text(_error!, style: TextStyle(color: AppColors.dangerText)),
               ),
             if (controller.loading)
               const Padding(
@@ -214,7 +214,7 @@ class _TrialRequestsScreenState extends State<TrialRequestsScreen> {
                 if (request.childName != null) 'ребёнок: ${request.childName}',
                 if (request.childAge != null) '${request.childAge} лет',
               ].join(' · '),
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
             if (request.comment != null)
               Padding(padding: const EdgeInsets.only(top: 2), child: Text(request.comment!)),

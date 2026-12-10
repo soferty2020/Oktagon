@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../design/tokens.dart';
+import '../settings/theme_selector.dart';
 import '../auth/auth_controller.dart';
 import 'permission_labels.dart';
 
@@ -34,7 +35,7 @@ class ProfileScreen extends StatelessWidget {
                 (user?.firstName.isNotEmpty ?? false)
                     ? user!.firstName.characters.first.toUpperCase()
                     : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: AppColors.accentDark,
@@ -48,7 +49,7 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   Text(user?.displayName ?? '', style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 2),
-                  Text(user?.email ?? '', style: const TextStyle(color: AppColors.textSecondary)),
+                  Text(user?.email ?? '', style: TextStyle(color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -57,7 +58,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 20),
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: AppColors.divider),
           ),
@@ -84,7 +85,7 @@ class ProfileScreen extends StatelessWidget {
             // Material обязателен: ExpansionTile рисует фон на ближайшем
             // Material, а цветной Container его скрывает.
             child: Material(
-              color: Colors.white,
+              color: AppColors.surface,
               child: Theme(
                 // Убираем разделители ExpansionTile по умолчанию: карточка уже
                 // обрамлена, лишние линии выглядят как сломанная вёрстка.
@@ -127,7 +128,7 @@ class ProfileScreen extends StatelessWidget {
                           padding: const EdgeInsets.only(left: 24, top: 3),
                           child: Row(
                             children: [
-                              const Icon(Icons.check, size: 14, color: AppColors.success),
+                              Icon(Icons.check, size: 14, color: AppColors.success),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
@@ -145,14 +146,16 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 20),
+        const ThemeSelector(),
         const SizedBox(height: 24),
         OutlinedButton.icon(
           onPressed: auth.busy ? null : auth.logout,
           icon: const Icon(Icons.logout, size: 18),
           label: const Text('Выйти'),
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.danger,
-            side: const BorderSide(color: AppColors.divider),
+            foregroundColor: AppColors.dangerText,
+            side: BorderSide(color: AppColors.divider),
           ),
         ),
       ],
@@ -176,7 +179,7 @@ class _InfoRow extends StatelessWidget {
           Icon(icon, size: 18, color: AppColors.textSecondary),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(label, style: const TextStyle(color: AppColors.textSecondary)),
+            child: Text(label, style: TextStyle(color: AppColors.textSecondary)),
           ),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w500)),
         ],

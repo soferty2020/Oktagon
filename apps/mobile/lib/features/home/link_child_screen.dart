@@ -288,12 +288,12 @@ class _Banner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: success ? const Color(0xFFE8F5EE) : const Color(0xFFFDECEC),
+        color: success ? AppColors.successSoft : AppColors.dangerSoft,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         text,
-        style: TextStyle(color: success ? const Color(0xFF2E9E5B) : const Color(0xFFC62828)),
+        style: TextStyle(color: success ? AppColors.successText : AppColors.dangerText),
       ),
     );
   }

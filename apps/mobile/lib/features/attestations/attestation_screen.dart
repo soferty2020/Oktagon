@@ -85,7 +85,7 @@ class _AttestationScreenState extends State<AttestationScreen> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: Text(_error!, style: const TextStyle(color: Colors.red)),
+                child: Text(_error!, style: TextStyle(color: AppColors.dangerText)),
               ),
             if (controller.loading)
               const Padding(
@@ -131,7 +131,7 @@ class _AttestationScreenState extends State<AttestationScreen> {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      const Icon(Icons.chevron_right, size: 16, color: AppColors.textTertiary),
+                      Icon(Icons.chevron_right, size: 16, color: AppColors.textTertiary),
                     ],
                   ),
                 ),
@@ -140,7 +140,7 @@ class _AttestationScreenState extends State<AttestationScreen> {
             Text(
               'Цель: ${participant.targetRankLabel} · ${_admissionLabel(participant.admission)}'
               '${participant.paymentStatus == 'PAID' ? ' · оплачено' : ''}',
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -283,11 +283,11 @@ class _ResultBadge extends StatelessWidget {
     final (label, color, background) = switch (result) {
       'PASSED' => (
         'Сдал · ${participant.awardedRankLabel ?? participant.targetRankLabel}',
-        AppColors.success,
-        const Color(0xFFE8F5EE),
+        AppColors.successText,
+        AppColors.successSoft,
       ),
-      'FAILED' => ('Не сдал', AppColors.danger, const Color(0xFFFDECEC)),
-      'NO_SHOW' => ('Не явился', AppColors.warning, const Color(0xFFFFF3E0)),
+      'FAILED' => ('Не сдал', AppColors.dangerText, AppColors.dangerSoft),
+      'NO_SHOW' => ('Не явился', AppColors.warningText, AppColors.warningSoft),
       _ => ('Ожидает результата', AppColors.textSecondary, AppColors.surfaceMuted),
     };
 

@@ -130,7 +130,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             Text('Расписание', style: Theme.of(context).textTheme.headlineMedium),
             if (widget.athleteName.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
-              Text(widget.athleteName, style: const TextStyle(color: AppColors.textSecondary)),
+              Text(widget.athleteName, style: TextStyle(color: AppColors.textSecondary)),
             ],
             const SizedBox(height: AppSpacing.lg),
 
@@ -350,7 +350,7 @@ class _SessionTile extends StatelessWidget {
             children: [
               Text(
                 _time(session.startsAt),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -358,7 +358,7 @@ class _SessionTile extends StatelessWidget {
               ),
               Text(
                 _time(session.endsAt),
-                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -369,7 +369,7 @@ class _SessionTile extends StatelessWidget {
               children: [
                 Text(
                   session.groupName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -377,16 +377,13 @@ class _SessionTile extends StatelessWidget {
                 ),
                 if (details.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(
-                    details,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                  ),
+                  Text(details, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                 ],
               ],
             ),
           ),
           if (session.status == 'MOVED')
-            const Tooltip(
+            Tooltip(
               message: 'Занятие перенесено',
               child: Icon(Icons.swap_horiz, size: 18, color: AppColors.accent),
             ),
@@ -394,7 +391,7 @@ class _SessionTile extends StatelessWidget {
             IconButton(
               tooltip: 'Сообщить об отсутствии',
               onPressed: onReportAbsence,
-              icon: const Icon(Icons.event_busy_outlined, size: 20, color: AppColors.textSecondary),
+              icon: Icon(Icons.event_busy_outlined, size: 20, color: AppColors.textSecondary),
             ),
         ],
       ),
@@ -431,7 +428,7 @@ class _AbsenceDialogState extends State<_AbsenceDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Тренер увидит предупреждение в журнале занятия. Итог он подтвердит отметкой.',
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
@@ -473,14 +470,14 @@ class _EmptyView extends StatelessWidget {
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.event_busy, size: 36, color: AppColors.textSecondary),
+        Icon(Icons.event_busy, size: 36, color: AppColors.textSecondary),
         const SizedBox(height: AppSpacing.md),
         Text(title, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: AppSpacing.sm),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
       ],
     );
@@ -511,7 +508,7 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
+            Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
             const SizedBox(height: AppSpacing.md),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.lg),

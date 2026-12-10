@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../design/tokens.dart';
 import 'auth_controller.dart';
 import 'invite_code_screen.dart';
 import 'register_screen.dart';
@@ -79,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Вход для участников и тренеров клуба',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: const Color(0xFF666666)),
+                              ?.copyWith(color: AppColors.textSecondary),
                         ),
                         const SizedBox(height: 32),
                         TextFormField(
@@ -153,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Нет учётной записи? Зарегистрируйтесь — это бесплатно.',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: const Color(0xFF888888)),
+                              ?.copyWith(color: AppColors.textSecondary),
                         ),
                         const SizedBox(height: 4),
                         // Регистрация — основной путь для родителя (ADR-0015):
@@ -206,16 +207,16 @@ class _ErrorBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFEDED),
+          color: AppColors.dangerSoft,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.error_outline, color: Color(0xFFB3261E), size: 20),
+            Icon(Icons.error_outline, color: AppColors.dangerText, size: 20),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(message, style: const TextStyle(color: Color(0xFFB3261E), fontSize: 13)),
+              child: Text(message, style: TextStyle(color: AppColors.dangerText, fontSize: 13)),
             ),
           ],
         ),

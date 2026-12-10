@@ -44,9 +44,9 @@ class AthleteAttestationsSection extends StatelessWidget {
             child: Center(child: CircularProgressIndicator()),
           )
         else if (error != null)
-          _Notice(text: error!, tone: AppColors.danger)
+          _Notice(text: error!, tone: AppColors.dangerText)
         else if (isEmpty)
-          const _Notice(
+          _Notice(
             text:
                 'Аттестаций пока нет: спортсмена не назначали на экзамен и '
                 'ступень ещё не присваивалась.',
@@ -143,13 +143,13 @@ class _CertificationCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
         children: [
-          const Icon(Icons.workspace_premium, color: AppColors.accent, size: 22),
+          Icon(Icons.workspace_premium, color: AppColors.accent, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -162,12 +162,12 @@ class _CertificationCard extends StatelessWidget {
                     if (item.certifiedOn.isNotEmpty) _date(item.certifiedOn),
                     if (item.beltGrade != null) _belt(item.beltGrade!),
                   ].join(' · '),
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
               ],
             ),
           ),
-          const _Pill(text: 'присвоено', color: AppColors.success),
+          _Pill(text: 'присвоено', color: AppColors.successText),
         ],
       ),
     );
@@ -224,18 +224,18 @@ class _ParticipationCard extends StatelessWidget {
       ),
       _ when item.result == 'PASSED' => (
         'сдал${item.awardedRankLabel != null ? ' · ${item.awardedRankLabel}' : ''}',
-        AppColors.success,
-        const Color(0xFFE8F5EE),
+        AppColors.successText,
+        AppColors.successSoft,
       ),
-      _ when item.result == 'FAILED' => ('не сдал', AppColors.danger, const Color(0xFFFDECEC)),
-      _ => ('не явился', AppColors.warning, const Color(0xFFFFF3E0)),
+      _ when item.result == 'FAILED' => ('не сдал', AppColors.dangerText, AppColors.dangerSoft),
+      _ => ('не явился', AppColors.warningText, AppColors.warningSoft),
     };
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
@@ -256,11 +256,11 @@ class _ParticipationCard extends StatelessWidget {
               if (item.scheduledAt != null) ClubClock.formatDate(item.scheduledAt),
               'цель: ${item.targetRankLabel}',
             ].join(' · '),
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           if (!item.hasPublishedResult) ...[
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Результат не опубликован — ступень не присвоена',
               style: TextStyle(fontSize: 11, color: AppColors.textTertiary),
             ),
@@ -303,11 +303,7 @@ class _SubTitle extends StatelessWidget {
     padding: const EdgeInsets.only(top: 8, bottom: 6),
     child: Text(
       text,
-      style: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textSecondary,
-      ),
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
     ),
   );
 }
@@ -323,7 +319,7 @@ class _Notice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),

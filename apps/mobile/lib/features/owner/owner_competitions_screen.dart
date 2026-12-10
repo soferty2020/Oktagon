@@ -68,7 +68,7 @@ class _OwnerCompetitionsScreenState extends State<OwnerCompetitionsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off, color: AppColors.danger, size: 40),
+            Icon(Icons.cloud_off, color: AppColors.danger, size: 40),
             const SizedBox(height: 12),
             Text(_error!, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 16),
@@ -78,14 +78,17 @@ class _OwnerCompetitionsScreenState extends State<OwnerCompetitionsScreen> {
       );
     }
     if (_items.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Соревнований нет', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-              SizedBox(height: 6),
+              const Text(
+                'Соревнований нет',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+              ),
+              const SizedBox(height: 6),
               Text(
                 'Турниры и заявки создаются в веб-админке',
                 textAlign: TextAlign.center,
@@ -123,7 +126,7 @@ class _CompetitionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
@@ -135,12 +138,12 @@ class _CompetitionCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '${date.day}.${date.month.toString().padLeft(2, '0')}.${date.year}',
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
           ],
           if (place != null && place.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text(place, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(place, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ],
         ],
       ),

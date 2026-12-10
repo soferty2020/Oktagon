@@ -156,7 +156,7 @@ class _OwnerAthleteCardScreenState extends State<OwnerAthleteCardScreen> {
                           const SizedBox(height: 2),
                           Text(
                             _subtitle(athlete),
-                            style: const TextStyle(color: AppColors.textSecondary),
+                            style: TextStyle(color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -252,7 +252,7 @@ class _InfoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
@@ -264,7 +264,7 @@ class _InfoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(rows[i].$1, style: const TextStyle(color: AppColors.textSecondary)),
+                  child: Text(rows[i].$1, style: TextStyle(color: AppColors.textSecondary)),
                 ),
                 const SizedBox(width: 12),
                 Flexible(
@@ -298,11 +298,11 @@ class _SportsHistory extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(color: AppColors.divider),
         ),
-        child: const Text(
+        child: Text(
           'Пока нет записей об аттестациях и соревнованиях',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
@@ -316,7 +316,7 @@ class _SportsHistory extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadius.card),
               border: Border.all(color: AppColors.divider),
             ),
@@ -338,9 +338,9 @@ class _StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color, background) = switch (status) {
-      'FROZEN' => ('заморожен', AppColors.warning, const Color(0xFFFFF3E0)),
+      'FROZEN' => ('заморожен', AppColors.warningText, AppColors.warningSoft),
       'ARCHIVED' => ('архив', AppColors.textSecondary, AppColors.surfaceMuted),
-      _ => ('активен', AppColors.success, const Color(0xFFE8F5EE)),
+      _ => ('активен', AppColors.successText, AppColors.successSoft),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -364,13 +364,13 @@ class _ErrorBlock extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: AppColors.danger),
+          Icon(Icons.error_outline, color: AppColors.danger),
           const SizedBox(width: 10),
           Expanded(child: Text(message)),
           TextButton(onPressed: onRetry, child: const Text('Повторить')),

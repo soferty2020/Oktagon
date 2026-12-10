@@ -59,7 +59,7 @@ class _TrainerStudentsScreenState extends State<TrainerStudentsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
+                  Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
                   const SizedBox(height: AppSpacing.md),
                   Text(error, textAlign: TextAlign.center),
                   const SizedBox(height: AppSpacing.lg),
@@ -84,7 +84,7 @@ class _TrainerStudentsScreenState extends State<TrainerStudentsScreen> {
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Всего: ${controller.totalCount}',
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.lg),
 
@@ -99,17 +99,17 @@ class _TrainerStudentsScreenState extends State<TrainerStudentsScreen> {
             const SizedBox(height: AppSpacing.lg),
 
             if (students.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
                 child: Column(
                   children: [
                     Icon(Icons.people_outline, size: 36, color: AppColors.textSecondary),
-                    SizedBox(height: AppSpacing.md),
-                    Text(
+                    const SizedBox(height: AppSpacing.md),
+                    const Text(
                       'Учеников нет',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
-                    SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       'Когда спортсменов добавят в ваши группы, они появятся здесь.',
                       textAlign: TextAlign.center,
@@ -154,7 +154,7 @@ class _StudentTile extends StatelessWidget {
             backgroundColor: AppColors.accentSoft,
             child: Text(
               initial,
-              style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
+              style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -167,7 +167,7 @@ class _StudentTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     groups.join(' · '),
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                 ],
               ],

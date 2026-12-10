@@ -100,7 +100,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               _Kpi(label: 'Долг', value: _money(summary?['debt'])),
               _Kpi(label: 'Должников', value: '${summary?['debtors'] ?? 0}'),
               const SizedBox(height: AppSpacing.md),
-              const Text(
+              Text(
                 'Отчёты доступны и в веб-админке — там же разбивка по филиалам и динамика.',
                 style: TextStyle(color: AppColors.textSecondary),
               ),

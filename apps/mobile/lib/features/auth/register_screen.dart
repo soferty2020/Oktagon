@@ -109,7 +109,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 if (widget.auth.error != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  Text(widget.auth.error!, style: const TextStyle(color: Colors.red)),
+                  Text(widget.auth.error!, style: TextStyle(color: AppColors.dangerText)),
                 ],
                 const SizedBox(height: AppSpacing.lg),
                 FilledButton(

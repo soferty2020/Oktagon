@@ -245,11 +245,11 @@ class _BeltLine extends StatelessWidget {
 
     return Row(
       children: [
-        const Icon(Icons.military_tech_outlined, size: 16, color: AppColors.textSecondary),
+        Icon(Icons.military_tech_outlined, size: 16, color: AppColors.textSecondary),
         const SizedBox(width: AppSpacing.xs),
         Text(
           description,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             color: AppColors.textSecondary,
             fontWeight: FontWeight.w500,
@@ -287,7 +287,7 @@ class AthleteSwitcher extends StatelessWidget {
       final only = selected ?? athletes.first;
       return Row(
         children: [
-          const Icon(Icons.child_care_outlined, size: 18, color: AppColors.textSecondary),
+          Icon(Icons.child_care_outlined, size: 18, color: AppColors.textSecondary),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -375,8 +375,8 @@ class _NextSessionCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.accentFill, Color(0xFFB24A00)],
+        gradient: LinearGradient(
+          colors: [AppColors.accentFill, const Color(0xFFB24A00)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -529,7 +529,7 @@ class _QuickAction extends StatelessWidget {
                     label,
                     maxLines: 1,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textPrimary,
@@ -566,17 +566,14 @@ class _AttendanceCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (summary == null)
-            const Text(
-              'Пока нет отмеченных занятий.',
-              style: TextStyle(color: AppColors.textSecondary),
-            )
+            Text('Пока нет отмеченных занятий.', style: TextStyle(color: AppColors.textSecondary))
           else
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
                   summary.percent == null ? '—' : '${summary.percent}%',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
@@ -588,7 +585,7 @@ class _AttendanceCard extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
                     'был ${summary.present} из ${summary.total}',
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ),
               ],
@@ -601,14 +598,14 @@ class _AttendanceCard extends StatelessWidget {
                 value: summary.marked == 0 ? 0 : summary.present / summary.marked,
                 minHeight: 8,
                 backgroundColor: AppColors.surfaceMuted,
-                valueColor: const AlwaysStoppedAnimation(AppColors.accent),
+                valueColor: AlwaysStoppedAnimation(AppColors.accent),
               ),
             ),
             if (summary.unmarked > 0) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
                 'Без отметки: ${summary.unmarked}',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
           ],
@@ -645,12 +642,12 @@ class _NewsCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (post == null)
-                const Text('Объявлений пока нет.', style: TextStyle(color: AppColors.textSecondary))
+                Text('Объявлений пока нет.', style: TextStyle(color: AppColors.textSecondary))
               else ...[
                 Row(
                   children: [
                     if (post.isPinned) ...[
-                      const Icon(Icons.push_pin, size: 14, color: AppColors.accent),
+                      Icon(Icons.push_pin, size: 14, color: AppColors.accent),
                       const SizedBox(width: AppSpacing.xs),
                     ],
                     Expanded(
@@ -663,13 +660,13 @@ class _NewsCard extends StatelessWidget {
                   post.body,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
+                  style: TextStyle(color: AppColors.textSecondary, height: 1.4),
                 ),
                 if (post.publishedAt != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     _shortDate(post.publishedAt!),
-                    style: const TextStyle(fontSize: 12, color: AppColors.textTertiary),
+                    style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
                   ),
                 ],
               ],
@@ -729,7 +726,7 @@ class _InlineError extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(message, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
+            child: Text(message, style: TextStyle(color: AppColors.dangerText, fontSize: 13)),
           ),
           TextButton(onPressed: onRetry, child: const Text('Повторить')),
         ],
@@ -752,7 +749,7 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
+            Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
             const SizedBox(height: AppSpacing.md),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.lg),

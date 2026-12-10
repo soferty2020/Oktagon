@@ -58,7 +58,7 @@ class AttendanceScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
+              Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
               const SizedBox(height: AppSpacing.md),
               Text(controller.error!, textAlign: TextAlign.center),
               const SizedBox(height: AppSpacing.lg),
@@ -78,9 +78,9 @@ class AttendanceScreen extends StatelessWidget {
     }
 
     if (journal == null || journal.roster.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: Text(
             'В группе пока нет спортсменов: отмечать некого.',
             textAlign: TextAlign.center,
@@ -100,7 +100,7 @@ class AttendanceScreen extends StatelessWidget {
       children: [
         Text(
           '${_time(journal.startsAt)} — ${_time(journal.startsAt.add(const Duration(minutes: 90)))}',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
             color: AppColors.textSecondary,
@@ -109,7 +109,7 @@ class AttendanceScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Text(
           'Отмечено ${journal.markedCount} из ${journal.roster.length}',
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
         ),
         const SizedBox(height: AppSpacing.lg),
 
@@ -131,7 +131,7 @@ class AttendanceScreen extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.background,
         border: Border(top: BorderSide(color: AppColors.divider)),
       ),
@@ -143,13 +143,13 @@ class AttendanceScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Text(
                 controller.error!,
-                style: const TextStyle(color: AppColors.danger, fontSize: 13),
+                style: TextStyle(color: AppColors.dangerText, fontSize: 13),
               ),
             ),
           if (message != null)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text(message, style: const TextStyle(color: AppColors.success, fontSize: 13)),
+              child: Text(message, style: TextStyle(color: AppColors.successText, fontSize: 13)),
             ),
           FilledButton(
             onPressed: hasChanges && !controller.saving ? _save : null,
@@ -227,7 +227,7 @@ class _RosterTile extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Родитель предупредил: ${entry.plannedAbsenceReason}',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ],
         ],

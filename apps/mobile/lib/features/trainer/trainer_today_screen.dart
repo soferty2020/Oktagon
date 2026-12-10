@@ -170,7 +170,7 @@ class _StatCard extends StatelessWidget {
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, height: 1),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(label, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ],
         ),
       ),
@@ -206,7 +206,7 @@ class _SessionCard extends StatelessWidget {
               ),
               const Spacer(),
               if (details.isNotEmpty)
-                Text(details, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                Text(details, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -240,11 +240,11 @@ class _EmptyToday extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
       child: Column(
         children: [
-          const Icon(Icons.event_available, size: 36, color: AppColors.textSecondary),
+          Icon(Icons.event_available, size: 36, color: AppColors.textSecondary),
           const SizedBox(height: AppSpacing.md),
           Text('Сегодня занятий нет', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),
-          const Text(
+          Text(
             'Расписание на другие дни — в разделе «Календарь».',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary),
@@ -269,7 +269,7 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
+            Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
             const SizedBox(height: AppSpacing.md),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.lg),
