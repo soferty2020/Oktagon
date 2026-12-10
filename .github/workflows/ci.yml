@@ -210,10 +210,10 @@ jobs:
       - name: Typecheck
         run: pnpm --filter @octagon/admin exec tsc --noEmit -p tsconfig.json
 
-      - name: Unit tests (часовой пояс и календарь)
+      - name: Unit tests (календарь, ошибки, сессия прокси)
         # Node 23 умеет запускать TypeScript напрямую (`--experimental-strip-types`),
         # поэтому отдельный раннер для чистых функций админки не нужен.
-        run: node --test apps/admin/src/lib/schedule/calendar.test.ts apps/admin/src/lib/athlete-tabs.test.ts apps/admin/src/lib/api/errors.test.ts
+        run: node --test apps/admin/src/lib/schedule/calendar.test.ts apps/admin/src/lib/athlete-tabs.test.ts apps/admin/src/lib/api/errors.test.ts apps/admin/src/lib/server/proxy-session.test.ts
 
       - name: Build
         env:
