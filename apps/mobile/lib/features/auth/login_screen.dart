@@ -158,7 +158,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 4),
                         // Регистрация — основной путь для родителя (ADR-0015):
                         // без неё приложение бесполезно до звонка администратору.
-                        FilledButton.tonal(
+                        // Вторичное действие — контурная кнопка: главный акцент на
+                        // экране один, «Войти» (#218, docs/12-ui-guidelines.md).
+                        OutlinedButton(
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (context) => RegisterScreen(auth: widget.controller),

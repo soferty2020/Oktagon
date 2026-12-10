@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/club_clock.dart';
 import '../../design/tokens.dart';
 import '../auth/auth_controller.dart';
 import 'attendance_history_controller.dart';
@@ -298,7 +299,9 @@ class _RecordTile extends StatelessWidget {
   }
 }
 
-String _formatDate(DateTime value) {
+String _formatDate(DateTime instant) {
+  // Дата и время занятия по часам клуба (#218).
+  final value = ClubClock.inClub(instant);
   const weekdays = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
   return '${value.day}.${value.month.toString().padLeft(2, '0')}.${value.year}, '
       '${weekdays[value.weekday - 1]} · '
