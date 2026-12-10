@@ -79,7 +79,7 @@ describe('Аттестации (db e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         certifiedOn: '2024-02-10',
-        // 8 кю по каталогу — синий пояс (ADR-0012).
+        // 8 кю по каталогу — синий пояс (ADR-0020).
         rank: 'kyu-8',
         note: 'Весенняя аттестация',
       })

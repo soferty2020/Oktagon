@@ -11,7 +11,7 @@ export interface CertificationRecord {
   beltGrade: BeltGrade;
   stageKind: CertificationStageKind;
   stageNumber: number;
-  /** Ступень из каталога (ADR-0012); null у старых записей до миграции. */
+  /** Ступень из каталога (ADR-0020); null у старых записей до миграции. */
   rank: string | null;
   note: string | null;
   createdAt: Date;
@@ -142,7 +142,7 @@ function toRecord(record: {
   beltGrade: BeltGrade;
   stageKind: CertificationStageKind;
   stageNumber: number;
-  /** Ступень из каталога (ADR-0012); null у старых записей до миграции. */
+  /** Ступень из каталога (ADR-0020); null у старых записей до миграции. */
   rank: string | null;
   note: string | null;
   createdAt: Date;

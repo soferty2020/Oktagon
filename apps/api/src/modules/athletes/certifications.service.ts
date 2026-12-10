@@ -55,7 +55,7 @@ export class CertificationsService {
 
     const certifiedOn = parseCertifiedOn(input.certifiedOn);
 
-    // Ступень — источник истины (ADR-0012). Принимаем и новый `rank`, и старую
+    // Ступень — источник истины (ADR-0020). Принимаем и новый `rank`, и старую
     // пару «вид + номер»: клиенты обновляются не одновременно с API.
     const rank = resolveRank(input);
     if (!rank) {

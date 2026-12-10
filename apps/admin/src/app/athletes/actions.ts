@@ -144,7 +144,7 @@ export async function updateAthleteAction(
   const phone = optionalText(formData, 'phone');
   const email = optionalText(formData, 'email');
   const notes = optionalText(formData, 'notes');
-  // Ступень — источник истины (ADR-0012), пояс выводится из неё. Пустое значение
+  // Ступень — источник истины (ADR-0020), пояс выводится из неё. Пустое значение
   // означает «не определена» и просто не отправляется: иначе PATCH с пустой
   // строкой перезаписал бы реальную ступень через 400 или сброс.
   const rank = optionalText(formData, 'rank');
@@ -281,7 +281,7 @@ export async function createCertificationAction(
       apiFetch(`/athletes/${athleteId}/certifications`, {
         accessToken,
         method: 'POST',
-        // Ступень — единый источник истины (ADR-0012): пояс и номер кю/дан API
+        // Ступень — единый источник истины (ADR-0020): пояс и номер кю/дан API
         // выводит из неё. Старые поля не отправляются, чтобы не создать
         // противоречие между ступенью и поясом.
         body: {

@@ -174,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 8),
                         // Код — путь для тренера: ссылку из браузера в зале
-                        // открывать неудобно (ADR-0014).
+                        // открывать неудобно (ADR-0022).
                         TextButton(
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(

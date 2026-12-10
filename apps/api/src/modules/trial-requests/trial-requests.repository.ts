@@ -39,7 +39,7 @@ const TRIAL_SELECT = {
   processedBy: { select: { id: true, email: true } },
 } as const;
 
-/** Доступ к заявкам на пробную тренировку (ADR-0013). */
+/** Доступ к заявкам на пробную тренировку (ADR-0021). */
 @Injectable()
 export class TrialRequestsRepository {
   constructor(private readonly prisma: PrismaService) {}

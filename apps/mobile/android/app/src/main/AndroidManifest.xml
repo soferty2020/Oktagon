@@ -4,7 +4,12 @@
          оно предназначено для hot reload. -->
     <uses-permission android:name="android.permission.INTERNET"/>
 
+    <!-- allowBackup=false (#192): токены лежат в EncryptedSharedPreferences, ключ
+         к которым хранится в Keystore и в резервную копию не попадает. После
+         восстановления на другом телефоне данные не расшифровывались, а других
+         локальных данных, которые стоило бы сохранять, у приложения нет. -->
     <application
+        android:allowBackup="false"
         android:label="OCTAGON"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

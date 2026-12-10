@@ -28,13 +28,13 @@ import { TrialRequestsService } from './trial-requests.service';
 import { Public } from '../../shared/route-access';
 
 /**
- * Публичная форма заявки (ADR-0013).
+ * Публичная форма заявки (ADR-0021).
  *
  * Отдельный контроллер без guard'ов: заявку оставляет человек, у которого ещё нет
  * аккаунта. Защита — honeypot и лимит по IP в сервисе.
  */
 @ApiTags('trial-requests')
-@Public('публичная форма заявки (ADR-0013): honeypot и лимит по IP в сервисе')
+@Public('публичная форма заявки (ADR-0021): honeypot и лимит по IP в сервисе')
 @Controller('trial-requests')
 export class PublicTrialRequestsController {
   constructor(private readonly requests: TrialRequestsService) {}

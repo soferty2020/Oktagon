@@ -1862,6 +1862,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/conversations/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Тренеры, которым можно написать лично
+         * @description BR-012, #195: действующие тренеры клуба (профиль активен и не в архиве,
+         *     аккаунт активен), кроме самого вызывающего. Это ровно те собеседники, с
+         *     которыми родитель может начать личный диалог через `POST /conversations`.
+         *
+         *     Тренеры групп детей вызывающего (`isMyTrainer`) идут первыми, остальные —
+         *     по имени. Телефон и другие поля профиля тренера не отдаются.
+         *
+         *     Права не требуются, как и у остальных маршрутов чата.
+         */
+        get: operations["listDirectContacts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/conversations/{id}": {
         parameters: {
             query?: never;
@@ -2690,6 +2717,16 @@ export interface components {
             canDelete: boolean;
             /** Format: date-time */
             createdAt: string;
+        };
+        DirectContactView: {
+            /**
+             * Format: uuid
+             * @description Аккаунт тренера — значение для `participantIds`
+             */
+            userId: string;
+            displayName: string;
+            /** @description Ведёт группу одного из детей вызывающего */
+            isMyTrainer: boolean;
         };
         ConversationView: {
             /** Format: uuid */
@@ -8151,6 +8188,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+        };
+    };
+    listDirectContacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Тренеры, свои первыми */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectContactView"][];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
         };
     };
     getConversation: {

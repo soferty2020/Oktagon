@@ -4261,6 +4261,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
 
+  /conversations/contacts:
+    get:
+      tags: [chat]
+      summary: Тренеры, которым можно написать лично
+      description: |
+        BR-012, #195: действующие тренеры клуба (профиль активен и не в архиве,
+        аккаунт активен), кроме самого вызывающего. Это ровно те собеседники, с
+        которыми родитель может начать личный диалог через `POST /conversations`.
+
+        Тренеры групп детей вызывающего (`isMyTrainer`) идут первыми, остальные —
+        по имени. Телефон и другие поля профиля тренера не отдаются.
+
+        Права не требуются, как и у остальных маршрутов чата.
+      operationId: listDirectContacts
+      responses:
+        '200':
+          description: Тренеры, свои первыми
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DirectContactView'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
   /conversations/{id}:
     get:
       tags: [chat]
@@ -5896,6 +5922,20 @@ components:
         createdAt:
           type: string
           format: date-time
+
+    DirectContactView:
+      type: object
+      required: [userId, displayName, isMyTrainer]
+      properties:
+        userId:
+          type: string
+          format: uuid
+          description: Аккаунт тренера — значение для `participantIds`
+        displayName:
+          type: string
+        isMyTrainer:
+          type: boolean
+          description: Ведёт группу одного из детей вызывающего
 
     ConversationView:
       type: object
