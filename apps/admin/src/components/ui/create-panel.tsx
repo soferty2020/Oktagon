@@ -29,7 +29,7 @@ export function CreatePanel({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-accent px-4 text-[13.5px] font-medium text-white hover:opacity-90 md:h-10"
+        className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-4 text-[13.5px] font-medium text-white hover:opacity-90 md:h-10"
       >
         <svg
           aria-hidden="true"

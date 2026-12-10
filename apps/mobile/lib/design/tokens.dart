@@ -14,6 +14,13 @@ class AppColors {
   /// Основной акцент: кнопки, активная вкладка, важные карточки.
   static const Color accent = Color(0xFFFF6B00);
 
+  /// Заливка под белым текстом: кнопки, выбранные чипы, бейджи (#216).
+  ///
+  /// Белый на [accent] дает 2,86:1 — ниже WCAG AA (4,5:1) для обычного текста.
+  /// На этом оттенке — 4,56:1. Фирменный [accent] остается для иконок, полос,
+  /// рамок и акцентных чисел, где текста на нем нет.
+  static const Color accentFill = Color(0xFFC85000);
+
   /// Затемнение акцента для нажатого состояния.
   static const Color accentDark = Color(0xFFE05F00);
 
@@ -33,10 +40,15 @@ class AppColors {
   static const Color textPrimary = Color(0xFF111114);
 
   /// Второстепенный текст: подписи, даты.
-  static const Color textSecondary = Color(0xFF8A8A8F);
+  ///
+  /// `#8A8A8F` давал 3,44:1 на белом — ниже AA для подписей 11–14 px (#216).
+  /// Значение совпадает с `--color-muted` админки: 5,29:1 на белом.
+  static const Color textSecondary = Color(0xFF6B6B72);
 
   /// Текст на белом фоне в третичных подписях (например, «Все»).
-  static const Color textTertiary = Color(0xFFA9A9AE);
+  ///
+  /// Светлее [textSecondary], но не ниже AA: 4,64:1 на белом (#216).
+  static const Color textTertiary = Color(0xFF74747A);
 
   /// Ошибки и отсутствие.
   static const Color danger = Color(0xFFE23B3B);

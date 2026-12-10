@@ -123,7 +123,7 @@ export default async function GroupsPage({
         actions={
           canManage ? (
             <Link
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-white hover:bg-accent/90"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent-fill px-4 text-sm font-medium text-white hover:bg-accent-text"
               href="/groups?new=1"
             >
               + Новая группа
@@ -148,7 +148,7 @@ export default async function GroupsPage({
       ) : null}
 
       {!groups.ok ? (
-        <p className="mt-4 rounded-card border border-line bg-white px-4 py-3 text-sm text-danger">
+        <p className="mt-4 rounded-card border border-line bg-white px-4 py-3 text-sm text-danger-text">
           {describeError(groups.error)}
         </p>
       ) : null}

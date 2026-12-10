@@ -54,3 +54,6 @@ packages/*/src/*.d.ts
 .gradle/
 # Локальное состояние Android SDK/Gradle вне репозитория
 .android-home/
+
+# Снимок Redis, если redis-server запущен из корня репозитория
+dump.rdb

@@ -47,7 +47,7 @@ function startOfMonth(date: Date): Date {
 
 function lessonClass(status: string): string {
   if (status === 'CANCELLED') {
-    return 'border-danger bg-danger/5 text-danger line-through';
+    return 'border-danger bg-danger/5 text-danger-text line-through';
   }
   if (status === 'MOVED') {
     return 'border-warning bg-accent-soft text-accent-text';
@@ -146,7 +146,7 @@ export function ScheduleWeek({
             onClick={() => setView('week')}
             className={
               view === 'week'
-                ? 'h-9 bg-accent px-3 text-[12.5px] text-white'
+                ? 'h-9 bg-accent-fill px-3 text-[12.5px] text-white'
                 : 'h-9 bg-white px-3 text-[12.5px] text-muted'
             }
           >
@@ -157,7 +157,7 @@ export function ScheduleWeek({
             onClick={() => setView('month')}
             className={
               view === 'month'
-                ? 'h-9 bg-accent px-3 text-[12.5px] text-white'
+                ? 'h-9 bg-accent-fill px-3 text-[12.5px] text-white'
                 : 'h-9 bg-white px-3 text-[12.5px] text-muted'
             }
           >
@@ -308,7 +308,7 @@ export function ScheduleWeek({
                     type="button"
                     onClick={() => setSelected(key)}
                     className={`flex-none rounded-control border px-2 py-1.5 text-center text-[10.5px] leading-tight ${
-                      active ? 'border-accent bg-accent text-white' : 'border-line bg-white text-muted'
+                      active ? 'border-accent bg-accent-fill text-white' : 'border-line bg-white text-muted'
                     }`}
                   >
                     {DAY_LABELS[index]}
@@ -364,7 +364,7 @@ export function ScheduleWeek({
                               ? 'bg-canvas text-muted'
                               : event.status === 'MOVED'
                                 ? 'bg-accent-soft text-accent-text'
-                                : 'bg-success/10 text-success'
+                                : 'bg-success/10 text-success-text'
                           }`}
                         >
                           {STATUS_LABEL[event.status] ?? event.status}
