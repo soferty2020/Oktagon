@@ -1,5 +1,5 @@
 /**
- * Отчёт о неоднозначностях после перехода на единую ступень (ADR-0012, #31).
+ * Отчёт о неоднозначностях после перехода на единую ступень (ADR-0020, #31).
  *
  * Миграция заполняет `rank` только там, где ступень выводится однозначно. Всё
  * остальное она оставляет пустым — и это правильно, но бесполезно, если никто не
@@ -70,7 +70,7 @@ async function main(): Promise<void> {
     return expected !== undefined && expected !== certification.beltGrade;
   });
 
-  console.log('=== Отчёт по ступеням (ADR-0012) ===\n');
+  console.log('=== Отчёт по ступеням (ADR-0020) ===\n');
 
   console.log(`Спортсменов без ступени: ${athletesWithoutRank.length}`);
   for (const athlete of athletesWithoutRank) {

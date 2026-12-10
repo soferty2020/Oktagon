@@ -345,7 +345,7 @@ function toUpdateRecord(input: UpdateAthleteInput): UpdateAthleteRecordInput {
     ...(input.hallId === undefined ? {} : { hallId: input.hallId }),
   };
 
-  // Ступень (ADR-0012) — источник истины: пояс выводится из неё. Присланный
+  // Ступень (ADR-0020) — источник истины: пояс выводится из неё. Присланный
   // отдельно пояс проверяется, а не переписывается молча: расхождение — ошибка
   // ввода, и скрывать её нельзя.
   if (input.rank) {
@@ -396,7 +396,7 @@ function toAthleteView(athlete: AthleteRecord, canViewContacts: boolean, groupNa
     // Только число связей: email и профили родителей в реестр не попадают.
     linkedAccountsCount: athlete._count?.userLinks ?? 0,
     status: athlete.status,
-    // Ступень — источник истины (ADR-0012); пояс выводится из неё, если известен.
+    // Ступень — источник истины (ADR-0020); пояс выводится из неё, если известен.
     // `null` означает, что миграция не смогла вывести ступень однозначно, и это
     // честнее, чем подставить белый пояс.
     rank: athlete.rank ?? null,

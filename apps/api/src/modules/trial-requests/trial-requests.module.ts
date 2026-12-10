@@ -8,7 +8,7 @@ import { TrialRequestsRepository } from './trial-requests.repository';
 import { TrialRequestsService } from './trial-requests.service';
 
 /**
- * Заявки на пробную тренировку (ADR-0013, #25).
+ * Заявки на пробную тренировку (ADR-0021, #25).
  *
  * Публичная форма и админский список живут в одном модуле, но в разных
  * контроллерах: у первого нет guard'ов вообще, у второго — права администратора.

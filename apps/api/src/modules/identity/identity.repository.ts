@@ -41,7 +41,7 @@ export interface LinkedAthleteRecord {
   /** Текущий пояс (K3); белый — значение по умолчанию. */
   beltGrade: BeltGrade;
   beltAwardedAt: Date | null;
-  /** Ступень из каталога (ADR-0012); пояс выводится из неё. */
+  /** Ступень из каталога (ADR-0020); пояс выводится из неё. */
   rank: string | null;
   relation: string;
   isPrimary: boolean;
