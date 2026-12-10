@@ -7075,6 +7075,7 @@ components:
         trainerName:
           type: string
           nullable: true
+          description: Тренер занятия; если у занятия свой не задан — основной тренер группы (trainerId при этом null)
         startsAt:
           type: string
           format: date-time
