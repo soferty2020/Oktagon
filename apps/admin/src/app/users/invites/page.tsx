@@ -76,47 +76,49 @@ export default async function InvitesPage() {
             <p className="text-xs text-muted">Использованные и истекшие не показываются</p>
           </div>
 
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
-              <tr>
-                <th className="px-4 py-3">Электронная почта</th>
-                <th className="px-4 py-3">Роль</th>
-                <th className="px-4 py-3">Действует до</th>
-                <th className="px-4 py-3">Создано</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pending.length === 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
                 <tr>
-                  <td colSpan={4} className="px-4 py-6">
-                    <Notice>
-                      {invites.ok
-                        ? 'Действующих приглашений нет. Создайте приглашение — ссылка появится здесь и ее нужно передать вручную.'
-                        : describeError(invites.error)}
-                    </Notice>
-                  </td>
+                  <th className="px-4 py-3">Электронная почта</th>
+                  <th className="px-4 py-3">Роль</th>
+                  <th className="px-4 py-3">Действует до</th>
+                  <th className="px-4 py-3">Создано</th>
                 </tr>
-              ) : (
-                pending.map((invite) => (
-                  <tr key={invite.id} className="border-b border-line last:border-0">
-                    <td className="px-4 py-3 font-medium text-ink">{invite.email}</td>
-                    <td className="px-4 py-3">
-                      <StatusBadge value={invite.role} />
+              </thead>
+              <tbody>
+                {pending.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-6">
+                      <Notice>
+                        {invites.ok
+                          ? 'Действующих приглашений нет. Создайте приглашение — ссылка появится здесь и ее нужно передать вручную.'
+                          : describeError(invites.error)}
+                      </Notice>
                     </td>
-                    <td className="px-4 py-3 text-muted">
-                      {formatMoment(invite.expiresAt)}
-                      {isExpiringSoon(invite.expiresAt) ? (
-                        <span className="ml-2 rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-700">
-                          скоро истекает
-                        </span>
-                      ) : null}
-                    </td>
-                    <td className="px-4 py-3 text-muted">{formatMoment(invite.createdAt)}</td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  pending.map((invite) => (
+                    <tr key={invite.id} className="border-b border-line last:border-0">
+                      <td className="px-4 py-3 font-medium text-ink">{invite.email}</td>
+                      <td className="px-4 py-3">
+                        <StatusBadge value={invite.role} />
+                      </td>
+                      <td className="px-4 py-3 text-muted">
+                        {formatMoment(invite.expiresAt)}
+                        {isExpiringSoon(invite.expiresAt) ? (
+                          <span className="ml-2 rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-700">
+                            скоро истекает
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="px-4 py-3 text-muted">{formatMoment(invite.createdAt)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
 
           {pending.length > 0 ? (
             <p className="border-t border-line px-4 py-3 text-xs text-muted">
