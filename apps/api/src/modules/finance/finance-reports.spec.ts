@@ -84,7 +84,7 @@ describe('FinanceService: отчёты', () => {
     const debtRules = { getConfigForDate: jest.fn().mockResolvedValue(DEFAULT_DEBT_RULES) };
     const settings = { getClubProfile: jest.fn().mockResolvedValue({ paymentDueDay: null }) };
 
-    service = new FinanceService(
+    service = FinanceService.compose(
       repository,
       freezes as unknown as FreezeRepository,
       scope as unknown as ResourceScopeService,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
@@ -14,6 +16,10 @@ enum AuthStatus {
 
   /// Пользователь вошел.
   authenticated,
+
+  /// Сохраненная сессия есть, но сервер при запуске недоступен (#192).
+  /// Токены не стираются: экран предлагает повторить, а не войти заново.
+  offline,
 }
 
 /// Держит состояние входа и связывает экран с репозиторием.
@@ -38,6 +44,13 @@ class AuthController extends ChangeNotifier {
   String? _error;
   bool _busy = false;
 
+  /// Номер сессии: растёт при выходе. Обновление, начатое в прежней сессии,
+  /// по нему понимает, что его результат уже не нужен.
+  int _generation = 0;
+
+  /// Идущее обновление сессии: выход дожидается его.
+  Future<String?>? _refreshing;
+
   AuthStatus get status => _status;
   AuthSession? get session => _session;
   UserProfile? get user => _session?.user;
@@ -53,27 +66,66 @@ class AuthController extends ChangeNotifier {
     _status = AuthStatus.checking;
     notifyListeners();
 
-    final restored = await _repository.restore();
-    _session = restored;
-    _status = restored == null ? AuthStatus.unauthenticated : AuthStatus.authenticated;
+    _error = null;
+    try {
+      final restored = await _repository.restore();
+      _session = restored;
+      _status = restored == null ? AuthStatus.unauthenticated : AuthStatus.authenticated;
+    } on ApiException catch (error) {
+      // Сервер недоступен: без этой ветки статус навсегда оставался
+      // `checking`, и приложение висело на заставке (#192).
+      _session = null;
+      _status = AuthStatus.offline;
+      _error = describeAuthError(error);
+    } catch (_) {
+      // Любой другой сбой (например, хранилище) не должен оставлять заставку:
+      // экран входа — единственное состояние, из которого можно продолжить.
+      _session = null;
+      _status = AuthStatus.unauthenticated;
+    }
     notifyListeners();
   }
 
   /// Продлевает access-токен. Возвращает новый токен или `null`, если
   /// refresh-токен больше не действует — тогда сессия сбрасывается и
   /// приложение показывает экран входа вместо пустых экранов.
-  Future<String?> refreshSession() async {
+  Future<String?> refreshSession() {
+    final pending = _refreshing;
+    if (pending != null) {
+      return pending;
+    }
+    final future = _refreshSession().whenComplete(() => _refreshing = null);
+    _refreshing = future;
+    return future;
+  }
+
+  Future<String?> _refreshSession() async {
     final current = _session;
     if (current == null) {
       return null;
     }
-    final refreshed = await _repository.refresh(current.refreshToken);
+    final generation = _generation;
+    final refreshed = await _repository.refresh(current.refreshToken, persist: false);
+
+    // Пока шло обновление, человек нажал «Выйти» (#193). Без этой проверки
+    // ответ вернул бы сессию в память и в хранилище, и после выхода человек
+    // снова оказывался бы в аккаунте. Выданную пару отзываем: её никто не
+    // сохранит.
+    if (generation != _generation) {
+      if (refreshed != null) {
+        unawaited(_repository.revoke(refreshed.refreshToken));
+      }
+      return null;
+    }
+
     if (refreshed == null) {
+      await _repository.discard();
       _session = null;
       _status = AuthStatus.unauthenticated;
       notifyListeners();
       return null;
     }
+    await _repository.save(refreshed);
     _session = refreshed;
     _status = AuthStatus.authenticated;
     notifyListeners();
@@ -173,15 +225,26 @@ class AuthController extends ChangeNotifier {
   }
 
   /// Выход из аккаунта.
-  Future<void> logout() async {    _busy = true;
+  Future<void> logout() async {
+    // Обновление, которое ещё идёт, увидит смену поколения и ничего не
+    // сохранит. Ждём его, чтобы его запись не легла в хранилище после
+    // очистки (#193).
+    _generation++;
+    _busy = true;
     notifyListeners();
 
-    await _repository.logout();
-
-    _session = null;
-    _status = AuthStatus.unauthenticated;
-    _busy = false;
-    notifyListeners();
+    try {
+      final pending = _refreshing;
+      if (pending != null) {
+        await pending.then<void>((_) {}, onError: (Object _) {});
+      }
+      await _repository.logout();
+    } finally {
+      _session = null;
+      _status = AuthStatus.unauthenticated;
+      _busy = false;
+      notifyListeners();
+    }
   }
 }
 

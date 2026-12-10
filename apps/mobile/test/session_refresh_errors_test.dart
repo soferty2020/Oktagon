@@ -53,7 +53,7 @@ void main() {
   test('подтверждённый 401 при refresh стирает сессию', () async {
     final (repository, storage, client) = await build();
     client.errors['POST /auth/refresh'] = const ApiException(
-      code: 'INVALID_REFRESH_TOKEN',
+      code: 'UNAUTHENTICATED',
       message: 'Сессия истекла',
       statusCode: 401,
     );
