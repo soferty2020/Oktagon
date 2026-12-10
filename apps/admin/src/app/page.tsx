@@ -5,6 +5,7 @@ import { AppShell, Notice, PageHeader } from '@/components/app-shell';
 import { PaidAgainstDebt, ProgressList } from '@/components/charts';
 import { Icon } from '@/components/icons';
 import { ScheduleCalendar } from '@/components/schedule-calendar';
+import { CLUB_TIMEZONE } from '@/lib/schedule/calendar';
 import { apiFetch, describeError } from '@/lib/api/client';
 import { formatAmount, MONTH_NAMES } from '@/lib/money';
 import {
@@ -401,7 +402,7 @@ function formatTime(value: string): string {
   return new Date(value).toLocaleTimeString('ru-RU', {
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'Asia/Almaty',
+    timeZone: CLUB_TIMEZONE,
   });
 }
 
