@@ -59,7 +59,7 @@ describe('FinanceService', () => {
   let repository: jest.Mocked<FinanceRepository>;
   let freezes: { listFrozenAthleteIds: jest.Mock };
   let scope: { assertAthleteAccess: jest.Mock; visibleAthleteIds: jest.Mock };
-  let audit: { recordSafely: jest.Mock };
+  let audit: { record: jest.Mock; recordSafely: jest.Mock };
   let debtRules: { getConfigForDate: jest.Mock };
   let settings: { getClubProfile: jest.Mock };
   let service: FinanceService;
@@ -113,15 +113,20 @@ describe('FinanceService', () => {
       listMovementsInRange: jest.fn().mockResolvedValue([]),
       hallsForAthletes: jest.fn().mockResolvedValue(new Map()),
       listHalls: jest.fn().mockResolvedValue([]),
+      inTransaction: jest.fn((fn: () => Promise<unknown>) => fn()),
+      lockPeriod: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<FinanceRepository>;
 
     freezes = { listFrozenAthleteIds: jest.fn().mockResolvedValue([]) };
     scope = {
-    assertAthleteAccess: jest.fn().mockResolvedValue({ allowed: true }),
-    // По умолчанию ограничений нет: тесты финансов не про зону доступа.
-    visibleAthleteIds: jest.fn().mockResolvedValue(null),
-  };
-    audit = { recordSafely: jest.fn().mockResolvedValue(null) };
+      assertAthleteAccess: jest.fn().mockResolvedValue({ allowed: true }),
+      // По умолчанию ограничений нет: тесты финансов не про зону доступа.
+      visibleAthleteIds: jest.fn().mockResolvedValue(null),
+    };
+    audit = {
+      record: jest.fn().mockResolvedValue(null),
+      recordSafely: jest.fn().mockResolvedValue(null),
+    };
     // Правила долга по умолчанию — BR-004: существующие тесты должны проходить
     // без изменений, это и есть проверка отсутствия регрессии (K5).
     debtRules = {
@@ -241,7 +246,7 @@ describe('FinanceService', () => {
       // Отметка меняет только свое поле, поэтому статус обязан пересчитаться:
       // иначе период остался бы «не оплачен» при отметке «оплачен полностью».
       expect(view.status).toBe('FULLY_PAID_MARKED');
-      expect(audit.recordSafely).toHaveBeenCalledWith(
+      expect(audit.record).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'finance.period_marked_fully_paid' }),
       );
     });
@@ -250,7 +255,7 @@ describe('FinanceService', () => {
       await service.setFullyPaid('admin-1', 'period-1', false);
 
       expect(repository.setFullyPaidMark).toHaveBeenCalledWith('period-1', null, null);
-      expect(audit.recordSafely).toHaveBeenCalledWith(
+      expect(audit.record).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'finance.period_fully_paid_unmarked' }),
       );
     });
@@ -283,7 +288,7 @@ describe('FinanceService', () => {
         expect.objectContaining({ periodId: 'period-1', amount: 25000, createdById: 'admin-1' }),
       );
       expect(view.status).toBe('PAID');
-      expect(audit.recordSafely).toHaveBeenCalledWith(
+      expect(audit.record).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'finance.payment_recorded' }),
       );
     });
@@ -315,7 +320,7 @@ describe('FinanceService', () => {
       await service.voidPayment('admin-1', 'payment-1');
 
       expect(repository.deletePayment).toHaveBeenCalledWith('payment-1');
-      expect(audit.recordSafely).toHaveBeenCalledWith(
+      expect(audit.record).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'finance.payment_voided' }),
       );
     });
@@ -371,7 +376,7 @@ describe('FinanceService', () => {
       expect(view.paidAmount).toBe(15000);
       expect(view.refundedAmount).toBe(10000);
       expect(view.status).toBe('PARTIALLY_PAID');
-      expect(audit.recordSafely).toHaveBeenCalledWith(
+      expect(audit.record).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'finance.payment_refunded' }),
       );
     });
@@ -467,7 +472,7 @@ describe('FinanceService', () => {
       await service.voidRefund('admin-1', 'refund-1');
 
       expect(repository.deleteRefund).toHaveBeenCalledWith('refund-1');
-      expect(audit.recordSafely).toHaveBeenCalledWith(
+      expect(audit.record).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'finance.payment_refund_voided' }),
       );
     });
@@ -727,4 +732,3 @@ describe('FinanceService', () => {
     });
   });
 });
-
