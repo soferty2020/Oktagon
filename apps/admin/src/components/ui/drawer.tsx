@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 /**
  * Панель создания и правки.
  *
- * Десктоп: выезжает справа на 420 px с затемнением 32 % (#0E0E10). Мобильный:
+ * Десктоп: выезжает справа на 420 px с затемнением 32 % (чёрный). Мобильный:
  * форма на весь экран — уменьшать панель до ширины телефона не нужно.
  *
  * Поведение диалога: фокус уходит в первое поле панели, Tab не выпускает его в
@@ -123,7 +123,7 @@ export function Drawer({
         type="button"
         aria-label="Закрыть панель"
         onClick={requestClose}
-        className="absolute inset-0 bg-ink/32"
+        className="absolute inset-0 bg-black/32"
       />
 
       <div
@@ -131,7 +131,7 @@ export function Drawer({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="absolute inset-0 flex flex-col bg-white sm:inset-y-0 sm:left-auto sm:w-[420px] sm:shadow-[-24px_0_60px_rgba(14,14,16,0.12)]"
+        className="absolute inset-0 flex flex-col bg-surface sm:inset-y-0 sm:left-auto sm:w-[420px] sm:shadow-[-24px_0_60px_rgba(14,14,16,0.12)]"
       >
         <div className="flex items-start gap-3 border-b border-line px-5 py-4">
           <div className="min-w-0">

@@ -13,7 +13,7 @@ export const metadata = {
 export default function NotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas p-6">
-      <div className="flex w-full max-w-md flex-col gap-4 rounded-card bg-white p-8 shadow-sm">
+      <div className="flex w-full max-w-md flex-col gap-4 rounded-card bg-surface p-8 shadow-sm">
         <h1 className="text-lg font-semibold text-ink">Страница не найдена</h1>
         <p className="text-sm text-muted">
           Проверьте адрес. Если вы открыли карточку по ссылке, запись могла быть архивирована

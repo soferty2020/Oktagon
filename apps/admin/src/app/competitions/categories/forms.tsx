@@ -49,7 +49,7 @@ export function CreateCategoryForm({
             minLength={2}
           />
           {state.fieldErrors?.name ? (
-            <p className="mt-1 text-sm text-red-600">{state.fieldErrors.name}</p>
+            <p className="mt-1 text-sm text-red-700">{state.fieldErrors.name}</p>
           ) : null}
         </div>
       </div>
@@ -127,12 +127,12 @@ export function CreateCategoryForm({
             </option>
           ))}
         </select>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-muted">
           Турнирная категория останется только у этого турнира и не попадёт в общий справочник.
         </p>
       </div>
 
-      {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="text-sm text-red-700">{state.error}</p> : null}
       {state.success ? <p className="text-sm text-green-700">{state.success}</p> : null}
 
       <button className={primaryButtonClass} type="submit" disabled={pending}>
@@ -167,7 +167,7 @@ export function RenameCategoryForm({ id, name }: { id: string; name: string }) {
       <button className={secondaryButtonClass} type="submit" disabled={pending}>
         {pending ? 'Сохраняем…' : 'Сохранить'}
       </button>
-      {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="text-sm text-red-700">{state.error}</p> : null}
       {state.success ? <p className="text-sm text-green-700">{state.success}</p> : null}
     </form>
   );
@@ -185,7 +185,7 @@ export function ToggleCategoryButton({ id, isActive }: { id: string; isActive: b
       <button className={secondaryButtonClass} type="submit" disabled={pending}>
         {pending ? '…' : isActive ? 'Снять с публикации' : 'Вернуть'}
       </button>
-      {state.error ? <p className="mt-1 text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="mt-1 text-sm text-red-700">{state.error}</p> : null}
     </form>
   );
 }

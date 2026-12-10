@@ -187,12 +187,12 @@ export default async function AthletePage({
 
       <ProfileHero athlete={person} canEdit={canEdit} fullName={fullName} rank={rank} />
 
-      <nav className="mt-6 flex flex-wrap gap-1 rounded-xl bg-[#F1EFEC] p-1">
+      <nav className="mt-6 flex flex-wrap gap-1 rounded-xl bg-chip p-1">
         {visibleTabs.map((item) => (
           <Link
             className={
               item.key === activeTab
-                ? 'rounded-lg bg-white px-4 py-2 text-sm font-medium text-ink shadow-sm'
+                ? 'rounded-lg bg-surface px-4 py-2 text-sm font-medium text-ink shadow-sm'
                 : 'rounded-lg px-4 py-2 text-sm text-muted hover:text-ink'
             }
             href={`/athletes/${person.id}?tab=${item.key}`}
@@ -214,7 +214,7 @@ export default async function AthletePage({
           ) : null}
 
           {activeTab === 'competitions' ? (
-            <section className="rounded-card border border-line bg-white p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <h2 className="text-base font-semibold text-ink">Соревнования</h2>
               <SportsHistoryCard entries={person.sportsHistory} />
             </section>
@@ -229,7 +229,7 @@ export default async function AthletePage({
           ) : null}
 
           {activeTab === 'payments' ? (
-            <section className="rounded-card border border-line bg-white p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <h2 className="text-base font-semibold text-ink">Оплаты и задолженность</h2>
               {canViewFinance ? (
                 <>
@@ -250,7 +250,7 @@ export default async function AthletePage({
           ) : null}
 
           {activeTab === 'attendance' ? (
-            <section className="rounded-card border border-line bg-white p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <h2 className="text-base font-semibold text-ink">Посещаемость</h2>
               <p className="mt-4 rounded-lg border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
                 История занятий появится, когда API начнёт отдавать её по спортсмену.
@@ -274,7 +274,7 @@ export default async function AthletePage({
             canViewUsers={canViewUsers}
           />
 
-          <section className="rounded-card border border-line bg-white p-6">
+          <section className="rounded-card border border-line bg-surface p-6">
             <h2 className="text-base font-semibold text-ink">Действия</h2>
             <div className="mt-4 flex flex-col gap-3">
               {canEdit ? (
@@ -301,18 +301,18 @@ export default async function AthletePage({
           {canEdit ? <LinkCodeCard athleteId={person.id} /> : null}
 
           {canEdit && person.status !== 'ARCHIVED' ? (
-            <section className="rounded-card border border-[#F6DADA] bg-[#FDF3F3] p-6">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-[#8A2B2B]">
+            <section className="rounded-card border border-danger-edge bg-danger-soft p-6">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-danger-deep">
                 <Icon className="h-4 w-4" name="archive" />
                 Архивирование
               </h2>
-              <p className="mt-2 text-xs text-[#A05A5A]">
+              <p className="mt-2 text-xs text-danger-text">
                 Карточка уйдёт из справочников, история сохранится.
               </p>
               <form action={archiveAthleteAction} className="mt-4">
                 <input name="athleteId" type="hidden" value={person.id} />
                 <button
-                  className="rounded-lg border border-[#E3B4B4] bg-white px-4 py-2 text-xs text-[#8A2B2B] hover:bg-[#FDF3F3]"
+                  className="rounded-lg border border-danger-edge bg-surface px-4 py-2 text-xs text-danger-deep hover:bg-danger-soft"
                   type="submit"
                 >
                   В архив
@@ -343,11 +343,11 @@ function ProfileHero({
       {/* Мягкие круги: тёплый фон не должен быть плоской заливкой. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-16 right-72 h-64 w-64 rounded-full bg-[#FFF1E4]"
+        className="pointer-events-none absolute -top-16 right-72 h-64 w-64 rounded-full bg-glow"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-10 top-24 h-52 w-52 rounded-full bg-[#FFEBD9]"
+        className="pointer-events-none absolute -right-10 top-24 h-52 w-52 rounded-full bg-glow-strong"
       />
 
       <div className="relative flex flex-wrap items-start justify-between gap-6">
@@ -359,7 +359,7 @@ function ProfileHero({
           <div className="min-w-0">
             <h1 className="text-[28px] font-bold leading-tight text-ink">{fullName}</h1>
 
-            <p className="mt-2 flex items-center gap-2 text-sm text-[#5A5A62]">
+            <p className="mt-2 flex items-center gap-2 text-sm text-ink-soft">
               <span
                 className={`h-2 w-2 rounded-full ${
                   athlete.status === 'ACTIVE' ? 'bg-success' : 'bg-warning'
@@ -391,19 +391,19 @@ function ProfileHero({
         <div className="flex flex-col items-end gap-5">
           <div className="flex items-start gap-8">
             <div>
-              <p className="text-xs text-[#8A7A6A]">Ступень</p>
+              <p className="text-xs text-warm-muted">Ступень</p>
               <p className="mt-1 flex items-baseline gap-1">
                 <span className="text-[56px] font-bold leading-none text-accent-text">
                   {rank.number}
                 </span>
                 {rank.suffix ? (
-                  <span className="text-lg font-medium text-[#A08A78]">{rank.suffix}</span>
+                  <span className="text-lg font-medium text-warm-muted">{rank.suffix}</span>
                 ) : null}
               </p>
             </div>
 
             <div>
-              <p className="text-xs text-[#8A7A6A]">Пояс</p>
+              <p className="text-xs text-warm-muted">Пояс</p>
               <div className="mt-2">
                 {/* Цвет бейджа — цвет пояса, а не акцент темы (#73). */}
                 <BeltBadge code={athlete.beltGrade} />
@@ -414,7 +414,7 @@ function ProfileHero({
           {canEdit ? (
             <div className="flex gap-3">
               <Link
-                className="rounded-[10px] border border-[#E2D5C8] bg-white px-6 py-2.5 text-[13px] font-medium text-ink hover:bg-white/70"
+                className="rounded-[10px] border border-warm-edge bg-surface px-6 py-2.5 text-[13px] font-medium text-ink hover:bg-surface/70"
                 href={`/athletes/${athlete.id}/edit`}
               >
                 Изменить
@@ -451,11 +451,11 @@ function Chip({
   action?: string;
 }) {
   const className =
-    'inline-flex items-center gap-3 rounded-full border border-line bg-white py-2 pl-3.5 pr-4 text-xs text-[#3A3A42]';
+    'inline-flex items-center gap-3 rounded-full border border-line bg-surface py-2 pl-3.5 pr-4 text-xs text-ink-soft';
 
   const content = (
     <>
-      <Icon className="h-4 w-4 text-[#8A8A92]" name={icon} />
+      <Icon className="h-4 w-4 text-muted" name={icon} />
       {label}
       {action ? <span className="text-accent-text">{action}</span> : null}
     </>
@@ -481,7 +481,7 @@ function ContactsCard({ athlete }: { athlete: AthleteDetails }) {
   ];
 
   return (
-    <section className="rounded-card border border-line bg-white p-6">
+    <section className="rounded-card border border-line bg-surface p-6">
       <h2 className="text-base font-semibold text-ink">Контакты</h2>
       <p className="mt-1 text-xs text-muted">Как связаться с родителем</p>
 
@@ -493,7 +493,7 @@ function ContactsCard({ athlete }: { athlete: AthleteDetails }) {
             }`}
             key={row.label}
           >
-            <Icon className="h-[18px] w-[18px] shrink-0 text-[#8A8A92]" name={row.icon} />
+            <Icon className="h-[18px] w-[18px] shrink-0 text-muted" name={row.icon} />
             <div className="min-w-0 flex-1">
               <dt className="text-xs text-muted">{row.label}</dt>
               <dd className="mt-1 text-[15px] font-medium text-ink">{row.value}</dd>
@@ -520,7 +520,7 @@ function SportsHistoryCard({ entries }: { entries: AthleteDetails['sportsHistory
   };
 
   return (
-    <section className="rounded-card border border-line bg-white p-6">
+    <section className="rounded-card border border-line bg-surface p-6">
       <h2 className="text-base font-semibold text-ink">Достижения</h2>
       <p className="mt-1 text-xs text-muted">Опубликованные турниры и результаты</p>
 
@@ -569,7 +569,7 @@ function SportsHistoryCard({ entries }: { entries: AthleteDetails['sportsHistory
 /** История ступеней: таймлайн, текущая ступень отмечена. */
 function HistoryCard({ history }: { history: CertificationValues[] }) {
   return (
-    <section className="rounded-card border border-line bg-white p-6">
+    <section className="rounded-card border border-line bg-surface p-6">
       <h2 className="text-base font-semibold text-ink">История ступеней</h2>
       <p className="mt-1 text-xs text-muted">От белого пояса до текущей ступени</p>
 
@@ -628,7 +628,7 @@ function AccountsCard({
   canViewUsers: boolean;
 }) {
   return (
-    <section className="rounded-card border border-line bg-white p-6">
+    <section className="rounded-card border border-line bg-surface p-6">
       <h2 className="text-base font-semibold text-ink">Связанные аккаунты</h2>
 
       {accounts.length === 0 ? (
@@ -637,7 +637,7 @@ function AccountsCard({
         <ul className="mt-4 space-y-2">
           {accounts.map((account) => (
             <li
-              className="flex items-start justify-between gap-3 rounded-lg border-l-[3px] border-accent bg-[#FAFAFB] px-3 py-3"
+              className="flex items-start justify-between gap-3 rounded-lg border-l-[3px] border-accent bg-surface-subtle px-3 py-3"
               key={account.userId}
             >
               <div className="min-w-0">
@@ -682,7 +682,7 @@ function AccountsCard({
 function ActionLink({ href, icon, label }: { href: string; icon: IconName; label: string }) {
   return (
     <Link
-      className="flex items-center gap-3 text-[13px] text-[#2A2A32] hover:text-accent-text"
+      className="flex items-center gap-3 text-[13px] text-ink-soft hover:text-accent-text"
       href={href}
     >
       <Icon className="h-[17px] w-[17px] text-muted" name={icon} />

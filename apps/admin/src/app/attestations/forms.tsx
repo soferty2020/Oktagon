@@ -40,7 +40,7 @@ export function CreateEventForm({ inPanel = false }: { inPanel?: boolean } = {})
           minLength={3}
         />
         {state.fieldErrors?.title ? (
-          <p className="mt-1 text-sm text-red-600">{state.fieldErrors.title}</p>
+          <p className="mt-1 text-sm text-red-700">{state.fieldErrors.title}</p>
         ) : null}
       </div>
 
@@ -57,7 +57,7 @@ export function CreateEventForm({ inPanel = false }: { inPanel?: boolean } = {})
           required
         />
         {state.fieldErrors?.scheduledAt ? (
-          <p className="mt-1 text-sm text-red-600">{state.fieldErrors.scheduledAt}</p>
+          <p className="mt-1 text-sm text-red-700">{state.fieldErrors.scheduledAt}</p>
         ) : null}
       </div>
 
@@ -89,7 +89,7 @@ export function CreateEventForm({ inPanel = false }: { inPanel?: boolean } = {})
         />
       </div>
 
-      {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="text-sm text-red-700">{state.error}</p> : null}
       {state.success ? <p className="text-sm text-green-700">{state.success}</p> : null}
 
       <button className={primaryButtonClass} type="submit" disabled={pending}>
@@ -127,7 +127,7 @@ export function AddParticipantForm({
           ))}
         </select>
         {state.fieldErrors?.athleteId ? (
-          <p className="mt-1 text-sm text-red-600">{state.fieldErrors.athleteId}</p>
+          <p className="mt-1 text-sm text-red-700">{state.fieldErrors.athleteId}</p>
         ) : null}
       </div>
 
@@ -148,7 +148,7 @@ export function AddParticipantForm({
         {pending ? 'Добавляем…' : 'Добавить'}
       </button>
 
-      {state.error ? <p className="sm:col-span-3 text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="sm:col-span-3 text-sm text-red-700">{state.error}</p> : null}
     </form>
   );
 }
@@ -234,7 +234,7 @@ export function ResultForm({
         />
       </div>
 
-      {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="text-sm text-red-700">{state.error}</p> : null}
       {state.success ? <p className="text-sm text-green-700">{state.success}</p> : null}
 
       <button className={primaryButtonClass} type="submit" disabled={pending}>
@@ -270,7 +270,7 @@ export function TransitionButton({
       >
         {pending ? pendingLabel : label}
       </button>
-      {state.error ? <p className="mt-1 text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="mt-1 text-sm text-red-700">{state.error}</p> : null}
     </form>
   );
 }

@@ -42,7 +42,7 @@ export function DynamicsTable({ points }: { points: DynamicsPoint[] }) {
   const maxRevenue = points.reduce((max, point) => Math.max(max, point.revenue), 0);
 
   return (
-    <section className="rounded-card border border-line bg-white p-5">
+    <section className="rounded-card border border-line bg-surface p-5">
       <h2 className="text-sm font-semibold text-ink">Динамика за {points.length} мес.</h2>
       <p className="mt-1 text-xs text-muted">
         Выручка — по датам движений, задолженность — по расчётному месяцу.

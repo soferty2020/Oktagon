@@ -122,7 +122,7 @@ export default async function CategoriesPage({
   return (
     <AppShell user={user}>
       <div className="mb-4">
-        <Link className="text-sm text-neutral-600 hover:text-neutral-900" href="/competitions">
+        <Link className="text-sm text-muted hover:text-ink" href="/competitions">
           ← Соревнования
         </Link>
       </div>
@@ -138,19 +138,19 @@ export default async function CategoriesPage({
 
       <div className="mb-6 flex flex-wrap gap-2">
         <Link
-          className={params.discipline ? secondaryButtonClass : 'rounded-lg bg-neutral-900 px-3 py-2 text-sm text-white'}
+          className={params.discipline ? secondaryButtonClass : 'rounded-lg bg-ink px-3 py-2 text-sm text-canvas'}
           href="/competitions/categories"
         >
           Все
         </Link>
         <Link
-          className={params.discipline === 'KUMITE' ? 'rounded-lg bg-neutral-900 px-3 py-2 text-sm text-white' : secondaryButtonClass}
+          className={params.discipline === 'KUMITE' ? 'rounded-lg bg-ink px-3 py-2 text-sm text-canvas' : secondaryButtonClass}
           href="/competitions/categories?discipline=KUMITE"
         >
           Кумитэ
         </Link>
         <Link
-          className={params.discipline === 'KATA' ? 'rounded-lg bg-neutral-900 px-3 py-2 text-sm text-white' : secondaryButtonClass}
+          className={params.discipline === 'KATA' ? 'rounded-lg bg-ink px-3 py-2 text-sm text-canvas' : secondaryButtonClass}
           href="/competitions/categories?discipline=KATA"
         >
           Ката
@@ -158,7 +158,7 @@ export default async function CategoriesPage({
       </div>
 
       {canManage ? (
-        <section className="mb-8 rounded-xl border border-neutral-200 bg-white p-6">
+        <section className="mb-8 rounded-xl border border-line bg-surface p-6">
           <h2 className="mb-4 text-lg font-semibold">Новая категория</h2>
           <CreateCategoryForm competitions={competitions} />
         </section>
@@ -217,23 +217,23 @@ function CategoryGroup({
       <div className="space-y-3">
         {categories.map((category) => (
           <article
-            className="rounded-xl border border-neutral-200 bg-white p-4"
+            className="rounded-xl border border-line bg-surface p-4"
             key={category.id}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="font-medium">
                   {category.name}{' '}
-                  <span className="text-sm font-normal text-neutral-500">
+                  <span className="text-sm font-normal text-muted">
                     · {category.discipline === 'KATA' ? 'ката' : 'кумитэ'}
                   </span>
                   {!category.isActive ? (
-                    <span className="ml-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">
+                    <span className="ml-2 rounded-full bg-canvas px-2 py-0.5 text-xs text-muted">
                       снята
                     </span>
                   ) : null}
                 </p>
-                <p className="text-sm text-neutral-600">{describeLimits(category)}</p>
+                <p className="text-sm text-muted">{describeLimits(category)}</p>
               </div>
 
               {canManage ? (
@@ -244,7 +244,7 @@ function CategoryGroup({
             </div>
 
             {canManage ? (
-              <div className="mt-3 border-t border-neutral-100 pt-3">
+              <div className="mt-3 border-t border-line pt-3">
                 <RenameCategoryForm id={category.id} name={category.name} />
               </div>
             ) : null}

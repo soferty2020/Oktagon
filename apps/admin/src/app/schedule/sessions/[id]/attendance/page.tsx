@@ -129,7 +129,7 @@ export default async function SessionAttendancePage({
         </div>
       ) : null}
 
-      <section className="rounded-card border border-line bg-white p-5">
+      <section className="rounded-card border border-line bg-surface p-5">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-line text-xs font-medium text-muted">
             <tr>
@@ -182,7 +182,7 @@ export default async function SessionAttendancePage({
       </section>
 
       {canEdit ? (
-        <section className="mt-6 rounded-card border border-line bg-white p-5">
+        <section className="mt-6 rounded-card border border-line bg-surface p-5">
           <h2 className="text-sm font-semibold text-ink">
             Сообщить о планируемом отсутствии
           </h2>

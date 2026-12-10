@@ -107,7 +107,7 @@ export default async function NewsPage({
             </label>
             <button
               type="submit"
-              className="rounded-md border border-line bg-white px-3 py-1.5 text-xs text-ink hover:bg-canvas"
+              className="rounded-md border border-line bg-surface px-3 py-1.5 text-xs text-ink hover:bg-canvas"
             >
               Показать
             </button>
@@ -132,7 +132,7 @@ export default async function NewsPage({
           {!posts.ok ? <Notice tone="error">{describeError(posts.error)}</Notice> : null}
 
           {posts.ok && posts.data.length === 0 ? (
-            <div className="rounded-card border border-line bg-white">
+            <div className="rounded-card border border-line bg-surface">
               <EmptyState
                 icon="news"
                 title="Новостей пока нет"
@@ -143,7 +143,7 @@ export default async function NewsPage({
 
           {posts.ok
             ? posts.data.map((post) => (
-                <article key={post.id} className="rounded-card border border-line bg-white p-5">
+                <article key={post.id} className="rounded-card border border-line bg-surface p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h2 className="text-base font-semibold text-ink">

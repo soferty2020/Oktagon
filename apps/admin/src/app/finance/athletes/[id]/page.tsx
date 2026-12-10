@@ -163,7 +163,7 @@ export default async function AthleteFinancePage({
         </div>
       ) : null}
 
-      <section className="rounded-card border border-line bg-white">
+      <section className="rounded-card border border-line bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div>
             <h2 className="text-sm font-semibold text-ink">Расчетные периоды</h2>
@@ -208,7 +208,7 @@ export default async function AthleteFinancePage({
                 <Link
                   key={month.number}
                   href={`/finance/athletes/${id}?${monthQuery(year, month.number)}#${month.anchor}`}
-                  className="rounded-md border border-line bg-white px-3 py-1 text-xs text-ink hover:bg-canvas"
+                  className="rounded-md border border-line bg-surface px-3 py-1 text-xs text-ink hover:bg-canvas"
                 >
                   {month.name}
                 </Link>
@@ -251,7 +251,7 @@ export default async function AthleteFinancePage({
         )}
       </section>
 
-      <section className="mt-6 rounded-card border border-line bg-white">
+      <section className="mt-6 rounded-card border border-line bg-surface">
         <div className="border-b border-line px-4 py-3">
           <h2 className="text-sm font-semibold text-ink">Заморозки</h2>
           <p className="mt-1 text-xs text-muted">
@@ -342,7 +342,7 @@ export default async function AthleteFinancePage({
         )}
       </section>
 
-      <section className="mt-6 rounded-card border border-line bg-white p-5">
+      <section className="mt-6 rounded-card border border-line bg-surface p-5">
         <h2 className="text-sm font-semibold text-ink">
           Почему нельзя выбрать статус периода
         </h2>
@@ -385,7 +385,7 @@ function YearLinks({ athleteId, year }: { athleteId: string; year: number }) {
           className={
             value === year
               ? 'rounded-md bg-accent-fill px-2 py-1 text-white'
-              : 'rounded-md border border-line bg-white px-2 py-1 text-ink hover:bg-canvas'
+              : 'rounded-md border border-line bg-surface px-2 py-1 text-ink hover:bg-canvas'
           }
         >
           {value}

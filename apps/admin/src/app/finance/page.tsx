@@ -205,7 +205,7 @@ export default async function FinancePage({
         />
       </div>
 
-      <section className="mt-8 rounded-card border border-line bg-white">
+      <section className="mt-8 rounded-card border border-line bg-surface">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-4 py-3">
           <h2 className="text-sm font-semibold text-ink">Сравнение филиалов</h2>
           <p className="text-xs text-muted">
@@ -280,7 +280,7 @@ export default async function FinancePage({
         )}
       </section>
 
-      <section className="mt-8 rounded-card border border-line bg-white">
+      <section className="mt-8 rounded-card border border-line bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
           <h2 className="text-sm font-semibold text-ink">
             Должники за {formatMonth(year, month)}
@@ -366,7 +366,7 @@ export default async function FinancePage({
         </div>
       </section>
 
-      <section className="mt-6 rounded-card border border-line bg-white p-5">
+      <section className="mt-6 rounded-card border border-line bg-surface p-5">
         <h2 className="text-sm font-semibold text-ink">
           Как считается задолженность
         </h2>
@@ -395,7 +395,7 @@ function SummaryCard({
   tone?: 'default' | 'alert';
 }) {
   return (
-    <div className="rounded-card border border-line bg-white p-5">
+    <div className="rounded-card border border-line bg-surface p-5">
       <p className="text-sm text-muted">{title}</p>
       <p
         className={

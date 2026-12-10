@@ -241,7 +241,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <section className="rounded-card border border-line bg-white p-5">
+        <section className="rounded-card border border-line bg-surface p-5">
           <div className="mb-4 flex items-baseline justify-between gap-2">
             <h2 className="text-sm font-semibold text-ink">Посещаемость по группам</h2>
             <span className="text-xs text-muted">за 30 дней</span>
@@ -255,7 +255,7 @@ export default async function DashboardPage() {
         </section>
 
         {canViewFinance ? (
-          <section className="rounded-card border border-line bg-white p-5">
+          <section className="rounded-card border border-line bg-surface p-5">
             <div className="mb-4 flex items-baseline justify-between gap-2">
               <h2 className="text-sm font-semibold text-ink">
                 Финансы за {MONTH_NAMES[month - 1]} {year}
@@ -295,7 +295,7 @@ export default async function DashboardPage() {
         />
       </section>
 
-      <section className="mt-4 rounded-card border border-line bg-white p-5">
+      <section className="mt-4 rounded-card border border-line bg-surface p-5">
         <div className="mb-4 flex items-baseline justify-between gap-2">
           <h2 className="text-sm font-semibold text-ink">Ближайшие тренировки</h2>
           <Link href="/schedule" className="text-xs text-accent-text hover:underline">
@@ -364,7 +364,7 @@ function KpiCard({ label, value, note, href, accent = false }: KpiCardProps) {
   return (
     <Link
       href={href}
-      className="rounded-card border border-line bg-white p-5 transition hover:border-accent/40"
+      className="rounded-card border border-line bg-surface p-5 transition hover:border-accent/40"
     >
       <div className="flex items-center gap-3">
         <span className="h-4 w-0.5 rounded-full bg-accent" />

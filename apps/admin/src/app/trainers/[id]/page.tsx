@@ -62,7 +62,7 @@ export default async function TrainerPage({ params }: { params: Promise<{ id: st
       <PageHeader title={data.displayName} description="Профиль тренера" />
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <section className="rounded-card border border-line bg-white p-6">
+        <section className="rounded-card border border-line bg-surface p-6">
           <h2 className="text-sm font-semibold text-ink">Контакты</h2>
           <dl className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
@@ -93,7 +93,7 @@ export default async function TrainerPage({ params }: { params: Promise<{ id: st
           </div>
         </section>
 
-        <aside className="rounded-card border border-line bg-white p-6">
+        <aside className="rounded-card border border-line bg-surface p-6">
           <h2 className="text-sm font-semibold text-ink">Учётная запись</h2>
           {data.userId ? (
             <p className="mt-2 text-sm text-ink">

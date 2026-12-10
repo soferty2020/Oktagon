@@ -189,9 +189,9 @@ export default async function ReportsPage({
               <h2 className="mb-3 text-[15px] font-semibold text-ink">
                 По филиалам
               </h2>
-              <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+              <div className="overflow-x-auto rounded-xl border border-line bg-surface">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-neutral-200 text-neutral-500">
+                  <thead className="border-b border-line text-muted">
                     <tr>
                       <th className="px-4 py-3 font-medium">Филиал</th>
                       <th className="px-4 py-3 font-medium">Поступления</th>
@@ -201,7 +201,7 @@ export default async function ReportsPage({
                   <tbody>
                     {summaryOk.branches.map((branch) => (
                       <tr
-                        className="border-b border-neutral-100 last:border-0"
+                        className="border-b border-line last:border-0"
                         key={branch.branchId ?? branch.name}
                       >
                         <td className="px-4 py-3 font-medium">{branch.name}</td>
@@ -220,9 +220,9 @@ export default async function ReportsPage({
               <h2 className="mb-3 text-[15px] font-semibold text-ink">
                 Динамика за полгода
               </h2>
-              <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+              <div className="overflow-x-auto rounded-xl border border-line bg-surface">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-neutral-200 text-neutral-500">
+                  <thead className="border-b border-line text-muted">
                     <tr>
                       <th className="px-4 py-3 font-medium">Месяц</th>
                       <th className="px-4 py-3 font-medium">Выручка</th>
@@ -233,7 +233,7 @@ export default async function ReportsPage({
                   <tbody>
                     {points.map((point) => (
                       <tr
-                        className="border-b border-neutral-100 last:border-0"
+                        className="border-b border-line last:border-0"
                         key={`${point.year}-${point.month}`}
                       >
                         <td className="px-4 py-3">
@@ -294,12 +294,12 @@ function Kpi({
   tone?: 'neutral' | 'danger';
 }) {
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-5">
-      <p className="text-sm text-neutral-500">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold ${tone === 'danger' ? 'text-red-600' : ''}`}>
+    <div className="rounded-xl border border-line bg-surface p-5">
+      <p className="text-sm text-muted">{label}</p>
+      <p className={`mt-1 text-2xl font-semibold ${tone === 'danger' ? 'text-red-700' : ''}`}>
         {value}
       </p>
-      {hint ? <p className="mt-1 text-sm text-neutral-500">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-sm text-muted">{hint}</p> : null}
     </div>
   );
 }

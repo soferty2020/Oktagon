@@ -58,7 +58,7 @@ export function DebtRulesForm({
     <div className="flex max-w-3xl flex-col gap-4">
       <form
         action={previewAction}
-        className="flex flex-col gap-4 rounded-card border border-line bg-white p-5"
+        className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-ink">Правило расчета</h2>
@@ -197,7 +197,7 @@ export function DebtRulesForm({
       </form>
 
       {previewState.preview ? (
-        <div className="rounded-card border border-line bg-white p-5">
+        <div className="rounded-card border border-line bg-surface p-5">
           <h3 className="text-sm font-semibold text-ink">Что изменится</h3>
           <p className="mt-1 text-xs text-muted">
             Должников: {previewState.preview.debtorsBefore} →{' '}

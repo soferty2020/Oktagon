@@ -26,7 +26,7 @@ export default function Loading() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {KPI_SLOTS.map((slot) => (
-          <div key={slot} className="rounded-card border border-line bg-white p-5">
+          <div key={slot} className="rounded-card border border-line bg-surface p-5">
             <div className="h-3 w-24 rounded-control bg-line/60" />
             <div className="mt-4 h-8 w-32 rounded-control bg-line/70" />
             <div className="mt-3 h-3 w-20 rounded-control bg-line/40" />
@@ -34,7 +34,7 @@ export default function Loading() {
         ))}
       </div>
 
-      <div className="mt-4 rounded-card border border-line bg-white p-5">
+      <div className="mt-4 rounded-card border border-line bg-surface p-5">
         <div className="h-4 w-40 rounded-control bg-line/60" />
 
         <div className="mt-5 space-y-4">

@@ -33,15 +33,20 @@ export function BeltBadge({
       style={{
         // Фон — очень светлый оттенок пояса: читается, но не спорит с текстом.
         backgroundColor: `${belt.color}14`,
-        color: isLight ? '#2B2118' : belt.color,
+        // В тёмной теме цвет пояса текстом не читается (чёрный, синий,
+        // коричневый на тёмном): текст светлый, пояс показывает полоска (ADR-0023).
+        color: `light-dark(${isLight ? '#2B2118' : belt.color}, var(--color-ink))`,
       }}
     >
       <span
         className="h-5 w-1 rounded-full"
         style={{
           backgroundColor: belt.color,
-          // Белый пояс на светлом фоне исчезает: нужна тонкая рамка.
-          boxShadow: belt.code === 'WHITE' ? 'inset 0 0 0 1px #D9CBBE' : undefined,
+          // Белый пояс на светлом фоне исчезает, чёрный — на тёмном: нужна тонкая
+          // рамка (в тёмной теме — у всех поясов).
+          boxShadow: `inset 0 0 0 1px light-dark(${
+            belt.code === 'WHITE' ? '#D9CBBE' : 'transparent'
+          }, rgba(255, 255, 255, 0.28))`,
         }}
       />
       {belt.label}

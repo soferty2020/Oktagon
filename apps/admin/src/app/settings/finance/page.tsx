@@ -77,7 +77,7 @@ export default async function DebtRulesPage() {
           <DebtRulesForm current={current.data} defaultMonth={month} />
 
           {versions?.ok && versions.data.length > 1 ? (
-            <section className="mt-6 max-w-3xl rounded-card border border-line bg-white p-5">
+            <section className="mt-6 max-w-3xl rounded-card border border-line bg-surface p-5">
               <h2 className="text-sm font-semibold text-ink">История версий</h2>
               <ul className="mt-2 flex flex-col gap-1 text-sm">
                 {versions.data.map((version) => (

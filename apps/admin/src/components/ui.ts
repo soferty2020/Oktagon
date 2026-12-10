@@ -26,7 +26,7 @@ export const primaryButtonClass =
 
 /** Второстепенная кнопка: серая плашка, как «Отмена» в макете. */
 export const secondaryButtonClass =
-  'inline-flex items-center justify-center gap-1.5 rounded-control bg-canvas px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-line disabled:opacity-60';
+  'inline-flex items-center justify-center gap-1.5 rounded-control bg-control px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-line disabled:opacity-60';
 
 /** Компактная второстепенная кнопка для строк таблиц. */
 export const secondaryButtonCompactClass =

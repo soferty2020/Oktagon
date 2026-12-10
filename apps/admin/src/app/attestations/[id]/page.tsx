@@ -134,7 +134,7 @@ export default async function AttestationPage({ params }: { params: Promise<{ id
   return (
     <AppShell user={user}>
       <div className="mb-4">
-        <Link className="text-sm text-neutral-600 hover:text-neutral-900" href="/attestations">
+        <Link className="text-sm text-muted hover:text-ink" href="/attestations">
           ← Все мероприятия
         </Link>
       </div>
@@ -157,7 +157,7 @@ export default async function AttestationPage({ params }: { params: Promise<{ id
       />
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <span className="inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700">
+        <span className="inline-flex rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-soft">
           {STATUS_LABELS[event.status] ?? event.status}
         </span>
 
@@ -192,11 +192,11 @@ export default async function AttestationPage({ params }: { params: Promise<{ id
       </div>
 
       {event.description ? (
-        <p className="mb-6 whitespace-pre-line text-sm text-neutral-700">{event.description}</p>
+        <p className="mb-6 whitespace-pre-line text-sm text-ink-soft">{event.description}</p>
       ) : null}
 
       {canResults ? (
-        <section className="mb-8 rounded-xl border border-neutral-200 bg-white p-6">
+        <section className="mb-8 rounded-xl border border-line bg-surface p-6">
           <h2 className="mb-4 text-lg font-semibold">Добавить участника</h2>
           <AddParticipantForm athletes={athletes} eventId={id} />
         </section>
@@ -204,7 +204,7 @@ export default async function AttestationPage({ params }: { params: Promise<{ id
 
       <section>
         <h2 className="mb-3 text-lg font-semibold">
-          Участники <span className="text-neutral-500">({participants.length})</span>
+          Участники <span className="text-muted">({participants.length})</span>
         </h2>
 
         {participants.length === 0 ? (
@@ -216,7 +216,7 @@ export default async function AttestationPage({ params }: { params: Promise<{ id
           <div className="space-y-4">
             {participants.map((participant) => (
               <article
-                className="rounded-xl border border-neutral-200 bg-white p-5"
+                className="rounded-xl border border-line bg-surface p-5"
                 key={participant.id}
               >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -227,7 +227,7 @@ export default async function AttestationPage({ params }: { params: Promise<{ id
                     >
                       {participant.athlete.lastName} {participant.athlete.firstName}
                     </Link>
-                    <p className="text-sm text-neutral-600">
+                    <p className="text-sm text-muted">
                       Цель: {participant.targetRankLabel ?? participant.targetRank}
                       {participant.snapshotRankLabel
                         ? ` · было: ${participant.snapshotRankLabel}`
@@ -236,12 +236,12 @@ export default async function AttestationPage({ params }: { params: Promise<{ id
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="text-neutral-600">{ADMISSION_LABELS[participant.admission]}</span>
-                    <span className="text-neutral-300">·</span>
-                    <span className="text-neutral-600">
+                    <span className="text-muted">{ADMISSION_LABELS[participant.admission]}</span>
+                    <span className="text-muted">·</span>
+                    <span className="text-muted">
                       {participant.paymentStatus === 'PAID' ? 'Оплачено' : 'Не оплачено'}
                     </span>
-                    <span className="text-neutral-300">·</span>
+                    <span className="text-muted">·</span>
                     <span className="font-medium">
                       {participant.result === 'PASSED' && participant.awardedRankLabel
                         ? `Сдал: ${participant.awardedRankLabel}`
@@ -251,7 +251,7 @@ export default async function AttestationPage({ params }: { params: Promise<{ id
                 </div>
 
                 {canResults && !['PUBLISHED', 'CANCELLED'].includes(event.status) ? (
-                  <div className="space-y-3 border-t border-neutral-100 pt-3">
+                  <div className="space-y-3 border-t border-line pt-3">
                     <div className="flex flex-wrap gap-2">
                       {(['ADMITTED', 'REJECTED', 'PENDING'] as const).map((admission) => (
                         <TransitionButton

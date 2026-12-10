@@ -128,19 +128,19 @@ export default async function GroupPage({
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-card border border-line bg-white p-4">
+        <div className="rounded-card border border-line bg-surface p-4">
           <p className="text-xs text-muted">Зал</p>
           <p className="mt-1 text-sm font-medium text-ink">
             {group.data.hallName ?? 'не назначен'}
           </p>
         </div>
-        <div className="rounded-card border border-line bg-white p-4">
+        <div className="rounded-card border border-line bg-surface p-4">
           <p className="text-xs text-muted">Участников</p>
           <p className="mt-1 text-sm font-medium text-ink">
             {group.data.activeMembersCount}
           </p>
         </div>
-        <div className="rounded-card border border-line bg-white p-4">
+        <div className="rounded-card border border-line bg-surface p-4">
           <p className="text-xs text-muted">Статус</p>
           <p className="mt-1 text-sm font-medium text-ink">
             {group.data.isActive ? 'активна' : 'неактивна'}
@@ -149,7 +149,7 @@ export default async function GroupPage({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-card border border-line bg-white p-5">
+        <section className="rounded-card border border-line bg-surface p-5">
           <h2 className="text-sm font-semibold text-ink">Зал</h2>
           <p className="mt-3 text-sm text-ink">
             {group.data.hallName ?? 'Зал не назначен: группа без площадки'}
@@ -168,7 +168,7 @@ export default async function GroupPage({
           ) : null}
         </section>
 
-        <section className="rounded-card border border-line bg-white p-5">
+        <section className="rounded-card border border-line bg-surface p-5">
           <h2 className="text-sm font-semibold text-ink">Тренеры</h2>
           <ul className="mt-3 flex flex-col gap-2">
             {group.data.trainers.length === 0 ? (
@@ -223,7 +223,7 @@ export default async function GroupPage({
         </section>
       </div>
 
-      <section className="mt-6 rounded-card border border-line bg-white p-5">
+      <section className="mt-6 rounded-card border border-line bg-surface p-5">
         <h2 className="text-sm font-semibold text-ink">Состав</h2>
 
         <table className="mt-3 w-full text-left text-sm">
@@ -292,7 +292,7 @@ export default async function GroupPage({
                 />
               </label>
               <button
-                className="rounded-md border border-line bg-white px-4 py-2 text-sm text-ink hover:bg-canvas"
+                className="rounded-md border border-line bg-surface px-4 py-2 text-sm text-ink hover:bg-canvas"
                 type="submit"
               >
                 Найти
@@ -358,7 +358,7 @@ export default async function GroupPage({
             <input type="hidden" name="groupId" value={group.data.id} />
             <button
               type="submit"
-              className="rounded-md border border-red-300 bg-white px-4 py-2 text-sm text-red-700 hover:bg-red-50"
+              className="rounded-md border border-red-300 bg-surface px-4 py-2 text-sm text-red-700 hover:bg-red-50"
             >
               Архивировать группу
             </button>

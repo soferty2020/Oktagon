@@ -147,7 +147,7 @@ export function ScheduleWeek({
             className={
               view === 'week'
                 ? 'h-9 bg-accent-fill px-3 text-[12.5px] text-white'
-                : 'h-9 bg-white px-3 text-[12.5px] text-muted'
+                : 'h-9 bg-surface px-3 text-[12.5px] text-muted'
             }
           >
             Неделя
@@ -158,7 +158,7 @@ export function ScheduleWeek({
             className={
               view === 'month'
                 ? 'h-9 bg-accent-fill px-3 text-[12.5px] text-white'
-                : 'h-9 bg-white px-3 text-[12.5px] text-muted'
+                : 'h-9 bg-surface px-3 text-[12.5px] text-muted'
             }
           >
             Месяц
@@ -171,12 +171,12 @@ export function ScheduleWeek({
 
       {/* Месяц: компактный обзор, клик по дню открывает его в дневном режиме. */}
       {view === 'month' ? (
-        <div className="overflow-hidden rounded-card border border-line bg-white">
+        <div className="overflow-hidden rounded-card border border-line bg-surface">
           <div className="grid grid-cols-7">
             {DAY_LABELS.map((label) => (
               <div
                 key={label}
-                className="border-b border-r border-line bg-[#fbfbfc] px-2 py-1.5 text-[11px] text-muted last:border-r-0"
+                className="border-b border-r border-line bg-surface-subtle px-2 py-1.5 text-[11px] text-muted last:border-r-0"
               >
                 {label}
               </div>
@@ -185,7 +185,7 @@ export function ScheduleWeek({
               (padKey) => (
                 <div
                   key={padKey}
-                  className="min-h-[62px] border-b border-r border-line bg-[#fcfcfd]"
+                  className="min-h-[62px] border-b border-r border-line bg-surface-subtle"
                 />
               ),
             )}
@@ -216,15 +216,15 @@ export function ScheduleWeek({
       ) : (
         <>
           {/* Десктоп: недельная сетка */}
-          <div className="hidden overflow-hidden rounded-card border border-line bg-white md:block">
+          <div className="hidden overflow-hidden rounded-card border border-line bg-surface md:block">
             <div className="grid grid-cols-[150px_repeat(7,minmax(0,1fr))]">
-              <div className="border-b border-r border-line bg-[#fbfbfc] px-3 py-2 text-[11.5px] text-muted">
+              <div className="border-b border-r border-line bg-surface-subtle px-3 py-2 text-[11.5px] text-muted">
                 Зал
               </div>
               {days.map((day, index) => (
                 <div
                   key={day.toISOString()}
-                  className={`border-b border-r border-line bg-[#fbfbfc] px-2.5 py-2 text-[11.5px] last:border-r-0 ${
+                  className={`border-b border-r border-line bg-surface-subtle px-2.5 py-2 text-[11.5px] last:border-r-0 ${
                     index === 6 ? 'text-accent-text' : 'text-muted'
                   }`}
                 >
@@ -279,7 +279,7 @@ export function ScheduleWeek({
               <Link
                 aria-label="Предыдущая неделя"
                 href={`/schedule?anchor=${clubDate(addDays(from, -7).toISOString())}`}
-                className="flex h-11 w-9 items-center justify-center rounded-control border border-line bg-white text-muted"
+                className="flex h-11 w-9 items-center justify-center rounded-control border border-line bg-surface text-muted"
               >
                 ‹
               </Link>
@@ -291,7 +291,7 @@ export function ScheduleWeek({
               <Link
                 aria-label="Следующая неделя"
                 href={`/schedule?anchor=${clubDate(addDays(from, 7).toISOString())}`}
-                className="flex h-11 w-9 items-center justify-center rounded-control border border-line bg-white text-muted"
+                className="flex h-11 w-9 items-center justify-center rounded-control border border-line bg-surface text-muted"
               >
                 ›
               </Link>
@@ -308,7 +308,7 @@ export function ScheduleWeek({
                     type="button"
                     onClick={() => setSelected(key)}
                     className={`flex-none rounded-control border px-2 py-1.5 text-center text-[10.5px] leading-tight ${
-                      active ? 'border-accent bg-accent-fill text-white' : 'border-line bg-white text-muted'
+                      active ? 'border-accent bg-accent-fill text-white' : 'border-line bg-surface text-muted'
                     }`}
                   >
                     {DAY_LABELS[index]}
@@ -324,7 +324,7 @@ export function ScheduleWeek({
             </div>
 
             {selectedEvents.length === 0 ? (
-              <p className="mt-4 rounded-card border border-line bg-white px-4 py-8 text-center text-[13px] text-muted">
+              <p className="mt-4 rounded-card border border-line bg-surface px-4 py-8 text-center text-[13px] text-muted">
                 На этот день занятий нет.
               </p>
             ) : (
@@ -333,7 +333,7 @@ export function ScheduleWeek({
                 .map((hall) => (
                   <section
                     key={hall.id}
-                    className="mt-3 rounded-card border border-line bg-white px-3 py-2.5"
+                    className="mt-3 rounded-card border border-line bg-surface px-3 py-2.5"
                   >
                     <h3 className="mb-1 flex items-center justify-between text-[13px] font-semibold text-ink">
                       {hall.name}

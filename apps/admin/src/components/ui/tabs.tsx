@@ -46,7 +46,7 @@ export function Tabs({ items, ariaLabel }: { items: readonly TabItem[]; ariaLabe
           выглядит обрезанной, и непонятно, что список прокручивается. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-white via-white/80 to-transparent sm:hidden"
+        className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-surface via-surface/80 to-transparent sm:hidden"
       />
     </div>
   );

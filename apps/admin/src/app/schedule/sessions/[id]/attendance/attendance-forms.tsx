@@ -61,7 +61,7 @@ export function MarkForm({
             className={`rounded-md px-2 py-1 text-xs font-medium disabled:opacity-60 ${
               current === status.value
                 ? status.active
-                : 'border border-line bg-white text-ink hover:bg-canvas'
+                : 'border border-line bg-surface text-ink hover:bg-canvas'
             }`}
           >
             {status.label}

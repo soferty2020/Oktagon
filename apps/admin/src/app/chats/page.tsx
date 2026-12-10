@@ -121,7 +121,7 @@ export default async function ChatsPage({
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <section className="rounded-card border border-line bg-white">
+        <section className="rounded-card border border-line bg-surface">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-4 py-3">
             <h2 className="text-sm font-semibold text-ink">Диалоги</h2>
             <p className="text-xs text-muted">
@@ -188,7 +188,7 @@ export default async function ChatsPage({
 
         <div className="flex flex-col gap-4">
           {groups?.ok && groups.data.length > 0 ? (
-            <section className="rounded-card border border-line bg-white p-4">
+            <section className="rounded-card border border-line bg-surface p-4">
               <h2 className="text-sm font-semibold text-ink">Чат группы</h2>
               <p className="mt-1 text-xs text-muted">
                 Доступен тренерам группы и представителям ее спортсменов.
@@ -200,7 +200,7 @@ export default async function ChatsPage({
                       <input type="hidden" name="groupId" value={group.id} />
                       <button
                         type="submit"
-                        className="w-full rounded-md border border-line bg-white px-3 py-1.5 text-left text-xs text-ink hover:bg-canvas"
+                        className="w-full rounded-md border border-line bg-surface px-3 py-1.5 text-left text-xs text-ink hover:bg-canvas"
                       >
                         {group.name}
                       </button>
@@ -212,7 +212,7 @@ export default async function ChatsPage({
           ) : null}
 
           {users?.ok ? (
-            <section className="rounded-card border border-line bg-white p-4">
+            <section className="rounded-card border border-line bg-surface p-4">
               <h2 className="text-sm font-semibold text-ink">Личный диалог</h2>
               <p className="mt-1 text-xs text-muted">
                 Диалог может начать и родитель, и тренер. Повторное открытие вернет ту же
@@ -227,7 +227,7 @@ export default async function ChatsPage({
                         <input type="hidden" name="participantId" value={candidate.id} />
                         <button
                           type="submit"
-                          className="w-full rounded-md border border-line bg-white px-3 py-1.5 text-left text-xs text-ink hover:bg-canvas"
+                          className="w-full rounded-md border border-line bg-surface px-3 py-1.5 text-left text-xs text-ink hover:bg-canvas"
                         >
                           {candidate.lastName} {candidate.firstName}
                           <span className="ml-2">

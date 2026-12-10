@@ -68,7 +68,7 @@ export function RejectForm({ requestId }: { requestId: string }) {
         rows={3}
       />
       <button
-        className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+        className="rounded-lg border border-red-200 bg-surface px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
         disabled={pending}
         type="submit"
       >

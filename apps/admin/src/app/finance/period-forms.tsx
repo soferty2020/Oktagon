@@ -250,7 +250,7 @@ export function PeriodRow({
                       className={
                         isRefund
                           ? 'rounded-card border border-amber-200 bg-amber-50/40 p-3'
-                          : 'rounded-card border border-line bg-white p-3'
+                          : 'rounded-card border border-line bg-surface p-3'
                       }
                     >
                       <div className="flex flex-wrap items-center gap-3 text-sm">

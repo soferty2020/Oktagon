@@ -311,7 +311,7 @@ function KpiCard({
   } as const;
 
   return (
-    <div className="flex items-center gap-3 rounded-card border border-line bg-white px-4 py-3">
+    <div className="flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent-text">
         <svg
           aria-hidden
@@ -343,10 +343,10 @@ function HallCard({
   templates: ScheduleTemplateView[];
 }) {
   return (
-    <article className="rounded-card border border-line bg-white p-4">
+    <article className="rounded-card border border-line bg-surface p-4">
       <div className="grid gap-4 lg:grid-cols-[240px_1fr]">
         <div>
-          <div className="mb-3 flex h-24 items-center justify-center rounded-lg bg-gradient-to-br from-[#F3E7D9] to-[#E8D5C0] text-[#A08A78]">
+          <div className="mb-3 flex h-24 items-center justify-center rounded-lg bg-gradient-to-br from-warm-edge to-accent-warm text-warm-muted">
             <svg
               aria-hidden
               className="h-9 w-9"

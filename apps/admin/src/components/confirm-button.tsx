@@ -45,12 +45,12 @@ export function ConfirmButton({
 
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-title"
         >
-          <div className="w-full max-w-md rounded-card bg-white p-6 shadow-lg">
+          <div className="w-full max-w-md rounded-card bg-surface p-6 shadow-lg">
             <h2 id="confirm-title" className="text-lg font-semibold text-ink">
               {confirmTitle}
             </h2>

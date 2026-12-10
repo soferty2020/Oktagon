@@ -151,7 +151,7 @@ export default async function ScheduleTemplatePage({
         }
       />
 
-      <section className="rounded-card border border-line bg-white p-5">
+      <section className="rounded-card border border-line bg-surface p-5">
         <h2 className="text-sm font-semibold text-ink">Слоты расписания</h2>
 
         <table className="mt-3 w-full text-left text-sm">
@@ -235,7 +235,7 @@ export default async function ScheduleTemplatePage({
       </section>
 
       {canEdit ? (
-        <section className="mt-6 rounded-card border border-line bg-white p-5">
+        <section className="mt-6 rounded-card border border-line bg-surface p-5">
           <h2 className="text-sm font-semibold text-ink">Занятия квартала</h2>
           <p className="mt-1 text-xs text-muted">
             Занятия создаются только на будущие даты. Повторный запуск дублей не создаст.
@@ -244,7 +244,7 @@ export default async function ScheduleTemplatePage({
           {/* «Опубликовано» и «занятия есть» — разные вещи (#159). */}
           <p className="mt-2 text-xs">
             {createdSessions === null ? (
-              <span className="text-red-600">Не удалось проверить созданные занятия.</span>
+              <span className="text-red-700">Не удалось проверить созданные занятия.</span>
             ) : createdSessions === 0 ? (
               <span className="font-medium text-amber-700">
                 Занятий ещё нет: расписание опубликовано, но на квартал ничего не создано.
@@ -286,7 +286,7 @@ export default async function ScheduleTemplatePage({
             <input type="hidden" name="templateId" value={data.id} />
             <button
               type="submit"
-              className="rounded-md border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
+              className="rounded-md border border-red-200 bg-surface px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
             >
               Удалить расписание
             </button>

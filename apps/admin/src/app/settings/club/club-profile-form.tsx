@@ -30,7 +30,7 @@ export function ClubProfileForm({ profile }: { profile: ClubProfileFormValues })
   return (
     <form
       action={formAction}
-      className="flex max-w-2xl flex-col gap-4 rounded-card border border-line bg-white p-5"
+      className="flex max-w-2xl flex-col gap-4 rounded-card border border-line bg-surface p-5"
     >
       <label className="flex flex-col gap-1">
         <span className="text-xs font-medium text-muted">Название клуба</span>

@@ -41,7 +41,7 @@ export function CreateCompetitionForm({ inPanel = false }: { inPanel?: boolean }
           minLength={3}
         />
         {state.fieldErrors?.title ? (
-          <p className="mt-1 text-sm text-red-600">{state.fieldErrors.title}</p>
+          <p className="mt-1 text-sm text-red-700">{state.fieldErrors.title}</p>
         ) : null}
       </div>
 
@@ -59,7 +59,7 @@ export function CreateCompetitionForm({ inPanel = false }: { inPanel?: boolean }
             required
           />
           {state.fieldErrors?.startsAt ? (
-            <p className="mt-1 text-sm text-red-600">{state.fieldErrors.startsAt}</p>
+            <p className="mt-1 text-sm text-red-700">{state.fieldErrors.startsAt}</p>
           ) : null}
         </div>
         <div>
@@ -98,7 +98,7 @@ export function CreateCompetitionForm({ inPanel = false }: { inPanel?: boolean }
         <input className={fieldClass} id="organizer" name="organizer" placeholder="Федерация" />
       </div>
 
-      {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="text-sm text-red-700">{state.error}</p> : null}
       {state.success ? <p className="text-sm text-green-700">{state.success}</p> : null}
 
       <button className={primaryButtonClass} type="submit" disabled={pending}>
@@ -136,7 +136,7 @@ export function AddCompetitionParticipantForm({
           ))}
         </select>
         {state.fieldErrors?.athleteId ? (
-          <p className="mt-1 text-sm text-red-600">{state.fieldErrors.athleteId}</p>
+          <p className="mt-1 text-sm text-red-700">{state.fieldErrors.athleteId}</p>
         ) : null}
       </div>
 
@@ -144,7 +144,7 @@ export function AddCompetitionParticipantForm({
         {pending ? 'Заявляем…' : 'Заявить'}
       </button>
 
-      {state.error ? <p className="sm:col-span-2 text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="sm:col-span-2 text-sm text-red-700">{state.error}</p> : null}
     </form>
   );
 }
@@ -197,12 +197,12 @@ export function AddEntryForm({
           ))}
         </select>
         {state.fieldErrors?.categoryId ? (
-          <p className="mt-1 text-sm text-red-600">{state.fieldErrors.categoryId}</p>
+          <p className="mt-1 text-sm text-red-700">{state.fieldErrors.categoryId}</p>
         ) : null}
         {/* Постоянный вход в справочник рядом с полем (#157): раньше ссылка
             была только в предупреждении и пропадала вместе с ним. */}
         <Link
-          className="mt-1 inline-block text-xs text-neutral-600 underline underline-offset-2 hover:text-neutral-900"
+          className="mt-1 inline-block text-xs text-muted underline underline-offset-2 hover:text-ink"
           href="/competitions/categories"
         >
           {canManageCategories ? 'Управлять категориями' : 'Справочник категорий'}
@@ -213,7 +213,7 @@ export function AddEntryForm({
         {pending ? 'Добавляем…' : 'Добавить участие'}
       </button>
 
-      {state.error ? <p className="sm:col-span-3 text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="sm:col-span-3 text-sm text-red-700">{state.error}</p> : null}
       {state.success ? <p className="sm:col-span-3 text-sm text-green-700">{state.success}</p> : null}
     </form>
   );
@@ -325,7 +325,7 @@ export function EntryResultForm({
           </div>
         </div>
 
-        {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+        {state.error ? <p className="text-sm text-red-700">{state.error}</p> : null}
         {state.success ? <p className="text-sm text-green-700">{state.success}</p> : null}
 
         <button className={primaryButtonClass} type="submit" disabled={pending}>
@@ -334,8 +334,8 @@ export function EntryResultForm({
       </form>
 
       {isKumite ? (
-        <form action={matchAction} className="space-y-3 border-t border-neutral-100 pt-3">
-          <p className="text-sm font-medium text-neutral-700">Встреча кумитэ</p>
+        <form action={matchAction} className="space-y-3 border-t border-line pt-3">
+          <p className="text-sm font-medium text-ink-soft">Встреча кумитэ</p>
           <div className="grid gap-3 sm:grid-cols-4">
             <div>
               <label className={labelClass} htmlFor={`round-${entryId}`}>
@@ -378,7 +378,7 @@ export function EntryResultForm({
             </div>
           </div>
 
-          {matchState.error ? <p className="text-sm text-red-600">{matchState.error}</p> : null}
+          {matchState.error ? <p className="text-sm text-red-700">{matchState.error}</p> : null}
           {matchState.success ? (
             <p className="text-sm text-green-700">{matchState.success}</p>
           ) : null}
@@ -388,7 +388,7 @@ export function EntryResultForm({
           </button>
         </form>
       ) : (
-        <p className="border-t border-neutral-100 pt-3 text-sm text-neutral-500">
+        <p className="border-t border-line pt-3 text-sm text-muted">
           Ката оценивается итоговым местом — встречи не ведутся.
         </p>
       )}
@@ -422,7 +422,7 @@ export function CompetitionActionButton({
       >
         {pending ? pendingLabel : label}
       </button>
-      {state.error ? <p className="mt-1 text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="mt-1 text-sm text-red-700">{state.error}</p> : null}
     </form>
   );
 }

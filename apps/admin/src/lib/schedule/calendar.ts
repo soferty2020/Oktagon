@@ -75,14 +75,48 @@ export interface TemplateForCalendar {
  * Цвет — не украшение: по нему в сетке видно, где чья группа. Берется из
  * фиксированной палитры по идентификатору, поэтому у группы он не меняется
  * между загрузками страницы.
+ *
+ * Значения — `light-dark(светлая, тёмная)` (ADR-0023): в тёмной теме подложка
+ * становится тёмной, а время — светлым, тон группы сохраняется. Строки уходят в
+ * `style`, а `light-dark()` браузер разрешает по `color-scheme` страницы.
  */
 const GROUP_COLORS = [
-  { bg: '#FFF1E3', border: '#FFB26B', text: '#B4550A', dot: '#FF7A00' },
-  { bg: '#EAF1FF', border: '#9DBBFF', text: '#1E4FA3', dot: '#2F6FEB' },
-  { bg: '#E8F7EE', border: '#9ADBB4', text: '#1B6B3D', dot: '#2E9E5B' },
-  { bg: '#F1ECFF', border: '#C3B2FF', text: '#4A2FA3', dot: '#7C4DFF' },
-  { bg: '#FDECEC', border: '#F2A9A9', text: '#9B1C1C', dot: '#E5484D' },
-  { bg: '#E6F6F6', border: '#9CD9D9', text: '#0B5F5F', dot: '#00A3A3' },
+  {
+    bg: 'light-dark(#FFF1E3, #3A2412)',
+    border: 'light-dark(#FFB26B, #8A4A14)',
+    text: 'light-dark(#B4550A, #FFB070)',
+    dot: '#FF7A00',
+  },
+  {
+    bg: 'light-dark(#EAF1FF, #16233F)',
+    border: 'light-dark(#9DBBFF, #2F4C86)',
+    text: 'light-dark(#1E4FA3, #9DBBFF)',
+    dot: '#2F6FEB',
+  },
+  {
+    bg: 'light-dark(#E8F7EE, #12291C)',
+    border: 'light-dark(#9ADBB4, #2A6A45)',
+    text: 'light-dark(#1B6B3D, #8EE0B0)',
+    dot: '#2E9E5B',
+  },
+  {
+    bg: 'light-dark(#F1ECFF, #231B3D)',
+    border: 'light-dark(#C3B2FF, #4E3D8F)',
+    text: 'light-dark(#4A2FA3, #C3B2FF)',
+    dot: '#7C4DFF',
+  },
+  {
+    bg: 'light-dark(#FDECEC, #341616)',
+    border: 'light-dark(#F2A9A9, #7A2E2E)',
+    text: 'light-dark(#9B1C1C, #FFA8A8)',
+    dot: '#E5484D',
+  },
+  {
+    bg: 'light-dark(#E6F6F6, #102A2A)',
+    border: 'light-dark(#9CD9D9, #236A6A)',
+    text: 'light-dark(#0B5F5F, #8EDCDC)',
+    dot: '#00A3A3',
+  },
 ] as const;
 
 export type GroupColor = (typeof GROUP_COLORS)[number];

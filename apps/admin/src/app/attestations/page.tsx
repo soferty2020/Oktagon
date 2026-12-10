@@ -37,7 +37,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 /** Классы бейджа: общий StatusBadge знает только статусы спортсменов и платежей. */
 const STATUS_CLASSES: Record<string, string> = {
-  DRAFT: 'bg-neutral-100 text-neutral-700',
+  DRAFT: 'bg-canvas text-ink-soft',
   PLANNED: 'bg-amber-100 text-amber-800',
   IN_PROGRESS: 'bg-amber-100 text-amber-800',
   COMPLETED: 'bg-green-100 text-green-800',
@@ -145,7 +145,7 @@ export default async function AttestationsPage() {
               Активные
             </h2>
             {active.length === 0 ? (
-              <p className="text-sm text-neutral-600">Нет активных мероприятий.</p>
+              <p className="text-sm text-muted">Нет активных мероприятий.</p>
             ) : (
               <EventTable events={active} />
             )}
@@ -167,9 +167,9 @@ export default async function AttestationsPage() {
 
 function EventTable({ events }: { events: EventView[] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+    <div className="overflow-x-auto rounded-xl border border-line bg-surface">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-neutral-200 text-neutral-500">
+        <thead className="border-b border-line text-muted">
           <tr>
             <th className="px-4 py-3 font-medium">Мероприятие</th>
             <th className="px-4 py-3 font-medium">Дата</th>
@@ -182,14 +182,14 @@ function EventTable({ events }: { events: EventView[] }) {
         </thead>
         <tbody>
           {events.map((event) => (
-            <tr className="border-b border-neutral-100 last:border-0" key={event.id}>
+            <tr className="border-b border-line last:border-0" key={event.id}>
               <td className="px-4 py-3 font-medium">{event.title}</td>
-              <td className="px-4 py-3 text-neutral-600">{formatMoment(event.scheduledAt)}</td>
-              <td className="px-4 py-3 text-neutral-600">{event.location ?? '—'}</td>
-              <td className="px-4 py-3 text-neutral-600">{event.participantsCount}</td>
+              <td className="px-4 py-3 text-muted">{formatMoment(event.scheduledAt)}</td>
+              <td className="px-4 py-3 text-muted">{event.location ?? '—'}</td>
+              <td className="px-4 py-3 text-muted">{event.participantsCount}</td>
               <td className="px-4 py-3">
                 {event.participantsCount === 0 ? (
-                  <span className="text-neutral-400">—</span>
+                  <span className="text-muted">—</span>
                 ) : (
                   <span className="flex items-center gap-2 text-xs">
                     <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">
