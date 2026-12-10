@@ -6,6 +6,8 @@
  * браузере. Локаль окружения в разных местах разная, поэтому формат задан явно.
  */
 
+import { formatClubDateTime } from './datetime';
+
 /** Сумма с разделителем разрядов: 25000 → «25 000». */
 export function formatMoney(value: number | null | undefined): string {
   if (value === null || value === undefined) {
@@ -61,19 +63,11 @@ export function formatCalendarDate(value: string | null | undefined): string {
   return `${day}.${month}.${year}`;
 }
 
-/** Момент UTC в виде «05.10.2026 18:30»: значения приходят в UTC. */
+/** Момент UTC во времени клуба: «05.10.2026 18:30» (#215). */
 export function formatMoment(iso: string | null | undefined): string {
   if (!iso) {
     return '—';
   }
 
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
-    return iso;
-  }
-
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${pad(
-    date.getHours(),
-  )}:${pad(date.getMinutes())}`;
+  return formatClubDateTime(iso);
 }

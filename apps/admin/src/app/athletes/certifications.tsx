@@ -1,5 +1,6 @@
 'use client';
 
+import { formatClubDate } from '@/lib/datetime';
 import { fieldClass } from '@/components/ui';
 
 import { useActionState } from 'react';
@@ -158,9 +159,5 @@ export function CertificationsBlock({
 
 /** Дата без времени: аттестация — событие дня. */
 function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+  return formatClubDate(value);
 }
