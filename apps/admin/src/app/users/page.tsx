@@ -67,7 +67,7 @@ export default async function UsersPage() {
         }
       />
 
-      <div className="rounded-card border border-line bg-white">
+      <div className="overflow-x-auto rounded-card border border-line bg-white">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
             <tr>
