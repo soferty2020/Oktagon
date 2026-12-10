@@ -287,7 +287,7 @@ describe('InviteService', () => {
     });
   });
 
-  describe('принятие по коду (ADR-0014)', () => {
+  describe('принятие по коду (ADR-0022)', () => {
     it('код нормализуется: регистр, пробелы и дефисы не важны', () => {
       const expected = hashInviteCode('K7M2P4QX');
 

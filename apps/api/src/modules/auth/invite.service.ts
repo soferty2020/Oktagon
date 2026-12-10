@@ -56,7 +56,7 @@ export interface AcceptInviteInput {
   phone?: string;
 }
 
-/** Принятие по короткому коду (ADR-0014). */
+/** Принятие по короткому коду (ADR-0022). */
 export interface AcceptInviteCodeInput {
   code: string;
   email: string;
@@ -247,7 +247,7 @@ export class InviteService {
   }
 
   /**
-   * Принятие приглашения по коду (ADR-0014).
+   * Принятие приглашения по коду (ADR-0022).
    *
    * Код — то же приглашение, только другой способ его предъявить: тот же срок,
    * та же одноразовость, та же проверка email. Поэтому дальше вызывается общий

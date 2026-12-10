@@ -119,7 +119,7 @@ export class UpdateAthleteDto {
 
   @ApiPropertyOptional({
     example: 'kyu-8',
-    description: 'Ступень из RankCatalog (ADR-0012); пояс выводится из неё',
+    description: 'Ступень из RankCatalog (ADR-0020); пояс выводится из неё',
   })
   @IsOptional()
   @IsString()

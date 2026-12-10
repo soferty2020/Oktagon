@@ -291,7 +291,7 @@ model Athlete {
   /// Текущий пояс (K3). Белый — значение по умолчанию: пояс есть у каждого
   /// спортсмена с момента заведения карточки.
   beltGrade   BeltGrade     @default(WHITE) @map("belt_grade")
-  /// Текущая ступень из RankCatalog (ADR-0012): `kyu-0`…`kyu-10`, `dan-1`…`dan-10`.
+  /// Текущая ступень из RankCatalog (ADR-0020): `kyu-0`…`kyu-10`, `dan-1`…`dan-10`.
   ///
   /// Источник истины для пояса. Nullable намеренно: у записей, где пояс не
   /// выводится из аттестаций (например, синий пояс без единой аттестации),
@@ -909,7 +909,7 @@ model Certification {
   stageKind CertificationStageKind @default(KYU) @map("stage_kind")
   /// Номер ступени: 1..10 для кю и для дана.
   stageNumber Int @map("stage_number")
-  /// Присвоенная ступень из RankCatalog (ADR-0012). Для новых записей пишется
+  /// Присвоенная ступень из RankCatalog (ADR-0020). Для новых записей пишется
   /// вместе с поясом; у старых миграция заполняет по stageKind/stageNumber.
   rank String? @map("rank") @db.VarChar(16)
 
@@ -920,7 +920,7 @@ model Certification {
 
   athlete   Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
   createdBy User?   @relation("CertificationCreatedBy", fields: [createdById], references: [id])
-  /// Участник мероприятия, из которого создана аттестация (ADR-0012, #35).
+  /// Участник мероприятия, из которого создана аттестация (ADR-0020, #35).
   participant CertificationParticipant?
 
   @@index([athleteId, certifiedOn])
@@ -1284,7 +1284,7 @@ model CompetitionEntryRevision {
   @@map("competition_entry_revisions")
 }
 // ---------------------------------------------------------------------------
-// Заявки на пробную тренировку (ADR-0013, #25)
+// Заявки на пробную тренировку (ADR-0021, #25)
 // ---------------------------------------------------------------------------
 
 enum TrialRequestStatus {
@@ -1371,7 +1371,7 @@ model LinkRequest {
 /// Одноразовый код привязки родителя к спортсмену.
 ///
 /// Выдаёт тренер группы или администратор. В базе только хеш: по дампу
-/// действующий код не восстановить (тот же принцип, что у приглашений, ADR-0014).
+/// действующий код не восстановить (тот же принцип, что у приглашений, ADR-0022).
 model AthleteLinkCode {
   id        String    @id @default(uuid()) @db.Uuid
   athleteId String    @map("athlete_id") @db.Uuid

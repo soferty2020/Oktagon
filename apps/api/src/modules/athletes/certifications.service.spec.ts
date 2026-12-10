@@ -34,7 +34,7 @@ describe('CertificationsService', () => {
 
   const input = {
     certifiedOn: '2024-02-10',
-    // 8 кю по каталогу — синий пояс (ADR-0012); жёлтый был бы противоречием.
+    // 8 кю по каталогу — синий пояс (ADR-0020); жёлтый был бы противоречием.
     beltGrade: 'BLUE',
     stageKind: CertificationStageKind.KYU,
     stageNumber: 8,

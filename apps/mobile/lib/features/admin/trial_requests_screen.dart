@@ -5,7 +5,7 @@ import '../../core/api_client.dart';
 import '../../design/tokens.dart';
 import '../auth/auth_controller.dart';
 
-/// Заявка на пробную тренировку (ADR-0013).
+/// Заявка на пробную тренировку (ADR-0021).
 class TrialRequest {
   const TrialRequest({
     required this.id,

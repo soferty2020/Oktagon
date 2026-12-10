@@ -2,7 +2,7 @@ import { BeltGrade } from './belt-grades';
 import { beltForRank, findRank, findRankByStage, INITIAL_RANK_ID, RANKS, rankLabel } from './ranks';
 
 /**
- * Справочник ступеней (ADR-0012).
+ * Справочник ступеней (ADR-0020).
  *
  * Проверяем не «список существует», а правила: ступень определяет пояс,
  * 0 кю — начальное состояние, даны различаются номером при одном чёрном поясе,

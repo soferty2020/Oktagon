@@ -9,7 +9,7 @@ export interface InviteFormState {
   error?: string;
   /** Токен показывается один раз: в БД хранится только его хеш. */
   token?: string;
-  /** Короткий код для ввода в приложении (ADR-0014). */
+  /** Короткий код для ввода в приложении (ADR-0022). */
   code?: string;
   email?: string;
   role?: string;
