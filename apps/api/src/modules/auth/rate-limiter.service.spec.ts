@@ -4,26 +4,26 @@ import { RateLimiterService } from './rate-limiter.service';
 
 /**
  * docs/15-security.md: rate limiting auth-эндпоинтов.
- * Проверяем фиксированное окно на Redis: INCR + EXPIRE + TTL.
+ * Фиксированное окно на Redis: шаг окна — один атомарный Lua-скрипт (#175),
+ * поэтому здесь мокается `eval`, а поведение скрипта на настоящем Redis
+ * проверяет `test/rate-limiter.db-e2e-spec.ts`.
  */
 describe('RateLimiterService', () => {
-  let client: jest.Mocked<Pick<Redis, 'incr' | 'expire' | 'ttl'>>;
+  let client: jest.Mocked<Pick<Redis, 'eval'>>;
   let service: RateLimiterService;
 
+  /** Ответ скрипта: [счётчик, TTL]. */
+  function step(count: number, ttl = 60): void {
+    client.eval.mockResolvedValueOnce([count, ttl]);
+  }
+
   beforeEach(() => {
-    client = {
-      incr: jest.fn(),
-      expire: jest.fn().mockResolvedValue(1),
-      ttl: jest.fn().mockResolvedValue(60),
-    };
-    service = new RateLimiterService(
-      { client: undefined } as never,
-      client as unknown as Redis,
-    );
+    client = { eval: jest.fn() } as unknown as jest.Mocked<Pick<Redis, 'eval'>>;
+    service = new RateLimiterService({ client: undefined } as never, client as unknown as Redis);
   });
 
   it('пропускает попытки в пределах лимита', async () => {
-    client.incr.mockResolvedValue(3);
+    step(3);
 
     const result = await service.consume('auth:ip:1.2.3.4', 10, 60);
 
@@ -32,21 +32,22 @@ describe('RateLimiterService', () => {
     expect(result.retryAfterSeconds).toBe(60);
   });
 
-  it('ставит TTL только на первой попытке', async () => {
-    client.incr.mockResolvedValueOnce(1);
-    await service.consume('auth:ip:1.2.3.4', 10, 60);
-    expect(client.expire).toHaveBeenCalledTimes(1);
-    expect(client.expire).toHaveBeenCalledWith('ratelimit:auth:ip:1.2.3.4', 60);
+  it('выполняет шаг окна одним скриптом с ключом и длиной окна', async () => {
+    step(1);
 
-    client.incr.mockResolvedValueOnce(2);
     await service.consume('auth:ip:1.2.3.4', 10, 60);
-    // окно не продлевается: иначе лимит никогда не сбросился бы
-    expect(client.expire).toHaveBeenCalledTimes(1);
+
+    expect(client.eval).toHaveBeenCalledTimes(1);
+    expect(client.eval).toHaveBeenCalledWith(
+      expect.stringContaining('EXPIRE'),
+      1,
+      'ratelimit:auth:ip:1.2.3.4',
+      60,
+    );
   });
 
   it('блокирует попытку сверх лимита и сообщает остаток времени', async () => {
-    client.incr.mockResolvedValue(11);
-    client.ttl.mockResolvedValue(42);
+    step(11, 42);
 
     const result = await service.consume('auth:email:a@b.c', 10, 60);
 
@@ -56,7 +57,7 @@ describe('RateLimiterService', () => {
   });
 
   it('не отдает отрицательный остаток', async () => {
-    client.incr.mockResolvedValue(99);
+    step(99);
 
     const result = await service.consume('auth:email:a@b.c', 10, 60);
 
@@ -64,8 +65,7 @@ describe('RateLimiterService', () => {
   });
 
   it('подставляет длину окна, если TTL неопределен', async () => {
-    client.incr.mockResolvedValue(5);
-    client.ttl.mockResolvedValue(-1);
+    step(5, -1);
 
     const result = await service.consume('auth:ip:1.2.3.4', 10, 60);
 

@@ -125,30 +125,32 @@ export class FinanceService {
     periodId: string,
     input: UpdateMembershipPeriodInput,
   ): Promise<MembershipPeriodView> {
-    const period = await this.requirePeriod(periodId);
-    await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
+    return this.finance.inTransaction(async () => {
+      const period = await this.lockPeriod(periodId);
+      await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
 
-    if (input.expectedAmount !== undefined && input.expectedAmount !== null) {
-      if (input.expectedAmount < 0) {
-        throw new ApiException(
-          'PAYMENT_AMOUNT_INVALID' satisfies ApiErrorCode,
-          'Ожидаемая сумма не может быть отрицательной',
-        );
+      if (input.expectedAmount !== undefined && input.expectedAmount !== null) {
+        if (input.expectedAmount < 0) {
+          throw new ApiException(
+            'PAYMENT_AMOUNT_INVALID' satisfies ApiErrorCode,
+            'Ожидаемая сумма не может быть отрицательной',
+          );
+        }
       }
-    }
 
-    const updated = await this.finance.updatePeriod(periodId, input);
-    const recalculated = await this.recalculate(updated);
+      const updated = await this.finance.updatePeriod(periodId, input);
+      const recalculated = await this.recalculate(updated);
 
-    await this.audit.recordSafely({
-      action: AuditAction.MEMBERSHIP_PERIOD_UPDATED,
-      entityType: AuditEntityType.MEMBERSHIP_PERIOD,
-      entityId: periodId,
-      before: { expectedAmount: period.expectedAmount, note: period.note },
-      after: { expectedAmount: updated.expectedAmount, note: updated.note },
+      await this.audit.record({
+        action: AuditAction.MEMBERSHIP_PERIOD_UPDATED,
+        entityType: AuditEntityType.MEMBERSHIP_PERIOD,
+        entityId: periodId,
+        before: { expectedAmount: period.expectedAmount, note: period.note },
+        after: { expectedAmount: updated.expectedAmount, note: updated.note },
+      });
+
+      return toPeriodView(recalculated);
     });
-
-    return toPeriodView(recalculated);
   }
 
   /**
@@ -162,30 +164,32 @@ export class FinanceService {
     periodId: string,
     marked: boolean,
   ): Promise<MembershipPeriodView> {
-    const period = await this.requirePeriod(periodId);
-    await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
+    return this.finance.inTransaction(async () => {
+      const period = await this.lockPeriod(periodId);
+      await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
 
-    const updated = await this.finance.setFullyPaidMark(
-      periodId,
-      marked ? new Date() : null,
-      marked ? callerUserId : null,
-    );
+      const updated = await this.finance.setFullyPaidMark(
+        periodId,
+        marked ? new Date() : null,
+        marked ? callerUserId : null,
+      );
 
-    // Пересчет обязателен: сама отметка меняет только поле отметки, а статус
-    // периода выводится из нее. Без пересчета период остался бы «не оплачен».
-    const recalculated = await this.recalculate(updated);
+      // Пересчет обязателен: сама отметка меняет только поле отметки, а статус
+      // периода выводится из нее. Без пересчета период остался бы «не оплачен».
+      const recalculated = await this.recalculate(updated);
 
-    await this.audit.recordSafely({
-      action: marked
-        ? AuditAction.PERIOD_MARKED_FULLY_PAID
-        : AuditAction.PERIOD_FULLY_PAID_UNMARKED,
-      entityType: AuditEntityType.MEMBERSHIP_PERIOD,
-      entityId: periodId,
-      before: { fullyPaidMarkedAt: period.fullyPaidMarkedAt?.toISOString() ?? null },
-      after: { marked },
+      await this.audit.record({
+        action: marked
+          ? AuditAction.PERIOD_MARKED_FULLY_PAID
+          : AuditAction.PERIOD_FULLY_PAID_UNMARKED,
+        entityType: AuditEntityType.MEMBERSHIP_PERIOD,
+        entityId: periodId,
+        before: { fullyPaidMarkedAt: period.fullyPaidMarkedAt?.toISOString() ?? null },
+        after: { marked },
+      });
+
+      return toPeriodView(recalculated);
     });
-
-    return toPeriodView(recalculated);
   }
 
   // --- Оплаты --------------------------------------------------------------
@@ -202,54 +206,56 @@ export class FinanceService {
     periodId: string,
     input: RecordPaymentInput,
   ): Promise<MembershipPeriodView> {
-    const period = await this.requirePeriod(periodId);
-    await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
+    return this.finance.inTransaction(async () => {
+      const period = await this.lockPeriod(periodId);
+      await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
 
-    if (!(input.amount > 0)) {
-      throw new ApiException(
-        'PAYMENT_AMOUNT_INVALID' satisfies ApiErrorCode,
-        'Сумма оплаты должна быть больше нуля',
-      );
-    }
-
-    if (input.idempotencyKey) {
-      const existing = await this.finance.findPaymentByIdempotencyKey(input.idempotencyKey);
-      if (existing) {
-        // Повторная отправка: возвращаем текущее состояние периода.
-        return toPeriodView(await this.recalculate(period));
+      if (!(input.amount > 0)) {
+        throw new ApiException(
+          'PAYMENT_AMOUNT_INVALID' satisfies ApiErrorCode,
+          'Сумма оплаты должна быть больше нуля',
+        );
       }
-    }
 
-    const payment = await this.finance.createPayment({
-      periodId,
-      athleteId: period.athleteId,
-      amount: input.amount,
-      method: (input.method ?? 'CASH') as PrismaPaymentMethod,
-      paidAt: input.paidAt ? new Date(input.paidAt) : new Date(),
-      comment: input.comment ?? null,
-      createdById: callerUserId,
-      idempotencyKey: input.idempotencyKey ?? null,
-    });
+      if (input.idempotencyKey) {
+        const existing = await this.finance.findPaymentByIdempotencyKey(input.idempotencyKey);
+        if (existing) {
+          // Повторная отправка: возвращаем текущее состояние периода.
+          return toPeriodView(await this.recalculate(period));
+        }
+      }
 
-    const recalculated = await this.recalculate(period);
-
-    await this.audit.recordSafely({
-      action: AuditAction.PAYMENT_RECORDED,
-      entityType: AuditEntityType.PAYMENT_TRANSACTION,
-      entityId: payment.id,
-      after: {
+      const payment = await this.finance.createPayment({
         periodId,
         athleteId: period.athleteId,
-        amount: payment.amount,
-        method: payment.method,
-      },
+        amount: input.amount,
+        method: (input.method ?? 'CASH') as PrismaPaymentMethod,
+        paidAt: input.paidAt ? new Date(input.paidAt) : new Date(),
+        comment: input.comment ?? null,
+        createdById: callerUserId,
+        idempotencyKey: input.idempotencyKey ?? null,
+      });
+
+      const recalculated = await this.recalculate(period);
+
+      await this.audit.record({
+        action: AuditAction.PAYMENT_RECORDED,
+        entityType: AuditEntityType.PAYMENT_TRANSACTION,
+        entityId: payment.id,
+        after: {
+          periodId,
+          athleteId: period.athleteId,
+          amount: payment.amount,
+          method: payment.method,
+        },
+      });
+
+      this.logger.log(
+        `Оплата ${payment.amount} по периоду ${periodId} (${period.year}-${period.month})`,
+      );
+
+      return toPeriodView(recalculated);
     });
-
-    this.logger.log(
-      `Оплата ${payment.amount} по периоду ${periodId} (${period.year}-${period.month})`,
-    );
-
-    return toPeriodView(recalculated);
   }
 
   async updatePayment(
@@ -257,46 +263,47 @@ export class FinanceService {
     paymentId: string,
     input: UpdatePaymentInput,
   ): Promise<MembershipPeriodView> {
-    const payment = await this.requirePayment(paymentId);
-    const period = await this.requirePeriodForPayment(paymentId);
-    await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
+    return this.finance.inTransaction(async () => {
+      const { payment, period } = await this.lockPeriodOfPayment(paymentId);
+      await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
 
-    // Возврат правится не «изменением оплаты», а отменой и повторным
-    // оформлением: иначе можно было бы тихо изменить возврат, не привязанный к
-    // поступлению, и лимит по периоду остался бы соблюден только на бумаге.
-    if (payment.kind === PaymentKind.REFUND) {
-      throw new ApiException(
-        'REFUND_PAYMENT_MISMATCH' satisfies ApiErrorCode,
-        'Возврат нельзя изменить: отмените его и оформите заново',
-        { refundId: paymentId },
-      );
-    }
+      // Возврат правится не «изменением оплаты», а отменой и повторным
+      // оформлением: иначе можно было бы тихо изменить возврат, не привязанный к
+      // поступлению, и лимит по периоду остался бы соблюден только на бумаге.
+      if (payment.kind === PaymentKind.REFUND) {
+        throw new ApiException(
+          'REFUND_PAYMENT_MISMATCH' satisfies ApiErrorCode,
+          'Возврат нельзя изменить: отмените его и оформите заново',
+          { refundId: paymentId },
+        );
+      }
 
-    if (input.amount !== undefined && !(input.amount > 0)) {
-      throw new ApiException(
-        'PAYMENT_AMOUNT_INVALID' satisfies ApiErrorCode,
-        'Сумма оплаты должна быть больше нуля',
-      );
-    }
+      if (input.amount !== undefined && !(input.amount > 0)) {
+        throw new ApiException(
+          'PAYMENT_AMOUNT_INVALID' satisfies ApiErrorCode,
+          'Сумма оплаты должна быть больше нуля',
+        );
+      }
 
-    await this.finance.updatePayment(paymentId, {
-      amount: input.amount,
-      method: input.method as PrismaPaymentMethod | undefined,
-      paidAt: input.paidAt ? new Date(input.paidAt) : undefined,
-      comment: input.comment,
+      await this.finance.updatePayment(paymentId, {
+        amount: input.amount,
+        method: input.method as PrismaPaymentMethod | undefined,
+        paidAt: input.paidAt ? new Date(input.paidAt) : undefined,
+        comment: input.comment,
+      });
+
+      const recalculated = await this.recalculate(period);
+
+      await this.audit.record({
+        action: AuditAction.PAYMENT_UPDATED,
+        entityType: AuditEntityType.PAYMENT_TRANSACTION,
+        entityId: paymentId,
+        before: { amount: payment.amount, method: payment.method },
+        after: { amount: input.amount ?? payment.amount },
+      });
+
+      return toPeriodView(recalculated);
     });
-
-    const recalculated = await this.recalculate(period);
-
-    await this.audit.recordSafely({
-      action: AuditAction.PAYMENT_UPDATED,
-      entityType: AuditEntityType.PAYMENT_TRANSACTION,
-      entityId: paymentId,
-      before: { amount: payment.amount, method: payment.method },
-      after: { amount: input.amount ?? payment.amount },
-    });
-
-    return toPeriodView(recalculated);
   }
 
   /**
@@ -306,32 +313,33 @@ export class FinanceService {
    * оставаться в истории как факт поступления денег.
    */
   async voidPayment(callerUserId: string, paymentId: string): Promise<MembershipPeriodView> {
-    const payment = await this.requirePayment(paymentId);
-    const period = await this.requirePeriodForPayment(paymentId);
-    await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
+    return this.finance.inTransaction(async () => {
+      const { payment, period } = await this.lockPeriodOfPayment(paymentId);
+      await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
 
-    // ADR-0010: поступление с возвратами удалять нельзя — возврат потерял бы
-    // основание, и в истории осталась бы операция без источника.
-    const refunds = await this.finance.countRefundsByPayment(paymentId);
-    if (refunds > 0) {
-      throw new ApiException(
-        'PAYMENT_HAS_REFUNDS' satisfies ApiErrorCode,
-        'По оплате есть возвраты: сначала отмените их, потом удаляйте оплату',
-        { refunds },
-      );
-    }
+      // ADR-0010: поступление с возвратами удалять нельзя — возврат потерял бы
+      // основание, и в истории осталась бы операция без источника.
+      const refunds = await this.finance.countRefundsByPayment(paymentId);
+      if (refunds > 0) {
+        throw new ApiException(
+          'PAYMENT_HAS_REFUNDS' satisfies ApiErrorCode,
+          'По оплате есть возвраты: сначала отмените их, потом удаляйте оплату',
+          { refunds },
+        );
+      }
 
-    await this.finance.deletePayment(paymentId);
-    const recalculated = await this.recalculate(period);
+      await this.finance.deletePayment(paymentId);
+      const recalculated = await this.recalculate(period);
 
-    await this.audit.recordSafely({
-      action: AuditAction.PAYMENT_VOIDED,
-      entityType: AuditEntityType.PAYMENT_TRANSACTION,
-      entityId: paymentId,
-      before: { amount: payment.amount, periodId: period.id },
+      await this.audit.record({
+        action: AuditAction.PAYMENT_VOIDED,
+        entityType: AuditEntityType.PAYMENT_TRANSACTION,
+        entityId: paymentId,
+        before: { amount: payment.amount, periodId: period.id },
+      });
+
+      return toPeriodView(recalculated);
     });
-
-    return toPeriodView(recalculated);
   }
 
   // --- Возвраты (ADR-0010) --------------------------------------------------
@@ -354,112 +362,114 @@ export class FinanceService {
     periodId: string,
     input: RefundPaymentInput,
   ): Promise<MembershipPeriodView> {
-    const period = await this.requirePeriod(periodId);
-    await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
+    return this.finance.inTransaction(async () => {
+      const period = await this.lockPeriod(periodId);
+      await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
 
-    if (!(input.amount > 0)) {
-      throw new ApiException(
-        'PAYMENT_AMOUNT_INVALID' satisfies ApiErrorCode,
-        'Сумма возврата должна быть больше нуля',
-      );
-    }
-
-    // Идемпотентность проверяется раньше лимитов: при повторной отправке той же
-    // формы возврат уже учтен в сумме периода, и проверка лимита отклонила бы
-    // повторное нажатие как «возврат больше, чем поступило». Клиент вместо
-    // текущего состояния периода получил бы ошибку.
-    if (input.idempotencyKey) {
-      const existing = await this.finance.findPaymentByIdempotencyKey(input.idempotencyKey);
-      if (existing) {
-        return toPeriodView(await this.recalculate(period));
-      }
-    }
-
-    // --- Привязка к поступлению --------------------------------------------
-    let refundedPaymentId: string | null = null;
-    if (input.paymentId) {
-      const source = await this.finance.findPayment(input.paymentId);
-      if (!source) {
-        throw new ApiException('PAYMENT_NOT_FOUND' satisfies ApiErrorCode, 'Оплата не найдена');
-      }
-      if (source.periodId !== periodId) {
+      if (!(input.amount > 0)) {
         throw new ApiException(
-          'REFUND_PAYMENT_MISMATCH' satisfies ApiErrorCode,
-          'Возврат относится к оплате другого расчетного периода',
-          { paymentId: source.id, periodId: source.periodId },
-        );
-      }
-      if (source.kind === PaymentKind.REFUND) {
-        // Возврат возврата: почти всегда это выбор не той строки в интерфейсе.
-        throw new ApiException(
-          'REFUND_PAYMENT_MISMATCH' satisfies ApiErrorCode,
-          'Возврат нельзя привязать к другой операции возврата',
-          { paymentId: source.id },
+          'PAYMENT_AMOUNT_INVALID' satisfies ApiErrorCode,
+          'Сумма возврата должна быть больше нуля',
         );
       }
 
-      const alreadyRefunded = (await this.finance.findRefundsByPayment(source.id)).reduce(
-        (sum, refund) => sum + refund.amount,
-        0,
-      );
-      if (alreadyRefunded + input.amount > source.amount) {
+      // Идемпотентность проверяется раньше лимитов: при повторной отправке той же
+      // формы возврат уже учтен в сумме периода, и проверка лимита отклонила бы
+      // повторное нажатие как «возврат больше, чем поступило». Клиент вместо
+      // текущего состояния периода получил бы ошибку.
+      if (input.idempotencyKey) {
+        const existing = await this.finance.findPaymentByIdempotencyKey(input.idempotencyKey);
+        if (existing) {
+          return toPeriodView(await this.recalculate(period));
+        }
+      }
+
+      // --- Привязка к поступлению --------------------------------------------
+      let refundedPaymentId: string | null = null;
+      if (input.paymentId) {
+        const source = await this.finance.findPayment(input.paymentId);
+        if (!source) {
+          throw new ApiException('PAYMENT_NOT_FOUND' satisfies ApiErrorCode, 'Оплата не найдена');
+        }
+        if (source.periodId !== periodId) {
+          throw new ApiException(
+            'REFUND_PAYMENT_MISMATCH' satisfies ApiErrorCode,
+            'Возврат относится к оплате другого расчетного периода',
+            { paymentId: source.id, periodId: source.periodId },
+          );
+        }
+        if (source.kind === PaymentKind.REFUND) {
+          // Возврат возврата: почти всегда это выбор не той строки в интерфейсе.
+          throw new ApiException(
+            'REFUND_PAYMENT_MISMATCH' satisfies ApiErrorCode,
+            'Возврат нельзя привязать к другой операции возврата',
+            { paymentId: source.id },
+          );
+        }
+
+        const alreadyRefunded = (await this.finance.findRefundsByPayment(source.id)).reduce(
+          (sum, refund) => sum + refund.amount,
+          0,
+        );
+        if (alreadyRefunded + input.amount > source.amount) {
+          throw new ApiException(
+            'REFUND_EXCEEDS_PAYMENT' satisfies ApiErrorCode,
+            'По этой оплате возвращено больше, чем получено',
+            { paymentAmount: source.amount, refunded: alreadyRefunded, requested: input.amount },
+          );
+        }
+
+        refundedPaymentId = source.id;
+      }
+
+      // --- Лимит по периоду --------------------------------------------------
+      const [paidTotal, refundedTotal] = await Promise.all([
+        this.finance.sumPayments(periodId),
+        this.finance.sumRefunds(periodId),
+      ]);
+
+      if (refundedTotal + input.amount > paidTotal) {
         throw new ApiException(
           'REFUND_EXCEEDS_PAYMENT' satisfies ApiErrorCode,
-          'По этой оплате возвращено больше, чем получено',
-          { paymentAmount: source.amount, refunded: alreadyRefunded, requested: input.amount },
+          'Возврат больше, чем поступило по этому периоду',
+          { paid: paidTotal, refunded: refundedTotal, requested: input.amount },
         );
       }
 
-      refundedPaymentId = source.id;
-    }
-
-    // --- Лимит по периоду --------------------------------------------------
-    const [paidTotal, refundedTotal] = await Promise.all([
-      this.finance.sumPayments(periodId),
-      this.finance.sumRefunds(periodId),
-    ]);
-
-    if (refundedTotal + input.amount > paidTotal) {
-      throw new ApiException(
-        'REFUND_EXCEEDS_PAYMENT' satisfies ApiErrorCode,
-        'Возврат больше, чем поступило по этому периоду',
-        { paid: paidTotal, refunded: refundedTotal, requested: input.amount },
-      );
-    }
-
-    const refund = await this.finance.createRefund({
-      periodId,
-      athleteId: period.athleteId,
-      amount: input.amount,
-      method: (input.method ?? 'CASH') as PrismaPaymentMethod,
-      refundedAt: input.refundedAt ? new Date(input.refundedAt) : new Date(),
-      // Причина возврата — тот же по смыслу текст, что комментарий у оплаты.
-      comment: input.reason ?? null,
-      refundedPaymentId,
-      createdById: callerUserId,
-      idempotencyKey: input.idempotencyKey ?? null,
-    });
-
-    const recalculated = await this.recalculate(period);
-
-    await this.audit.recordSafely({
-      action: AuditAction.PAYMENT_REFUNDED,
-      entityType: AuditEntityType.PAYMENT_TRANSACTION,
-      entityId: refund.id,
-      after: {
+      const refund = await this.finance.createRefund({
         periodId,
         athleteId: period.athleteId,
-        amount: refund.amount,
+        amount: input.amount,
+        method: (input.method ?? 'CASH') as PrismaPaymentMethod,
+        refundedAt: input.refundedAt ? new Date(input.refundedAt) : new Date(),
+        // Причина возврата — тот же по смыслу текст, что комментарий у оплаты.
+        comment: input.reason ?? null,
         refundedPaymentId,
-        reason: input.reason ?? null,
-      },
+        createdById: callerUserId,
+        idempotencyKey: input.idempotencyKey ?? null,
+      });
+
+      const recalculated = await this.recalculate(period);
+
+      await this.audit.record({
+        action: AuditAction.PAYMENT_REFUNDED,
+        entityType: AuditEntityType.PAYMENT_TRANSACTION,
+        entityId: refund.id,
+        after: {
+          periodId,
+          athleteId: period.athleteId,
+          amount: refund.amount,
+          refundedPaymentId,
+          reason: input.reason ?? null,
+        },
+      });
+
+      this.logger.log(
+        `Возврат ${refund.amount} по периоду ${periodId} (${period.year}-${period.month})`,
+      );
+
+      return toPeriodView(recalculated);
     });
-
-    this.logger.log(
-      `Возврат ${refund.amount} по периоду ${periodId} (${period.year}-${period.month})`,
-    );
-
-    return toPeriodView(recalculated);
   }
 
   /**
@@ -469,25 +479,29 @@ export class FinanceService {
    * ошибке, не должен уменьшать зачтенную сумму.
    */
   async voidRefund(callerUserId: string, refundId: string): Promise<MembershipPeriodView> {
-    const refund = await this.requireRefund(refundId);
-    const period = await this.requirePeriodForPayment(refundId);
-    await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
+    return this.finance.inTransaction(async () => {
+      const before = await this.requireRefund(refundId);
+      await this.finance.lockPeriod(before.periodId);
+      const refund = await this.requireRefund(refundId);
+      const period = await this.requirePeriodForPayment(refundId);
+      await this.scope.assertAthleteAccess(callerUserId, period.athleteId);
 
-    await this.finance.deleteRefund(refundId);
-    const recalculated = await this.recalculate(period);
+      await this.finance.deleteRefund(refundId);
+      const recalculated = await this.recalculate(period);
 
-    await this.audit.recordSafely({
-      action: AuditAction.PAYMENT_REFUND_VOIDED,
-      entityType: AuditEntityType.PAYMENT_TRANSACTION,
-      entityId: refundId,
-      before: {
-        amount: refund.amount,
-        periodId: period.id,
-        refundedPaymentId: refund.refundedPaymentId,
-      },
+      await this.audit.record({
+        action: AuditAction.PAYMENT_REFUND_VOIDED,
+        entityType: AuditEntityType.PAYMENT_TRANSACTION,
+        entityId: refundId,
+        before: {
+          amount: refund.amount,
+          periodId: period.id,
+          refundedPaymentId: refund.refundedPaymentId,
+        },
+      });
+
+      return toPeriodView(recalculated);
     });
-
-    return toPeriodView(recalculated);
   }
 
   // --- Задолженность (BR-004) ---------------------------------------------
@@ -975,9 +989,7 @@ export class FinanceService {
         ? movementsAll
         : movementsAll.filter((movement) => visible.has(movement.athleteId));
     const visibleAthletes =
-      visible === null
-        ? athletes
-        : athletes.filter((athlete) => visible.has(athlete.athleteId));
+      visible === null ? athletes : athletes.filter((athlete) => visible.has(athlete.athleteId));
 
     const totals = movements.reduce<FinanceTotals>(
       (acc, movement) => {
@@ -1151,6 +1163,29 @@ export class FinanceService {
     }
   }
 
+  /**
+   * Блокирует период и читает его заново уже под блокировкой (#170).
+   *
+   * Вызывается внутри `inTransaction`: прочитанное до блокировки могло
+   * устареть, пока параллельная операция держала строку.
+   */
+  private async lockPeriod(periodId: string): Promise<MembershipPeriodRecord> {
+    await this.requirePeriod(periodId);
+    await this.finance.lockPeriod(periodId);
+    return this.requirePeriod(periodId);
+  }
+
+  /** То же для операции, у которой известна только оплата или возврат. */
+  private async lockPeriodOfPayment(
+    paymentId: string,
+  ): Promise<{ payment: PaymentRecord; period: MembershipPeriodRecord }> {
+    const before = await this.requirePayment(paymentId);
+    await this.finance.lockPeriod(before.periodId);
+    const payment = await this.requirePayment(paymentId);
+    const period = await this.requirePeriodForPayment(paymentId);
+    return { payment, period };
+  }
+
   private async requirePeriod(periodId: string): Promise<MembershipPeriodRecord> {
     const period = await this.finance.findPeriodById(periodId);
     if (!period) {
@@ -1268,7 +1303,9 @@ function toPeriodView(period: MembershipPeriodRecord): MembershipPeriodView {
  * `null`, если хотя бы у одного должника не задана ожидаемая сумма: сложить
  * известные остатки и показать меньшее число значило бы скрыть неопределенность.
  */
-function sumOutstanding(entries: Array<{ decision: { isDebtor: boolean; outstanding: number | null } }>): number | null {
+function sumOutstanding(
+  entries: Array<{ decision: { isDebtor: boolean; outstanding: number | null } }>,
+): number | null {
   let total = 0;
 
   for (const entry of entries) {

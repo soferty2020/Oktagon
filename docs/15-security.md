@@ -26,7 +26,7 @@ Security review проведен на коммите `6521694` (эпик J). Н�
 | HTTPS only in production | `SecurityHeadersMiddleware` (HSTS в production) | `security-headers.middleware.spec.ts` |
 | Password hashing | Argon2id, параметры OWASP (`password.service.ts`, ADR-0004) | `password.service.spec.ts` |
 | Short-lived access tokens | `JWT_ACCESS_TTL_SECONDS=900` | `token.service.spec.ts` |
-| Refresh token rotation | ротация + отзыв всех токенов при повторном использовании | `auth.service.spec.ts` |
+| Refresh token rotation | ротация + отзыв всех токенов при повторном использовании; повтор ротированного токена в течение 30 с (`REFRESH_REUSE_GRACE_MS`) выдаёт новую пару без отзыва — параллельные обновления одного клиента (#169) | `auth.service.spec.ts`, `auth-refresh.db-e2e-spec.ts` |
 | RBAC + permissions + scope | `PermissionsGuard`, `ResourceScopeService`; у каждого маршрута право или явная пометка `@AuthenticatedOnly`/`@Public` (ADR-0018); статус пользователя проверяет `AuthGuard` | `permissions.guard.spec.ts`, `identity.test.ts`, `route-access.spec.ts`, `route-access.db-e2e-spec.ts` |
 | Rate limiting auth | вход (IP и email), приглашение, обновление сессии | `auth.service.spec.ts` |
 | Audit log | `AuditService`, контекст запроса с автором | `audit-context.interceptor.spec.ts` |

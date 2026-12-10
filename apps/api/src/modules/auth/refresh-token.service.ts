@@ -53,12 +53,48 @@ export function hashRefreshToken(token: string): string {
 }
 
 /**
+ * Льготное окно повтора refresh-токена (#169).
+ *
+ * Клиент с истёкшим access-токеном может отправить несколько обновлений
+ * одновременно: параллельные запросы страницы админки, prefetch ссылок,
+ * несколько вкладок. Все они несут один и тот же refresh-токен. Первый запрос
+ * его ротирует, а остальные раньше считались повторным использованием
+ * украденного токена и отзывали все сессии пользователя на всех устройствах.
+ *
+ * В течение этого окна повтор токена, который был *ротирован*, выдаёт ещё одну
+ * пару и ничего не отзывает. Окно короткое: украденный токен, предъявленный
+ * позже, по-прежнему отзывает всё. Тот же приём — «reuse interval» у Auth0 и
+ * Okta.
+ */
+export const REFRESH_REUSE_GRACE_MS = 30_000;
+
+type StoredRefreshToken = {
+  id: string;
+  userId: string;
+  tokenHash: string;
+  expiresAt: Date;
+  revokedAt: Date | null;
+  replacedById: string | null;
+};
+
+const STORED_SELECT = {
+  id: true,
+  userId: true,
+  tokenHash: true,
+  expiresAt: true,
+  revokedAt: true,
+  replacedById: true,
+} as const;
+
+/**
  * Refresh-токены с ротацией (docs/15-security.md: refresh token rotation
  * recommended).
  *
  * В БД хранится только SHA-256-хеш токена. При предъявлении уже
  * использованного токена отзываются все активные токены пользователя: это
- * стандартная реакция на возможную кражу refresh-токена.
+ * стандартная реакция на возможную кражу refresh-токена. Исключение —
+ * параллельные обновления одного клиента сразу после ротации
+ * (`REFRESH_REUSE_GRACE_MS`).
  */
 @Injectable()
 export class RefreshTokenService {
@@ -69,9 +105,13 @@ export class RefreshTokenService {
     private readonly signer: RefreshTokenSigner,
   ) {}
 
-  /** Выдает новую пару: запись в БД + подписанный токен. */
-  async issue(userId: string): Promise<IssuedRefreshToken> {
-    const id = randomUUID();
+  /**
+   * Выдает новую пару: запись в БД + подписанный токен.
+   *
+   * `id` можно задать заранее: при ротации он записывается в `replacedById`
+   * старого токена до того, как создаётся новый.
+   */
+  async issue(userId: string, id: string = randomUUID()): Promise<IssuedRefreshToken> {
     const expiresAt = new Date(Date.now() + this.signer.ttlSeconds() * 1000);
     const token = await this.signer.sign({ sub: userId, jti: id });
 
@@ -103,7 +143,7 @@ export class RefreshTokenService {
 
     const stored = await this.prisma.db.refreshToken.findUnique({
       where: { id: payload.jti },
-      select: { id: true, userId: true, tokenHash: true, expiresAt: true, revokedAt: true },
+      select: STORED_SELECT,
     });
 
     if (!stored || stored.tokenHash !== hashRefreshToken(token) || stored.userId !== payload.sub) {
@@ -111,12 +151,7 @@ export class RefreshTokenService {
     }
 
     if (stored.revokedAt) {
-      // Повторное использование отозванного токена — признак компрометации.
-      await this.revokeAllForUser(stored.userId);
-      this.logger.warn(
-        `Обнаружено повторное использование refresh-токена пользователя ${stored.userId}: все токены отозваны`,
-      );
-      throw new UnauthorizedException('Refresh-токен отозван');
+      return this.handleRevoked(stored, 'повторное использование');
     }
 
     if (stored.expiresAt.getTime() <= Date.now()) {
@@ -126,23 +161,80 @@ export class RefreshTokenService {
     // Гасим токен условным апдейтом (#49, SEC-05): из двух параллельных
     // запросов с одним refresh успевает ровно один. Безусловный update
     // пропускал оба, и у атакующего оставалась действующая пара.
+    const nextId = randomUUID();
     const revoked = await this.prisma.db.refreshToken.updateMany({
       where: { id: stored.id, revokedAt: null },
-      data: { revokedAt: new Date() },
+      data: { revokedAt: new Date(), replacedById: nextId },
     });
 
     if (revoked.count === 0) {
-      // Пока шла проверка, токен уже погасил другой запрос: это ровно тот
-      // сценарий кражи, ради которого существует reuse detection.
-      await this.revokeAllForUser(stored.userId);
-      this.logger.warn(
-        `Гонка ротации refresh-токена пользователя ${stored.userId}: все токены отозваны`,
-      );
-      throw new UnauthorizedException('Refresh-токен уже использован');
+      // Пока шла проверка, токен погасил другой запрос. Если это была ротация
+      // того же клиента — льготное окно; если выход или массовый отзыв — кража.
+      const current = await this.prisma.db.refreshToken.findUnique({
+        where: { id: stored.id },
+        select: STORED_SELECT,
+      });
+      return this.handleRevoked(current ?? stored, 'гонка ротации');
     }
 
-    const refresh = await this.issue(stored.userId);
+    const refresh = await this.issue(stored.userId, nextId);
     return { userId: stored.userId, refresh };
+  }
+
+  /**
+   * Предъявлен уже отозванный токен.
+   *
+   * Внутри льготного окна после ротации выдаётся ещё одна пара. Во всех
+   * остальных случаях — признак компрометации: отзываются все токены.
+   */
+  private async handleRevoked(
+    stored: StoredRefreshToken,
+    reason: string,
+  ): Promise<{ userId: string; refresh: IssuedRefreshToken }> {
+    if (await this.isWithinReuseGrace(stored)) {
+      this.logger.log(
+        `Повтор refresh-токена пользователя ${stored.userId} в льготном окне (${reason}): выдана новая пара`,
+      );
+      const refresh = await this.issue(stored.userId);
+      return { userId: stored.userId, refresh };
+    }
+
+    await this.revokeAllForUser(stored.userId);
+    this.logger.warn(
+      `Обнаружено ${reason} refresh-токена пользователя ${stored.userId}: все токены отозваны`,
+    );
+    throw new UnauthorizedException('Refresh-токен отозван');
+  }
+
+  /**
+   * Повтор допустим, только если токен был ротирован недавно и цепочка после
+   * него жива.
+   *
+   * Второе условие закрывает обход отзыва: если после ротации пользователь
+   * вышел, его заблокировали или сработал массовый отзыв, токен-замена отозван
+   * без собственной замены, и старый токен не должен воскрешать сессию.
+   */
+  private async isWithinReuseGrace(stored: StoredRefreshToken): Promise<boolean> {
+    if (!stored.revokedAt || !stored.replacedById) {
+      return false;
+    }
+    if (Date.now() - stored.revokedAt.getTime() > REFRESH_REUSE_GRACE_MS) {
+      return false;
+    }
+    if (stored.expiresAt.getTime() <= Date.now()) {
+      return false;
+    }
+
+    const replacement = await this.prisma.db.refreshToken.findUnique({
+      where: { id: stored.replacedById },
+      select: { revokedAt: true, replacedById: true },
+    });
+
+    if (!replacement) {
+      // Замена ещё создаётся параллельным запросом: id записан, строки пока нет.
+      return true;
+    }
+    return replacement.revokedAt === null || replacement.replacedById !== null;
   }
 
   /** Отзывает один токен (выход из системы). */
