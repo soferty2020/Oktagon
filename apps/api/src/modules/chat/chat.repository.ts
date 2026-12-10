@@ -45,6 +45,12 @@ export interface GroupParticipantRecord {
  * Абстрактный класс как DI-токен: сервис не зависит от Prisma и тестируется без
  * БД (docs/13-architecture.md).
  */
+export interface DirectCandidateRecord {
+  role: string;
+  status: string;
+  isActiveTrainer: boolean;
+}
+
 export abstract class ChatRepository {
   abstract listConversationsForUser(userId: string): Promise<ConversationRecord[]>;
   abstract findConversation(id: string): Promise<ConversationRecord | null>;
@@ -81,6 +87,11 @@ export abstract class ChatRepository {
   abstract groupsForTrainer(userId: string): Promise<string[]>;
   /** Группы с активным членством спортсменов, связанных с пользователем. */
   abstract groupsForLinkedAthletes(userId: string): Promise<string[]>;
+  /**
+   * Кому можно написать лично (#190): роль, статус аккаунта и есть ли у него
+   * действующий профиль тренера. `null` — пользователя нет.
+   */
+  abstract findDirectCandidate(userId: string): Promise<DirectCandidateRecord | null>;
 
   abstract listMessages(
     conversationId: string,
@@ -371,6 +382,29 @@ export class PrismaChatRepository extends ChatRepository {
     });
 
     return group;
+  }
+
+  async findDirectCandidate(userId: string): Promise<DirectCandidateRecord | null> {
+    const user = await this.prisma.db.user.findUnique({
+      where: { id: userId },
+      select: {
+        role: true,
+        status: true,
+        trainerProfile: { select: { isActive: true, archivedAt: true } },
+      },
+    });
+    if (!user) {
+      return null;
+    }
+
+    return {
+      role: user.role,
+      status: user.status,
+      isActiveTrainer:
+        user.trainerProfile !== null &&
+        user.trainerProfile.isActive &&
+        user.trainerProfile.archivedAt === null,
+    };
   }
 
   async groupsForTrainer(userId: string): Promise<string[]> {

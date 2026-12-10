@@ -61,7 +61,7 @@ const CHAT_USE = ['chat.use'];
 
 describe('ChatService', () => {
   let chat: jest.Mocked<ChatRepository>;
-  let identity: { getPermissions: jest.Mock; listUsers: jest.Mock };
+  let identity: { getPermissions: jest.Mock; listUsers: jest.Mock; getRole: jest.Mock };
   let audit: { recordSafely: jest.Mock };
   let service: ChatService;
 
@@ -97,11 +97,17 @@ describe('ChatService', () => {
       countUnread: jest.fn().mockResolvedValue(0),
       createMessage: jest.fn().mockResolvedValue(message),
       softDeleteMessage: jest.fn().mockResolvedValue({ ...message, deletedAt: new Date() }),
+      // По умолчанию собеседник — действующий тренер: существующие сценарии
+      // «родитель пишет тренеру» проходят без изменений (#190).
+      findDirectCandidate: jest
+        .fn()
+        .mockResolvedValue({ role: 'STAFF', status: 'ACTIVE', isActiveTrainer: true }),
     } as unknown as jest.Mocked<ChatRepository>;
 
     identity = {
       getPermissions: jest.fn().mockResolvedValue({ codes: CHAT_USE }),
       listUsers: jest.fn(),
+      getRole: jest.fn().mockResolvedValue('MEMBER'),
     };
     audit = { recordSafely: jest.fn().mockResolvedValue(null) };
 
@@ -331,6 +337,101 @@ describe('ChatService', () => {
       await expect(
         service.create('trainer-1', { groupId: 'group-1', participantIds: ['parent-1'] }),
       ).rejects.toMatchObject({ code: 'CONVERSATION_TYPE_INVALID' });
+    });
+
+    describe('кто может начать личный диалог (#190)', () => {
+      it('родитель пишет тренеру', async () => {
+        await service.create('parent-1', { participantIds: ['trainer-1'] });
+
+        expect(chat.createConversation).toHaveBeenCalledWith(
+          expect.objectContaining({ type: 'DIRECT' }),
+        );
+      });
+
+      it('родитель не может начать диалог с другим родителем', async () => {
+        chat.findDirectCandidate.mockResolvedValue({
+          role: 'MEMBER',
+          status: 'ACTIVE',
+          isActiveTrainer: false,
+        });
+
+        await expect(
+          service.create('parent-1', { participantIds: ['parent-2'] }),
+        ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+        expect(chat.createConversation).not.toHaveBeenCalled();
+      });
+
+      it('родитель не может начать диалог с администратором без профиля тренера', async () => {
+        chat.findDirectCandidate.mockResolvedValue({
+          role: 'SUPERADMIN',
+          status: 'ACTIVE',
+          isActiveTrainer: false,
+        });
+
+        await expect(
+          service.create('parent-1', { participantIds: ['owner-1'] }),
+        ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      });
+
+      it('родитель не может написать архивному тренеру', async () => {
+        chat.findDirectCandidate.mockResolvedValue({
+          role: 'STAFF',
+          status: 'ACTIVE',
+          isActiveTrainer: false,
+        });
+
+        await expect(
+          service.create('parent-1', { participantIds: ['trainer-old'] }),
+        ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      });
+
+      it('родитель отвечает в уже начатом администратором диалоге', async () => {
+        chat.findDirectConversation.mockResolvedValue(directConversation);
+        chat.findDirectCandidate.mockResolvedValue({
+          role: 'SUPERADMIN',
+          status: 'ACTIVE',
+          isActiveTrainer: false,
+        });
+
+        await expect(
+          service.create('parent-1', { participantIds: ['owner-1'] }),
+        ).resolves.toBeDefined();
+      });
+
+      it.each(['STAFF', 'SUPERADMIN'])('%s пишет родителю', async (role) => {
+        identity.getRole.mockResolvedValue(role);
+        chat.findDirectCandidate.mockResolvedValue({
+          role: 'MEMBER',
+          status: 'ACTIVE',
+          isActiveTrainer: false,
+        });
+
+        await service.create('staff-1', { participantIds: ['parent-1'] });
+
+        expect(chat.createConversation).toHaveBeenCalled();
+      });
+
+      it('несуществующий и заблокированный собеседник дают одинаковый отказ', async () => {
+        identity.getRole.mockResolvedValue('SUPERADMIN');
+
+        chat.findDirectCandidate.mockResolvedValueOnce(null);
+        const missing = await service
+          .create('owner-1', { participantIds: ['nobody'] })
+          .catch((error: unknown) => error);
+
+        chat.findDirectCandidate.mockResolvedValueOnce({
+          role: 'STAFF',
+          status: 'BLOCKED',
+          isActiveTrainer: true,
+        });
+        const blocked = await service
+          .create('owner-1', { participantIds: ['blocked-1'] })
+          .catch((error: unknown) => error);
+
+        expect(missing).toMatchObject({ code: 'FORBIDDEN' });
+        expect(blocked).toMatchObject({ code: 'FORBIDDEN' });
+        expect((missing as Error).message).toBe((blocked as Error).message);
+      });
     });
 
     it('создание личного диалога пишет аудит', async () => {
