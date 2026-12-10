@@ -8,3 +8,4 @@ export * from './client-ip';
 export * from './permissions.guard';
 export * from './security-headers.middleware';
 export * from './token.module';
+export * from './money';
