@@ -19,10 +19,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const psql = join(repoRoot, '.tools', 'pgsql', 'bin', 'psql.exe');
+// На Windows — портативный psql из .tools (docs/27, раздел 3), на Linux и macOS —
+// psql из PATH (#221).
+const portablePsql = join(repoRoot, '.tools', 'pgsql', 'bin', 'psql.exe');
+const psql = process.platform === 'win32' ? portablePsql : 'psql';
 const sqlFile = join(repoRoot, 'scripts', 'reset-demo.sql');
 
-if (!existsSync(psql)) {
+if (process.platform === 'win32' && !existsSync(psql)) {
   console.error(`Не найден psql: ${psql}. См. docs/27-local-development.md.`);
   process.exit(1);
 }
@@ -59,7 +62,12 @@ const result = spawnSync(
     '-f',
     sqlFile,
   ],
-  { encoding: 'utf8', stdio: 'inherit' },
+  {
+    encoding: 'utf8',
+    stdio: 'inherit',
+    // Пароль из DATABASE_URL, чтобы psql не спрашивал его интерактивно.
+    env: { ...process.env, PGPASSWORD: process.env.PGPASSWORD ?? decodeURIComponent(parsed.password) },
+  },
 );
 
 if (result.error) {
