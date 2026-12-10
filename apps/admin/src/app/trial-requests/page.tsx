@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { AppShell, Notice, PageHeader } from '@/components/app-shell';
 import { EmptyState } from '@/components/empty-state';
 import { secondaryButtonClass } from '@/components/ui';
+import { formatClubLong } from '@/lib/datetime';
 import { apiFetch, describeError } from '@/lib/api/client';
 import { describePermission } from '@/lib/permissions';
 import { getCurrentUser, readTokens } from '@/lib/server/session';
@@ -56,12 +57,7 @@ const NEXT_STEP: Record<string, { status: string; label: string } | null> = {
 };
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return formatClubLong(iso, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 }
 
 /**

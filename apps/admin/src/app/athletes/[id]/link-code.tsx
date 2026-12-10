@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 
 import { Icon } from './icons';
 import { issueLinkCodeAction, type LinkCodeState } from './link-code-actions';
+import { formatClubDate } from '@/lib/datetime';
 
 const initialState: LinkCodeState = {};
 
@@ -17,11 +18,7 @@ export function LinkCodeCard({ athleteId }: { athleteId: string }) {
   const [state, formAction, pending] = useActionState(issueLinkCodeAction, initialState);
 
   const expires = state.expiresAt
-    ? new Date(state.expiresAt).toLocaleDateString('ru-RU', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      })
+    ? formatClubDate(state.expiresAt)
     : null;
 
   return (

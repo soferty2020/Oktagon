@@ -1,3 +1,4 @@
+import { formatClubDateTime } from '@/lib/datetime';
 import { describePermission } from '@/lib/permissions';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -129,17 +130,9 @@ export default async function InvitesPage() {
   );
 }
 
-/** Момент UTC в виде «01.04.2026 18:00». */
+/** Момент UTC во времени клуба: «01.04.2026 18:00» (#215). */
 function formatMoment(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
-    return iso;
-  }
-
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${pad(
-    date.getHours(),
-  )}:${pad(date.getMinutes())}`;
+  return formatClubDateTime(iso);
 }
 
 /**
