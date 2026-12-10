@@ -242,6 +242,7 @@ pnpm --filter @octagon/api build && pnpm --filter @octagon/api start:prod
 - API: `http://localhost:3000/api/v1`
 - Swagger UI: `http://localhost:3000/api/v1/docs`
 - OpenAPI JSON: `http://localhost:3000/api/v1/openapi.json`
+- В production оба адреса по умолчанию отключены, включаются `API_DOCS_ENABLED=true` (#178).
 
 Контракт для клиентов лежит в `openapi.yaml` в корне репозитория и
 проверяется командой `pnpm openapi:validate`. Swagger UI строится из
