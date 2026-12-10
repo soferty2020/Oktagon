@@ -49,6 +49,14 @@ export interface AppEnvironment {
    * В контейнере — том `/data/uploads`; локально — `./uploads`.
    */
   UPLOAD_DIR?: string;
+  /**
+   * Swagger UI (`/docs`) и `/openapi.json` (#178).
+   *
+   * По умолчанию включены везде, кроме production: на боевом стенде полная
+   * карта API с примерами помогает только тому, кто ищет, куда постучаться.
+   * Явное `true`/`false` переопределяет умолчание в любом окружении.
+   */
+  API_DOCS_ENABLED: boolean;
   LOG_LEVEL: string;
 }
 
@@ -95,6 +103,26 @@ function parsePositiveInt(
     return 0;
   }
   return parsed;
+}
+
+function parseBoolean(
+  raw: string | undefined,
+  fallback: boolean,
+  name: string,
+  problems: string[],
+): boolean {
+  if (raw === undefined || raw.trim() === '') {
+    return fallback;
+  }
+  const value = raw.trim().toLowerCase();
+  if (value === 'true' || value === '1') {
+    return true;
+  }
+  if (value === 'false' || value === '0') {
+    return false;
+  }
+  problems.push(`${name} must be true or false, got "${raw}"`);
+  return fallback;
 }
 
 function requireString(raw: string | undefined, name: string, problems: string[]): string {
@@ -184,6 +212,12 @@ export function loadEnvironment(raw: RawEnvironment = process.env): AppEnvironme
       raw.INVITE_TTL_HOURS,
       ENVIRONMENT_DEFAULTS.INVITE_TTL_HOURS,
       'INVITE_TTL_HOURS',
+      problems,
+    ),
+    API_DOCS_ENABLED: parseBoolean(
+      raw.API_DOCS_ENABLED,
+      nodeEnvRaw !== NodeEnv.PRODUCTION,
+      'API_DOCS_ENABLED',
       problems,
     ),
     LOG_LEVEL: raw.LOG_LEVEL ?? ENVIRONMENT_DEFAULTS.LOG_LEVEL,

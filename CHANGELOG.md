@@ -27,6 +27,9 @@
 
 ### Исправлено
 
+- **Swagger в production (#178)**: Swagger UI и `openapi.json` по умолчанию отключены при
+  `NODE_ENV=production`, включаются `API_DOCS_ENABLED=true`. В local и staging работают как
+  раньше.
 - **Сборка API (#173)**: движок Prisma в Docker-образе по умолчанию скачивается с
   официального `binaries.prisma.sh`, а не со стороннего `registry.npmmirror.com`. Зеркало
   задаётся только явно: build-arg или `PRISMA_ENGINES_MIRROR` в `.env.<окружение>`.
