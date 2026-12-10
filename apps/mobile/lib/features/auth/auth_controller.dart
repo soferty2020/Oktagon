@@ -16,6 +16,10 @@ enum AuthStatus {
 
   /// Пользователь вошел.
   authenticated,
+
+  /// Сохраненная сессия есть, но сервер при запуске недоступен (#192).
+  /// Токены не стираются: экран предлагает повторить, а не войти заново.
+  offline,
 }
 
 /// Держит состояние входа и связывает экран с репозиторием.
@@ -62,9 +66,23 @@ class AuthController extends ChangeNotifier {
     _status = AuthStatus.checking;
     notifyListeners();
 
-    final restored = await _repository.restore();
-    _session = restored;
-    _status = restored == null ? AuthStatus.unauthenticated : AuthStatus.authenticated;
+    _error = null;
+    try {
+      final restored = await _repository.restore();
+      _session = restored;
+      _status = restored == null ? AuthStatus.unauthenticated : AuthStatus.authenticated;
+    } on ApiException catch (error) {
+      // Сервер недоступен: без этой ветки статус навсегда оставался
+      // `checking`, и приложение висело на заставке (#192).
+      _session = null;
+      _status = AuthStatus.offline;
+      _error = describeAuthError(error);
+    } catch (_) {
+      // Любой другой сбой (например, хранилище) не должен оставлять заставку:
+      // экран входа — единственное состояние, из которого можно продолжить.
+      _session = null;
+      _status = AuthStatus.unauthenticated;
+    }
     notifyListeners();
   }
 

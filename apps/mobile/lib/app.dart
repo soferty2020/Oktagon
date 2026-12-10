@@ -7,6 +7,7 @@ import 'features/attendance/attendance_repository.dart';
 import 'features/home/onboarding_repository.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_screen.dart';
+import 'features/auth/offline_screen.dart';
 import 'features/chat/chat_controller.dart';
 import 'features/chat/chats_controller.dart';
 import 'features/home/member_home_controller.dart';
@@ -105,6 +106,7 @@ class OctagonApp extends StatelessWidget {
           return switch (authController.status) {
             AuthStatus.checking => const _SplashScreen(),
             AuthStatus.unauthenticated => LoginScreen(controller: authController),
+            AuthStatus.offline => OfflineScreen(controller: authController),
             AuthStatus.authenticated => _authenticatedScreen(),
           };
         },

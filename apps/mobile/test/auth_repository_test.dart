@@ -193,10 +193,74 @@ void main() {
         message: 'Нет связи с сервером',
       );
 
+      // Сбой пробрасывается: вызывающий код покажет «нет связи», а не вход.
+      await expectLater(repository.restore(), throwsA(isA<ApiException>()));
+      expect(await storage.read(), isNotNull);
+      expect(storage.clearCount, 0);
+    });
+
+    test('истекший токен и нет сети: сбой пробрасывается, токены остаются (#192)', () async {
+      await storage.write(
+        StoredTokens(
+          accessToken: 'expired-token',
+          refreshToken: 'refresh-token',
+          accessExpiresAt: DateTime.now().subtract(const Duration(minutes: 5)),
+        ),
+      );
+      client.errors['POST /auth/refresh'] = const ApiException(
+        code: 'NETWORK',
+        message: 'Нет связи с сервером',
+      );
+
+      await expectLater(repository.restore(), throwsA(isA<ApiException>()));
+      expect(await storage.read(), isNotNull);
+      expect(storage.clearCount, 0);
+    });
+
+    test('5xx на профиле считается временным сбоем', () async {
+      await storage.write(
+        StoredTokens(
+          accessToken: 'live-token',
+          refreshToken: 'refresh-token',
+          accessExpiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        ),
+      );
+      client.errors['GET /me'] = const ApiException(
+        code: 'INTERNAL_ERROR',
+        message: 'Ошибка',
+        statusCode: 503,
+      );
+
+      await expectLater(repository.restore(), throwsA(isA<ApiException>()));
+      expect(client.calls, ['GET /me']);
+    });
+
+    test('блокировка на профиле решается через refresh и ведёт ко входу', () async {
+      // С ADR-0018 заблокированный получает USER_BLOCKED (403) сразу на /me.
+      // Это не сбой сети: показывать «нет связи» было бы неверно.
+      await storage.write(
+        StoredTokens(
+          accessToken: 'live-token',
+          refreshToken: 'refresh-token',
+          accessExpiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        ),
+      );
+      client.errors['GET /me'] = const ApiException(
+        code: 'USER_BLOCKED',
+        message: 'blocked',
+        statusCode: 403,
+      );
+      client.errors['POST /auth/refresh'] = const ApiException(
+        code: 'USER_BLOCKED',
+        message: 'blocked',
+        statusCode: 403,
+      );
+
       final session = await repository.restore();
 
       expect(session, isNull);
-      expect(await storage.read(), isNotNull);
+      expect(client.calls, ['GET /me', 'POST /auth/refresh']);
+      expect(await storage.read(), isNull);
     });
   });
 

@@ -26,6 +26,17 @@ export interface LoginInput {
   ip?: string | null;
 }
 
+const REGISTER_RATE_LIMIT_MESSAGE = 'Слишком много попыток регистрации, попробуйте позже';
+
+/**
+ * Сколько раз в сутки с одного IP можно попасть в занятый адрес (ADR-0019).
+ *
+ * Семья регистрирует несколько адресов с одного домашнего IP и иногда
+ * ошибается, поэтому лимит не единица; для перебора базы пять в сутки — ничто.
+ */
+const REGISTER_TAKEN_MAX_PER_DAY = 5;
+const REGISTER_TAKEN_WINDOW_SECONDS = 24 * 60 * 60;
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -222,16 +233,43 @@ export class AuthService {
     phone?: string | null;
     ip?: string | null;
   }): Promise<AuthSession> {
-    await this.enforceRateLimit(`auth:register:ip:${input.ip ?? 'unknown'}`, input.ip ?? null, {
-      log: `Превышен лимит регистраций по IP ${input.ip}`,
-      message: 'Слишком много попыток регистрации, попробуйте позже',
+    const ip = input.ip ?? null;
+    await this.enforceRateLimit(`auth:register:ip:${ip ?? 'unknown'}`, ip, {
+      log: `Превышен лимит регистраций по IP ${ip}`,
+      message: REGISTER_RATE_LIMIT_MESSAGE,
     });
+
+    // ADR-0019 (#177): регистрация сразу выдаёт сессию, поэтому успех и отказ
+    // «адрес занят» различимы при любом коде ошибки. Перебор адресов
+    // ограничивается суточным лимитом таких отказов с одного IP. Проверка — до
+    // поиска пользователя и с тем же ответом, что у обычного лимита: иначе
+    // RATE_LIMITED только на занятых адресах сам стал бы подсказкой.
+    const takenKey = `auth:register:taken:ip:${ip}`;
+    if (ip) {
+      const taken = await this.rateLimiter.peek(
+        takenKey,
+        REGISTER_TAKEN_MAX_PER_DAY,
+        REGISTER_TAKEN_WINDOW_SECONDS,
+      );
+      if (!taken.allowed) {
+        this.logger.warn(`Превышен суточный лимит регистраций на занятые адреса по IP ${ip}`);
+        throw new ApiException('RATE_LIMITED' satisfies ApiErrorCode, REGISTER_RATE_LIMIT_MESSAGE);
+      }
+    }
 
     const email = input.email.trim().toLowerCase();
     const existing = await this.repository.findUserForAuth(email);
 
     if (existing) {
-      // Не раскрываем, что адрес занят: сообщение то же, что для любого отказа.
+      if (ip) {
+        await this.rateLimiter.consume(
+          takenKey,
+          REGISTER_TAKEN_MAX_PER_DAY,
+          REGISTER_TAKEN_WINDOW_SECONDS,
+        );
+      }
+      // Текст нейтральный. Код оставлен: смена кода ничего бы не скрыла,
+      // успешная регистрация сразу отдаёт сессию (ADR-0019).
       throw new ApiException(
         'EMAIL_ALREADY_EXISTS' satisfies ApiErrorCode,
         'Не удалось создать аккаунт с этим адресом',
