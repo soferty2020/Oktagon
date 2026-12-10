@@ -22,7 +22,7 @@ export function LinkCodeCard({ athleteId }: { athleteId: string }) {
     : null;
 
   return (
-    <section className="rounded-card border border-line bg-white p-6">
+    <section className="rounded-card border border-line bg-surface p-6">
       <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
         <Icon className="h-4 w-4 text-muted" name="group" />
         Код для родителя
@@ -51,7 +51,7 @@ export function LinkCodeCard({ athleteId }: { athleteId: string }) {
       <form action={formAction} className="mt-4">
         <input name="athleteId" type="hidden" value={athleteId} />
         <button
-          className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-canvas"
+          className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-canvas"
           disabled={pending}
           type="submit"
         >

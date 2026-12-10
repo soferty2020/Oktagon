@@ -35,7 +35,7 @@ export function NavLink({
       className={
         isActive
           ? 'flex h-[38px] items-center gap-3 rounded-control bg-accent-fill px-3 text-[13px] font-medium text-white'
-          : 'flex h-[38px] items-center gap-3 rounded-control px-3 text-[13px] text-white/70 transition-colors hover:bg-white/5 hover:text-white'
+          : 'flex h-[38px] items-center gap-3 rounded-control px-3 text-[13px] text-white/70 transition-colors hover:bg-surface/5 hover:text-white'
       }
     >
       <Icon name={icon} size={17} />

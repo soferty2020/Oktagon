@@ -21,7 +21,7 @@ const labelClass = 'flex flex-col gap-1 text-xs font-medium text-muted';
 const buttonClass =
   'rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-white disabled:opacity-60';
 const secondaryButtonClass =
-  'rounded-md border border-line bg-white px-3 py-1.5 text-xs text-ink hover:bg-canvas disabled:opacity-60';
+  'rounded-md border border-line bg-surface px-3 py-1.5 text-xs text-ink hover:bg-canvas disabled:opacity-60';
 
 function StateMessages({ state }: { state: NewsFormState }) {
   return (
@@ -48,7 +48,7 @@ export function CreateNewsForm({ inPanel = false }: { inPanel?: boolean } = {}) 
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-card border border-line bg-white p-5"
+      className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5"
     >
       <div>
         <h2 className="text-sm font-semibold text-ink">Новая публикация</h2>

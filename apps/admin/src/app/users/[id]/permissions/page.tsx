@@ -92,7 +92,7 @@ export default async function UserPermissionsPage({
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-card border border-line bg-white p-5">
+        <section className="rounded-card border border-line bg-surface p-5">
           <h2 className="text-sm font-semibold text-ink">
             Права роли ({data.rolePermissions.length})
           </h2>
@@ -115,7 +115,7 @@ export default async function UserPermissionsPage({
           </ul>
         </section>
 
-        <section className="rounded-card border border-line bg-white p-5">
+        <section className="rounded-card border border-line bg-surface p-5">
           <h2 className="text-sm font-semibold text-ink">
             Выдано лично ({data.grants.length})
           </h2>
@@ -164,7 +164,7 @@ export default async function UserPermissionsPage({
         </section>
       </div>
 
-      <section className="mt-6 rounded-card border border-line bg-white p-5">
+      <section className="mt-6 rounded-card border border-line bg-surface p-5">
         <h2 className="text-sm font-semibold text-ink">
           Итоговый набор прав ({data.effective.length})
         </h2>

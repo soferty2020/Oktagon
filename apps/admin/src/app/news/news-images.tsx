@@ -38,7 +38,7 @@ export function NewsImagesBlock({
   const canAdd = canEdit && images.length < 3;
 
   return (
-    <section className="rounded-card border border-line bg-white p-6">
+    <section className="rounded-card border border-line bg-surface p-6">
       <h2 className="text-base font-semibold text-ink">Фотографии</h2>
       <p className="mt-1 text-xs text-muted">
         До трёх штук, до 5 МБ, JPEG, PNG или WebP. Первая — обложка в ленте.

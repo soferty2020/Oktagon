@@ -210,7 +210,7 @@ export function AthletesBoard(props: BoardProps) {
       render: (row) => (
         <Link
           href={`/athletes/${row.id}`}
-          className="inline-flex h-8 items-center rounded-control border border-line bg-white px-3 text-xs text-ink-soft hover:bg-canvas"
+          className="inline-flex h-8 items-center rounded-control border border-line bg-surface px-3 text-xs text-ink-soft hover:bg-canvas"
         >
           Открыть
         </Link>
@@ -242,7 +242,7 @@ export function AthletesBoard(props: BoardProps) {
 
           <select
             aria-label="Фильтр по залу"
-            className="h-11 rounded-control border border-line bg-white px-3 text-[13px] sm:h-10 sm:min-w-[140px]"
+            className="h-11 rounded-control border border-line bg-surface px-3 text-[13px] sm:h-10 sm:min-w-[140px]"
             value={params.hallId}
             onChange={(event) =>
               router.push(buildHref(props, { hallId: event.target.value, groupId: '', page: 1 }))
@@ -258,7 +258,7 @@ export function AthletesBoard(props: BoardProps) {
 
           <select
             aria-label="Фильтр по группе"
-            className="h-11 rounded-control border border-line bg-white px-3 text-[13px] sm:h-10 sm:min-w-[150px]"
+            className="h-11 rounded-control border border-line bg-surface px-3 text-[13px] sm:h-10 sm:min-w-[150px]"
             value={params.groupId}
             onChange={(event) =>
               router.push(buildHref(props, { groupId: event.target.value, page: 1 }))
@@ -274,7 +274,7 @@ export function AthletesBoard(props: BoardProps) {
 
           <select
             aria-label="Фильтр по статусу"
-            className="h-11 rounded-control border border-line bg-white px-3 text-[13px] sm:h-10 sm:min-w-[132px]"
+            className="h-11 rounded-control border border-line bg-surface px-3 text-[13px] sm:h-10 sm:min-w-[132px]"
             value={params.status}
             onChange={(event) =>
               router.push(buildHref(props, { status: event.target.value, page: 1 }))
@@ -288,7 +288,7 @@ export function AthletesBoard(props: BoardProps) {
 
           <select
             aria-label="Фильтр по привязке аккаунтов"
-            className="h-11 rounded-control border border-line bg-white px-3 text-[13px] sm:h-10 sm:min-w-[150px]"
+            className="h-11 rounded-control border border-line bg-surface px-3 text-[13px] sm:h-10 sm:min-w-[150px]"
             value={params.hasAccounts}
             onChange={(event) =>
               router.push(buildHref(props, { hasAccounts: event.target.value, page: 1 }))
@@ -302,7 +302,7 @@ export function AthletesBoard(props: BoardProps) {
           {hasFilters ? (
             <Link
               href="/athletes"
-              className="inline-flex h-11 items-center justify-center rounded-control border border-line bg-white px-3 text-[13px] text-ink-soft hover:bg-canvas sm:h-10"
+              className="inline-flex h-11 items-center justify-center rounded-control border border-line bg-surface px-3 text-[13px] text-ink-soft hover:bg-canvas sm:h-10"
             >
               Сбросить
             </Link>
@@ -365,7 +365,7 @@ export function AthletesBoard(props: BoardProps) {
                     href={buildHref(props, { page: Math.max(1, data.page - 1) })}
                     aria-disabled={data.page === 1}
                     className={`inline-flex h-8 items-center rounded-control border border-line px-2.5 ${
-                      data.page === 1 ? 'pointer-events-none opacity-50' : 'bg-white hover:bg-canvas'
+                      data.page === 1 ? 'pointer-events-none opacity-50' : 'bg-surface hover:bg-canvas'
                     }`}
                   >
                     ‹
@@ -378,7 +378,7 @@ export function AthletesBoard(props: BoardProps) {
                     href={buildHref(props, { page: Math.min(pages, data.page + 1) })}
                     aria-disabled={data.page === pages}
                     className={`inline-flex h-8 items-center rounded-control border border-line px-2.5 ${
-                      data.page === pages ? 'pointer-events-none opacity-50' : 'bg-white hover:bg-canvas'
+                      data.page === pages ? 'pointer-events-none opacity-50' : 'bg-surface hover:bg-canvas'
                     }`}
                   >
                     ›
@@ -399,7 +399,7 @@ export function AthletesBoard(props: BoardProps) {
           <button
             type="button"
             onClick={() => setDrawerOpen(false)}
-            className="inline-flex h-11 flex-1 items-center justify-center rounded-control border border-line bg-white text-[13.5px] text-ink-soft hover:bg-canvas"
+            className="inline-flex h-11 flex-1 items-center justify-center rounded-control border border-line bg-surface text-[13.5px] text-ink-soft hover:bg-canvas"
           >
             Отмена
           </button>

@@ -99,7 +99,7 @@ export default async function AuditPage({
         <>
           <form
             method="GET"
-            className="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-line bg-white p-4"
+            className="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-line bg-surface p-4"
           >
             <label className="flex flex-col gap-1">
               <span className="text-xs font-medium text-muted">Действие</span>
@@ -173,7 +173,7 @@ export default async function AuditPage({
             <Notice>Записей за выбранный период нет.</Notice>
           ) : (
             <>
-              <div className="overflow-hidden rounded-card border border-line bg-white">
+              <div className="overflow-hidden rounded-card border border-line bg-surface">
                 <table className="table-base">
                   <thead>
                     <tr>

@@ -153,7 +153,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ id
   return (
     <AppShell user={user}>
       <div className="mb-4">
-        <Link className="text-sm text-neutral-600 hover:text-neutral-900" href="/competitions">
+        <Link className="text-sm text-muted hover:text-ink" href="/competitions">
           ← Все турниры
         </Link>
       </div>
@@ -170,7 +170,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ id
       />
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <span className="inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700">
+        <span className="inline-flex rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-soft">
           {STATUS_LABELS[competition.status] ?? competition.status}
         </span>
 
@@ -237,7 +237,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ id
       </div>
 
       {competition.description ? (
-        <p className="mb-6 whitespace-pre-line text-sm text-neutral-700">{competition.description}</p>
+        <p className="mb-6 whitespace-pre-line text-sm text-ink-soft">{competition.description}</p>
       ) : null}
 
       {categories.length === 0 ? (
@@ -251,7 +251,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ id
       ) : null}
 
       {canResults && !locked ? (
-        <section className="mb-8 rounded-xl border border-neutral-200 bg-white p-6">
+        <section className="mb-8 rounded-xl border border-line bg-surface p-6">
           <h2 className="mb-4 text-lg font-semibold">Заявить спортсмена</h2>
           <AddCompetitionParticipantForm athletes={athletes} competitionId={id} />
         </section>
@@ -259,7 +259,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ id
 
       <section>
         <h2 className="mb-3 text-lg font-semibold">
-          Спортсмены <span className="text-neutral-500">({participants.length})</span>
+          Спортсмены <span className="text-muted">({participants.length})</span>
         </h2>
 
         {participants.length === 0 ? (
@@ -271,7 +271,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ id
           <div className="space-y-4">
             {participants.map((participant) => (
               <article
-                className="rounded-xl border border-neutral-200 bg-white p-5"
+                className="rounded-xl border border-line bg-surface p-5"
                 key={participant.id}
               >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -282,7 +282,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ id
                     >
                       {participant.athlete.lastName} {participant.athlete.firstName}
                     </Link>
-                    <p className="text-sm text-neutral-600">
+                    <p className="text-sm text-muted">
                       {participant.entries.length === 0
                         ? 'Нет участий'
                         : participant.entries
@@ -299,7 +299,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ id
                   </div>
 
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="text-neutral-600">
+                    <span className="text-muted">
                       {participant.paymentStatus === 'PAID' ? 'Оплачено' : 'Не оплачено'}
                     </span>
                     {canResults && !locked ? (
@@ -321,7 +321,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ id
                 </div>
 
                 {canResults && !locked ? (
-                  <div className="space-y-4 border-t border-neutral-100 pt-3">
+                  <div className="space-y-4 border-t border-line pt-3">
                     <AddEntryForm
                       athleteId={participant.athlete.id}
                       canManageCategories={isSuperadmin}
@@ -330,7 +330,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ id
                     />
 
                     {participant.entries.map((entry) => (
-                      <div className="rounded-lg bg-neutral-50 p-4" key={entry.id}>
+                      <div className="rounded-lg bg-canvas p-4" key={entry.id}>
                         <p className="mb-2 text-sm font-medium">
                           {entry.discipline === 'KATA' ? 'Ката' : 'Кумитэ'} ·{' '}
                           {entry.categorySnapshot}

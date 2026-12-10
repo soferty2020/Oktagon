@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 
+import { getThemePreference } from '@/lib/server/theme';
+import { themeAttribute } from '@/lib/theme';
+
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -7,9 +10,16 @@ export const metadata: Metadata = {
   description: 'Web-админка клуба карате OCTAGON',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/**
+ * Тема известна уже на сервере (cookie `octagon-theme`, ADR-0023): `data-theme`
+ * приходит в HTML, и страница не мигает светлой темой перед тёмной. Без выбора
+ * атрибута нет, и тема берётся из системы.
+ */
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const theme = themeAttribute(await getThemePreference());
+
   return (
-    <html lang="ru">
+    <html lang="ru" data-theme={theme}>
       <body className="bg-canvas text-ink antialiased">{children}</body>
     </html>
   );

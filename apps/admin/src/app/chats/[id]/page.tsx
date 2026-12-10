@@ -101,7 +101,7 @@ export default async function ConversationPage({
       />
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <section className="rounded-card border border-line bg-white">
+        <section className="rounded-card border border-line bg-surface">
           {data.olderCursor ? (
             <div className="border-b border-line px-4 py-2 text-center">
               <Link
@@ -171,7 +171,7 @@ export default async function ConversationPage({
           </div>
         </section>
 
-        <section className="rounded-card border border-line bg-white p-4">
+        <section className="rounded-card border border-line bg-surface p-4">
           <h2 className="text-sm font-semibold text-ink">Участники</h2>
           <ul className="mt-3 flex flex-col gap-2">
             {data.participants.map((participant) => (

@@ -1,49 +1,152 @@
 @import 'tailwindcss';
 
 /**
- * Тема админки по макету клуба.
+ * Тема админки по макету клуба: светлая и тёмная (ADR-0023, #236).
  *
  * Tailwind v4 настраивается здесь, а не в tailwind.config.js. Оттенки те же, что в
  * мобильном приложении (`apps/mobile/lib/design/tokens.dart`): акцент — оранжевый,
  * тёмный — почти чёрный, фон — светло-серый. Одна палитра на две части продукта:
  * сотрудник переходит между админкой и приложением, и цвета не должны спорить.
+ *
+ * Каждый токен задан парой `light-dark(светлая, тёмная)`. Какая половина
+ * действует, решает `color-scheme` на `<html>`: по умолчанию `light dark`, то есть
+ * как в системе; `data-theme="light"` или `"dark"` (выбор пользователя в шапке,
+ * cookie `octagon-theme`) фиксирует одну. Так обе темы описаны в одном месте и не
+ * нужен скрипт до отрисовки: тема известна уже в HTML с сервера.
+ *
+ * Экраны не задают цвета напрямую (`bg-white`, `#fbfbfc`): в тёмной теме это
+ * белые пятна. Контраст пар текст/фон проверяет `theme-contrast.test.ts`.
  */
 @theme {
-  --color-ink: #0e0e10;
-  --color-ink-soft: #1a1a1e;
+  /* Текст и тёмные элементы. В тёмной теме `ink` — светлый текст, поэтому
+     тёмные поверхности, которые тёмные всегда (сайдбар), — отдельный токен `nav`. */
+  --color-ink: light-dark(#0e0e10, #ededf0);
+  --color-ink-soft: light-dark(#1a1a1e, #d4d4d8);
+  --color-nav: light-dark(#0e0e10, #09090b);
   --color-accent: #ff6b00;
-  --color-accent-soft: #fff0e5;
-  --color-canvas: #f7f7f9;
-  --color-line: #ededf0;
+  --color-accent-soft: light-dark(#fff0e5, #3a2210);
+  /* Фон страницы и карточки. `surface` заменяет `bg-white`. */
+  --color-canvas: light-dark(#f7f7f9, #0e0e10);
+  --color-surface: light-dark(#ffffff, #18181b);
+  /* Шапки таблиц, полосы сетки, наведение на строку. */
+  --color-surface-subtle: light-dark(#fbfbfc, #1f1f23);
+  /* Заливка второстепенной кнопки. На светлой теме — как фон страницы; на тёмной
+     фон страницы темнее карточки, и кнопка цвета фона выглядела бы провалом. */
+  --color-control: light-dark(#f7f7f9, #2a2a30);
+  /* Сегментированные вкладки и неактивные чипы. */
+  --color-chip: light-dark(#f1efec, #26262b);
+  --color-line: light-dark(#ededf0, #2e2e34);
   /* 8A8A8F давал контраст 3.44:1 на белом — ниже AA для текста 11-14px.
      Подписи в карточке спортсмена читаются, а не угадываются. */
-  --color-muted: #6b6b72;
+  --color-muted: light-dark(#6b6b72, #a1a1aa);
   --color-success: #2e9e5b;
   --color-danger: #e23b3b;
   --color-warning: #ffa726;
 
-  --color-warm: #fff8f2;
-  --color-warm-edge: #f5e6d8;
-  --color-accent-warm: #ffe3cc;
-  /* Оранжевый как текст: #ff6b00 на белом даёт 2.86:1, это только заливка. */
-  --color-accent-text: #b24a00;
+  --color-warm: light-dark(#fff8f2, #1f1915);
+  --color-warm-edge: light-dark(#f5e6d8, #3d2e22);
+  /* Подписи на тёплом фоне шапки спортсмена («Ступень», «Пояс»). */
+  --color-warm-muted: light-dark(#7a6a5b, #c2b2a2);
+  --color-accent-warm: light-dark(#ffe3cc, #4a2a12);
+  /* Декоративные круги в шапке карточки спортсмена: на тёмном фоне сплошная
+     подложка выглядит пятном, поэтому там — едва заметное свечение акцента. */
+  --color-glow: light-dark(#fff1e4, rgba(255, 107, 0, 0.035));
+  --color-glow-strong: light-dark(#ffebd9, rgba(255, 107, 0, 0.06));
+  /* Оранжевый как текст: #ff6b00 на белом даёт 2.86:1, это только заливка.
+     На тёмном фоне наоборот: тёмно-оранжевый не читается, нужен светлее. */
+  --color-accent-text: light-dark(#b24a00, #ff9a52);
   /* Заливка под белым текстом (#216): кнопки и активный пункт меню. Белый на
      #ff6b00 — 2.86:1, на #c85000 — 4.56:1 (WCAG AA). Фирменный #ff6b00 остаётся
-     для полос, иконок, рамок и акцентных чисел, где текста на нём нет. */
+     для полос, иконок, рамок и акцентных чисел, где текста на нём нет. Белый текст
+     на заливке одинаков в обеих темах, поэтому и заливка одна. */
   --color-accent-fill: #c85000;
   /* Статусы текстом (#216): основные --color-success и --color-danger — для
      заливок и иконок; текстом на белом и на мягкой подложке они не дотягивают до
      4.5:1 (3.05:1 и 3.84:1). */
-  --color-success-text: #1e7a44;
-  --color-danger-text: #c42b2b;
+  --color-success-text: light-dark(#1e7a44, #5fd394);
+  --color-danger-text: light-dark(#c42b2b, #ff8a8a);
+  /* Блок «Опасная зона» в карточке спортсмена. */
+  --color-danger-soft: light-dark(#fdf3f3, #2a1616);
+  --color-danger-edge: light-dark(#f6dada, #4d2424);
+  --color-danger-deep: light-dark(#8a2b2b, #ffb0b0);
+
+  /* Палитра Tailwind, которой пользуются статусы (red/emerald/amber…): светлые
+     подложки 50–300 и тёмный текст 700–900 в тёмной теме меняются местами по
+     светлоте, тон сохраняется. Заливки 400–600 под белым текстом не меняются. */
+  --color-red-50: light-dark(oklch(97.1% 0.013 17.38), oklch(25% 0.045 17.38));
+  --color-red-100: light-dark(oklch(93.6% 0.032 17.717), oklch(29% 0.06 17.717));
+  --color-red-200: light-dark(oklch(88.5% 0.062 18.334), oklch(35% 0.075 18.334));
+  --color-red-300: light-dark(oklch(80.8% 0.114 19.571), oklch(43% 0.09 19.571));
+  --color-red-700: light-dark(oklch(50.5% 0.213 27.518), oklch(80% 0.13 27.518));
+  --color-red-800: light-dark(oklch(44.4% 0.177 26.899), oklch(85% 0.1 26.899));
+  --color-red-900: light-dark(oklch(39.6% 0.141 25.723), oklch(90% 0.07 25.723));
+  --color-amber-50: light-dark(oklch(98.7% 0.022 95.277), oklch(25% 0.045 95.277));
+  --color-amber-100: light-dark(oklch(96.2% 0.059 95.617), oklch(29% 0.06 95.617));
+  --color-amber-200: light-dark(oklch(92.4% 0.12 95.746), oklch(35% 0.075 95.746));
+  --color-amber-300: light-dark(oklch(87.9% 0.169 91.605), oklch(43% 0.09 91.605));
+  --color-amber-700: light-dark(oklch(55.5% 0.163 48.998), oklch(80% 0.13 48.998));
+  --color-amber-800: light-dark(oklch(47.3% 0.137 46.201), oklch(85% 0.1 46.201));
+  --color-amber-900: light-dark(oklch(41.4% 0.112 45.904), oklch(90% 0.07 45.904));
+  --color-green-50: light-dark(oklch(98.2% 0.018 155.826), oklch(25% 0.045 155.826));
+  --color-green-100: light-dark(oklch(96.2% 0.044 156.743), oklch(29% 0.06 156.743));
+  --color-green-200: light-dark(oklch(92.5% 0.084 155.995), oklch(35% 0.075 155.995));
+  --color-green-300: light-dark(oklch(87.1% 0.15 154.449), oklch(43% 0.09 154.449));
+  --color-green-700: light-dark(oklch(52.7% 0.154 150.069), oklch(80% 0.13 150.069));
+  --color-green-800: light-dark(oklch(44.8% 0.119 151.328), oklch(85% 0.1 151.328));
+  --color-green-900: light-dark(oklch(39.3% 0.095 152.535), oklch(90% 0.07 152.535));
+  --color-emerald-50: light-dark(oklch(97.9% 0.021 166.113), oklch(25% 0.045 166.113));
+  --color-emerald-100: light-dark(oklch(95% 0.052 163.051), oklch(29% 0.06 163.051));
+  --color-emerald-200: light-dark(oklch(90.5% 0.093 164.15), oklch(35% 0.075 164.15));
+  --color-emerald-300: light-dark(oklch(84.5% 0.143 164.978), oklch(43% 0.09 164.978));
+  --color-emerald-700: light-dark(oklch(50.8% 0.118 165.612), oklch(80% 0.13 165.612));
+  --color-emerald-800: light-dark(oklch(43.2% 0.095 166.913), oklch(85% 0.1 166.913));
+  --color-emerald-900: light-dark(oklch(37.8% 0.077 168.94), oklch(90% 0.07 168.94));
+  --color-sky-50: light-dark(oklch(97.7% 0.013 236.62), oklch(25% 0.045 236.62));
+  --color-sky-100: light-dark(oklch(95.1% 0.026 236.824), oklch(29% 0.06 236.824));
+  --color-sky-200: light-dark(oklch(90.1% 0.058 230.902), oklch(35% 0.075 230.902));
+  --color-sky-300: light-dark(oklch(82.8% 0.111 230.318), oklch(43% 0.09 230.318));
+  --color-sky-700: light-dark(oklch(50% 0.134 242.749), oklch(80% 0.13 242.749));
+  --color-sky-800: light-dark(oklch(44.3% 0.11 240.79), oklch(85% 0.1 240.79));
+  --color-sky-900: light-dark(oklch(39.1% 0.09 240.876), oklch(90% 0.07 240.876));
+  --color-blue-50: light-dark(oklch(97% 0.014 254.604), oklch(25% 0.045 254.604));
+  --color-blue-100: light-dark(oklch(93.2% 0.032 255.585), oklch(29% 0.06 255.585));
+  --color-blue-200: light-dark(oklch(88.2% 0.059 254.128), oklch(35% 0.075 254.128));
+  --color-blue-300: light-dark(oklch(80.9% 0.105 251.813), oklch(43% 0.09 251.813));
+  --color-blue-700: light-dark(oklch(48.8% 0.243 264.376), oklch(80% 0.13 264.376));
+  --color-blue-800: light-dark(oklch(42.4% 0.199 265.638), oklch(85% 0.1 265.638));
+  --color-blue-900: light-dark(oklch(37.9% 0.146 265.522), oklch(90% 0.07 265.522));
+  --color-indigo-50: light-dark(oklch(96.2% 0.018 272.314), oklch(25% 0.045 272.314));
+  --color-indigo-100: light-dark(oklch(93% 0.034 272.788), oklch(29% 0.06 272.788));
+  --color-indigo-200: light-dark(oklch(87% 0.065 274.039), oklch(35% 0.075 274.039));
+  --color-indigo-300: light-dark(oklch(78.5% 0.115 274.713), oklch(43% 0.09 274.713));
+  --color-indigo-700: light-dark(oklch(45.7% 0.24 277.023), oklch(80% 0.13 277.023));
+  --color-indigo-800: light-dark(oklch(39.8% 0.195 277.366), oklch(85% 0.1 277.366));
+  --color-indigo-900: light-dark(oklch(35.9% 0.144 278.697), oklch(90% 0.07 278.697));
 
   --radius-card: 12px;
 
   /* Мягкая тень карточки: в макете её нет (плоская схема), но без неё блоки
-     сливаются с фоном и страница читается как таблица (#60). */
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+     сливаются с фоном и страница читается как таблица (#60). На тёмном фоне
+     светлая тень не видна, карточку отделяют фон `surface` и рамка. */
+  --shadow-card: 0 1px 2px light-dark(rgba(16, 24, 40, 0.04), rgba(0, 0, 0, 0.3)),
+    0 1px 3px light-dark(rgba(16, 24, 40, 0.06), rgba(0, 0, 0, 0.4));
   /* Controls по макету UI Kit: кнопки и поля скруглены меньше карточек. */
   --radius-control: 10px;
+}
+
+/* Тема: как в системе, пока пользователь не выбрал явно (ADR-0023). `color-scheme`
+   заодно перекрашивает системные элементы: скроллбары, `<select>`, календарь
+   `<input type="date">`. */
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 html,
@@ -98,7 +201,7 @@ body {
 }
 
 .table-base tbody tr:hover {
-  background-color: color-mix(in srgb, var(--color-canvas) 60%, white);
+  background-color: var(--color-surface-subtle);
 }
 
 /**

@@ -83,7 +83,7 @@ export function ScheduleCalendar({
   };
 
   return (
-    <section className="rounded-card border border-line bg-white">
+    <section className="rounded-card border border-line bg-surface">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
         <h2 className="text-sm font-semibold text-ink capitalize">{title}</h2>
 
@@ -186,7 +186,7 @@ function MonthGrid({
                   <td
                     className={`align-top border-r border-line px-1.5 py-1.5 last:border-r-0 ${
                       inMonth ? '' : 'bg-canvas/50 text-muted'
-                    } ${isWeekend && inMonth ? 'bg-[#FBF7F2]' : ''}`}
+                    } ${isWeekend && inMonth ? 'bg-warm' : ''}`}
                     key={date}
                   >
                     <div className="mb-1 px-1 text-[11px] text-muted">
@@ -262,7 +262,7 @@ function EventCard({ event }: { event: CalendarEvent }) {
       className="block rounded-md border px-1.5 py-1 hover:brightness-[0.98]"
       href={event.href}
       style={{
-        backgroundColor: event.kind === 'draft' ? '#FFFFFF' : color.bg,
+        backgroundColor: event.kind === 'draft' ? 'var(--color-surface)' : color.bg,
         borderColor: color.border,
         borderStyle: event.kind === 'draft' ? 'dashed' : 'solid',
       }}

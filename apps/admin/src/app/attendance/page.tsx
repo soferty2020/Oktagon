@@ -128,7 +128,7 @@ export default async function AttendancePage({
         description="Сводка по группе за период: кто ходит, кто пропускает и где нет отметок."
       />
 
-      <div className="mb-6 flex flex-col gap-4 rounded-card border border-line bg-white p-5">
+      <div className="mb-6 flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
         <form action="/attendance" className="flex flex-wrap items-end gap-2">
           <label className="flex min-w-48 flex-col gap-1 text-xs font-medium text-muted">
             Группа
@@ -168,7 +168,7 @@ export default async function AttendancePage({
 
           <button
             type="submit"
-            className="rounded-md border border-line bg-white px-4 py-2 text-sm text-ink hover:bg-canvas"
+            className="rounded-md border border-line bg-surface px-4 py-2 text-sm text-ink hover:bg-canvas"
           >
             Показать
           </button>
@@ -209,7 +209,7 @@ export default async function AttendancePage({
       ) : null}
 
       {rows.length > 0 ? (
-        <div className="overflow-x-auto rounded-card border border-line bg-white">
+        <div className="overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line text-xs font-medium text-muted">
               <tr>

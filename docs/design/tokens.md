@@ -15,6 +15,8 @@
 | danger | `#E23B3B` | Destructive/error |
 | success | `#2E9E5B` | Positive status |
 
+Тёмная тема: значения второго варианта — в `docs/12-ui-guidelines.md` и ADR-0023.
+
 ## Draft sizing guidance (verify against existing code)
 - Desktop artboards: 1440px; tablet: 1024px; mobile: 390px.
 - Sidebar desktop: ~248px; tablet: ~206px.

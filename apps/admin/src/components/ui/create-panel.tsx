@@ -54,7 +54,7 @@ export function CreatePanel({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="inline-flex h-11 flex-1 items-center justify-center rounded-control border border-line bg-white text-[13.5px] text-ink-soft hover:bg-canvas"
+            className="inline-flex h-11 flex-1 items-center justify-center rounded-control border border-line bg-surface text-[13.5px] text-ink-soft hover:bg-canvas"
           >
             Закрыть
           </button>

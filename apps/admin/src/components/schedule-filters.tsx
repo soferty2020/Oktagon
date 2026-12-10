@@ -45,7 +45,7 @@ export function ScheduleFilters({
       <label className="flex w-full flex-col gap-1 text-xs font-medium text-muted sm:w-auto">
         Зал
         <select
-          className="h-9 w-full rounded-md sm:w-auto sm:min-w-[150px] border border-line bg-white px-2 text-sm text-ink"
+          className="h-9 w-full rounded-md sm:w-auto sm:min-w-[150px] border border-line bg-surface px-2 text-sm text-ink"
           defaultValue={value.hallId ?? ''}
           onChange={(event) => update('hallId', event.target.value)}
         >
@@ -61,7 +61,7 @@ export function ScheduleFilters({
       <label className="flex w-full flex-col gap-1 text-xs font-medium text-muted sm:w-auto">
         Тренер
         <select
-          className="h-9 w-full rounded-md sm:w-auto sm:min-w-[150px] border border-line bg-white px-2 text-sm text-ink"
+          className="h-9 w-full rounded-md sm:w-auto sm:min-w-[150px] border border-line bg-surface px-2 text-sm text-ink"
           defaultValue={value.trainerId ?? ''}
           onChange={(event) => update('trainerId', event.target.value)}
         >
@@ -77,7 +77,7 @@ export function ScheduleFilters({
       <label className="flex w-full flex-col gap-1 text-xs font-medium text-muted sm:w-auto">
         Группа
         <select
-          className="h-9 w-full rounded-md sm:w-auto sm:min-w-[150px] border border-line bg-white px-2 text-sm text-ink"
+          className="h-9 w-full rounded-md sm:w-auto sm:min-w-[150px] border border-line bg-surface px-2 text-sm text-ink"
           defaultValue={value.groupId ?? ''}
           onChange={(event) => update('groupId', event.target.value)}
         >

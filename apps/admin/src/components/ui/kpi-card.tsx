@@ -16,7 +16,7 @@ export function KpiCard({
   hint?: string;
 }) {
   return (
-    <div className="rounded-card border border-line bg-white px-4 py-3.5">
+    <div className="rounded-card border border-line bg-surface px-4 py-3.5">
       <p className="text-[22px] font-bold leading-none text-ink">{value}</p>
       <p className="mt-2 text-xs text-muted">{label}</p>
       {hint ? <p className="mt-1 text-[11px] text-muted/80">{hint}</p> : null}

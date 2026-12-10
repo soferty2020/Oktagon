@@ -37,7 +37,7 @@ export function InviteForm() {
   const inviteLink = state.token === undefined ? null : `${origin}/invite/${state.token}`;
 
   return (
-    <div className="flex flex-col gap-4 rounded-card border border-line bg-white p-5">
+    <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
       <div>
         <h2 className="text-sm font-semibold text-ink">Пригласить пользователя</h2>
         <p className="mt-1 text-xs text-muted">
@@ -83,7 +83,7 @@ export function InviteForm() {
           </p>
 
           {state.code ? (
-            <div className="mt-3 rounded-md bg-white p-3">
+            <div className="mt-3 rounded-md bg-surface p-3">
               <p className="text-xs text-muted">
                 Код для приложения — его тренер вводит на экране «У меня есть код»:
               </p>
@@ -101,7 +101,7 @@ export function InviteForm() {
               readOnly
               value={inviteLink}
               aria-label="Ссылка приглашения"
-              className="min-w-0 flex-1 rounded-md border border-line bg-white px-2 py-1 text-xs text-ink"
+              className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2 py-1 text-xs text-ink"
             />
             <CopyLinkButton link={inviteLink} />
           </div>
@@ -141,7 +141,7 @@ function CopyLinkButton({ link }: { link: string }) {
           setCopied(false);
         }
       }}
-      className="rounded-md border border-line bg-white px-3 py-1 text-xs text-ink hover:bg-canvas"
+      className="rounded-md border border-line bg-surface px-3 py-1 text-xs text-ink hover:bg-canvas"
     >
       {copied ? 'Скопировано' : 'Копировать'}
     </button>

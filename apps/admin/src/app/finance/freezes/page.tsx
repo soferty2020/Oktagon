@@ -128,7 +128,7 @@ export default async function FreezesPage({
           </label>
           <button
             type="submit"
-            className="rounded-md border border-line bg-white px-4 py-2 text-sm text-ink hover:bg-canvas"
+            className="rounded-md border border-line bg-surface px-4 py-2 text-sm text-ink hover:bg-canvas"
           >
             Показать заморозки
           </button>
@@ -142,7 +142,7 @@ export default async function FreezesPage({
       ) : null}
 
       {athleteId ? (
-        <section className="mt-6 rounded-card border border-line bg-white p-5">
+        <section className="mt-6 rounded-card border border-line bg-surface p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-sm font-semibold text-ink">
               {selected ? `${selected.lastName} ${selected.firstName}` : 'Выбранный спортсмен'}

@@ -105,7 +105,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="overflow-hidden rounded-card border border-line bg-white">
+    <div className="overflow-hidden rounded-card border border-line bg-surface">
       {loading ? (
         <div>
           {SKELETON_ROWS.map((row) => (
@@ -171,7 +171,7 @@ export function DataTable<T>({
                         isActive ? (activeSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'
                       }
                       style={column.width ? { width: column.width } : undefined}
-                      className={`border-b border-line bg-[#fbfbfc] px-4 py-2.5 text-[11.5px] font-medium text-muted ${
+                      className={`border-b border-line bg-surface-subtle px-4 py-2.5 text-[11.5px] font-medium text-muted ${
                         column.align === 'right' ? 'text-right' : ''
                       }`}
                     >
@@ -198,7 +198,7 @@ export function DataTable<T>({
             </thead>
             <tbody>
               {sortedRows.map((row) => (
-                <tr key={getRowKey(row)} className="border-b border-line last:border-b-0 hover:bg-[#fbfbfc]">
+                <tr key={getRowKey(row)} className="border-b border-line last:border-b-0 hover:bg-surface-subtle">
                   {columns.map((column) => (
                     <td
                       key={column.key}

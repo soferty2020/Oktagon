@@ -28,7 +28,10 @@ export type IconName =
   | 'sliders'
   | 'lock'
   | 'clock'
-  | 'menu';
+  | 'menu'
+  | 'sun'
+  | 'moon'
+  | 'monitor';
 
 const PATHS: Record<IconName, string> = {
   home: 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5',
@@ -61,6 +64,9 @@ const PATHS: Record<IconName, string> = {
   lock: 'M6 11h12v10H6zM9 11V8a3 3 0 0 1 6 0v3',
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',
   menu: 'M4 7h16M4 12h16M4 17h16',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',
+  monitor: 'M3 5h18v11H3zM8 20h8M12 16v4',
 };
 
 export function Icon({

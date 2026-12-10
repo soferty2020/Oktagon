@@ -35,7 +35,7 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const STATUS_CLASSES: Record<string, string> = {
-  DRAFT: 'bg-neutral-100 text-neutral-700',
+  DRAFT: 'bg-canvas text-ink-soft',
   PLANNED: 'bg-amber-100 text-amber-800',
   IN_PROGRESS: 'bg-amber-100 text-amber-800',
   COMPLETED: 'bg-green-100 text-green-800',
@@ -123,7 +123,7 @@ export default async function CompetitionsPage() {
               Активные
             </h2>
             {active.length === 0 ? (
-              <p className="text-sm text-neutral-600">Нет активных турниров.</p>
+              <p className="text-sm text-muted">Нет активных турниров.</p>
             ) : (
               <CompetitionTable competitions={active} />
             )}
@@ -145,9 +145,9 @@ export default async function CompetitionsPage() {
 
 function CompetitionTable({ competitions }: { competitions: CompetitionView[] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+    <div className="overflow-x-auto rounded-xl border border-line bg-surface">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-neutral-200 text-neutral-500">
+        <thead className="border-b border-line text-muted">
           <tr>
             <th className="px-4 py-3 font-medium">Турнир</th>
             <th className="px-4 py-3 font-medium">Дата</th>
@@ -159,13 +159,13 @@ function CompetitionTable({ competitions }: { competitions: CompetitionView[] })
         </thead>
         <tbody>
           {competitions.map((competition) => (
-            <tr className="border-b border-neutral-100 last:border-0" key={competition.id}>
+            <tr className="border-b border-line last:border-0" key={competition.id}>
               <td className="px-4 py-3 font-medium">{competition.title}</td>
-              <td className="px-4 py-3 text-neutral-600">{formatDate(competition.startsAt)}</td>
-              <td className="px-4 py-3 text-neutral-600">
+              <td className="px-4 py-3 text-muted">{formatDate(competition.startsAt)}</td>
+              <td className="px-4 py-3 text-muted">
                 {LEVEL_LABELS[competition.level] ?? competition.level}
               </td>
-              <td className="px-4 py-3 text-neutral-600">{competition.participantsCount}</td>
+              <td className="px-4 py-3 text-muted">{competition.participantsCount}</td>
               <td className="px-4 py-3">
                 <span
                   className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${

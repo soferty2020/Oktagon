@@ -4,7 +4,9 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Icon, type IconName } from '@/components/icons';
 import { MobileNav } from '@/components/mobile-nav';
 import { NavLink } from '@/components/nav-link';
+import { ThemeSwitcher } from '@/components/theme-switcher';
 import type { CurrentUser } from '@/lib/server/session';
+import { getThemePreference } from '@/lib/server/theme';
 import packageJson from '../../package.json';
 
 /** Версия из package.json админки, а не зашитая строка (#220). */
@@ -104,7 +106,14 @@ const NAVIGATION: readonly {
  * Пункты с иконками: в макете их нет, но владелец клуба решил их оставить
  * (10.12.2026, #220) — по иконке раздел находится быстрее. Ширина 248px — по макету.
  */
-export function AppShell({ user, children }: { user: CurrentUser; children: React.ReactNode }) {
+export async function AppShell({
+  user,
+  children,
+}: {
+  user: CurrentUser;
+  children: React.ReactNode;
+}) {
+  const themePreference = await getThemePreference();
   const navigation = NAVIGATION.filter(
     (item) =>
       !item.requiredPermissions ||
@@ -122,7 +131,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
 
   return (
     <div className="min-h-screen bg-canvas">
-      <aside className="fixed inset-y-0 left-0 hidden w-[206px] flex-col bg-ink md:flex xl:w-[248px]">
+      <aside className="fixed inset-y-0 left-0 hidden w-[206px] flex-col bg-nav md:flex xl:w-[248px]">
         <div className="px-5 py-5">
           {/* Оригинальный логотип клуба: PNG с прозрачным фоном, вписывается по высоте.
               Раньше здесь была текстовая надпись, потому что оригинального ассета не было. */}
@@ -145,7 +154,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
       </aside>
 
       <div className="md:pl-[206px] xl:pl-[248px]">
-        <header className="sticky top-0 z-10 border-b border-line bg-white">
+        <header className="sticky top-0 z-10 border-b border-line bg-surface">
           <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <MobileNav items={navigation} />
@@ -154,7 +163,8 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
               </div>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <ThemeSwitcher initial={themePreference} />
               <div className="hidden items-center gap-3 sm:flex">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-text">
                   {initial}
@@ -216,7 +226,7 @@ export function Notice({
   const classes =
     tone === 'error'
       ? 'border-danger/25 bg-danger/5 text-danger-text'
-      : 'border-line bg-white text-muted';
+      : 'border-line bg-surface text-muted';
 
   return (
     <div className={`rounded-card border px-4 py-3 text-sm ${classes}`} role="status">

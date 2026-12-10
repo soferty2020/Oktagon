@@ -7,7 +7,7 @@
  */
 export function FiltersBar({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2.5 rounded-card border border-line bg-white p-3 sm:flex-row sm:flex-wrap sm:items-center">
+    <div className="flex flex-col gap-2.5 rounded-card border border-line bg-surface p-3 sm:flex-row sm:flex-wrap sm:items-center">
       {children}
     </div>
   );

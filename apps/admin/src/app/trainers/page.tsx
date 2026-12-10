@@ -128,7 +128,7 @@ export default async function TrainersPage() {
           {!trainers.ok ? <Notice tone="error">{describeError(trainers.error)}</Notice> : null}
 
           {trainers.ok && list.length === 0 ? (
-            <div className="rounded-card border border-line bg-white">
+            <div className="rounded-card border border-line bg-surface">
               <EmptyState
                 icon="trainers"
                 title="Тренеров пока нет"
@@ -138,7 +138,7 @@ export default async function TrainersPage() {
           ) : null}
 
           {list.map((trainer) => (
-            <article key={trainer.id} className="rounded-card border border-line bg-white p-5">
+            <article key={trainer.id} className="rounded-card border border-line bg-surface p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-base font-semibold text-ink">
@@ -206,7 +206,7 @@ export default async function TrainersPage() {
           ))}
 
           {groups?.ok && groups.data.length > 0 ? (
-            <section className="rounded-card border border-line bg-white p-5">
+            <section className="rounded-card border border-line bg-surface p-5">
               <h2 className="text-sm font-semibold text-ink">Группы клуба</h2>
               <p className="mt-1 text-xs text-muted">
                 Тренер назначается на группу в ее карточке. Без аккаунта он не увидит занятия этой

@@ -72,7 +72,7 @@ export function CreateTemplateForm({
   return (
     <form
       action={formAction}
-      className={inPanel ? '' : 'rounded-card border border-line bg-white p-4'}
+      className={inPanel ? '' : 'rounded-card border border-line bg-surface p-4'}
     >
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent-text">
@@ -400,7 +400,7 @@ export function CancelSessionForm({ sessionId }: { sessionId: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-md border border-red-300 bg-white px-4 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-60"
+        className="self-start rounded-md border border-red-300 bg-surface px-4 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-60"
       >
         {pending ? '…' : 'Отменить занятие'}
       </button>

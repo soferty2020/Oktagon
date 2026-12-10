@@ -138,7 +138,7 @@ export default async function PeriodsPage({
               <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {needsAmount.map((row) => (
                   <li
-                    className="flex items-center justify-between gap-2 rounded-md border border-amber-200 bg-white px-3 py-2 text-sm"
+                    className="flex items-center justify-between gap-2 rounded-md border border-amber-200 bg-surface px-3 py-2 text-sm"
                     key={row.athleteId}
                   >
                     <Link
@@ -169,7 +169,7 @@ export default async function PeriodsPage({
             </div>
           ) : null}
 
-          <section className="mt-6 rounded-card border border-line bg-white">
+          <section className="mt-6 rounded-card border border-line bg-surface">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-4 py-3">
               <h2 className="text-sm font-semibold text-ink">Периоды за {formatMonth(year, month)}</h2>
               <p className="text-xs text-muted">

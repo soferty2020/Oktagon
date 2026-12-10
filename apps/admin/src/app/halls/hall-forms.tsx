@@ -78,7 +78,7 @@ export function HallCard({
 
   return (
     // Якорь: из карточки спортсмена плашка зала ведёт прямо к этому блоку (#68).
-    <section className="rounded-card border border-line bg-white p-6" id={`hall-${hall.id}`}>
+    <section className="rounded-card border border-line bg-surface p-6" id={`hall-${hall.id}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-ink">{hall.name}</h2>
@@ -141,7 +141,7 @@ export function HallCard({
             </label>
 
             <button
-              className="rounded-lg border border-line bg-white px-4 py-2 text-sm text-ink hover:bg-canvas disabled:opacity-60"
+              className="rounded-lg border border-line bg-surface px-4 py-2 text-sm text-ink hover:bg-canvas disabled:opacity-60"
               disabled={updatePending}
               type="submit"
             >
@@ -159,7 +159,7 @@ export function HallCard({
           <form action={archiveFormAction} className="mt-4">
             <input name="hallId" type="hidden" value={hall.id} />
             <button
-              className="rounded-lg border border-red-200 bg-white px-4 py-2 text-xs text-red-700 hover:bg-red-50 disabled:opacity-60"
+              className="rounded-lg border border-red-200 bg-surface px-4 py-2 text-xs text-red-700 hover:bg-red-50 disabled:opacity-60"
               disabled={archivePending}
               type="submit"
             >

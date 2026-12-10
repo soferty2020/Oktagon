@@ -42,7 +42,7 @@ const STATUS_CLASSES: Record<string, string> = {
   CONTACTED: 'bg-blue-100 text-blue-800',
   TRIAL_SCHEDULED: 'bg-indigo-100 text-indigo-800',
   CONVERTED: 'bg-green-100 text-green-800',
-  REJECTED: 'bg-neutral-100 text-neutral-600',
+  REJECTED: 'bg-canvas text-muted',
 };
 
 const FINAL = ['CONVERTED', 'REJECTED'];
@@ -114,14 +114,14 @@ export default async function TrialRequestsPage({
 
       <div className="mb-6 flex flex-wrap gap-2">
         <Link
-          className={filter ? secondaryButtonClass : 'rounded-lg bg-neutral-900 px-3 py-2 text-sm text-white'}
+          className={filter ? secondaryButtonClass : 'rounded-lg bg-ink px-3 py-2 text-sm text-canvas'}
           href="/trial-requests"
         >
           Все ({requests.length})
         </Link>
         {Object.entries(STATUS_LABELS).map(([status, label]) => (
           <Link
-            className={filter === status ? 'rounded-lg bg-neutral-900 px-3 py-2 text-sm text-white' : secondaryButtonClass}
+            className={filter === status ? 'rounded-lg bg-ink px-3 py-2 text-sm text-canvas' : secondaryButtonClass}
             href={`/trial-requests?status=${status}`}
             key={status}
           >
@@ -141,29 +141,29 @@ export default async function TrialRequestsPage({
             const next = NEXT_STEP[request.status];
 
             return (
-              <article className="rounded-xl border border-neutral-200 bg-white p-5" key={request.id}>
+              <article className="rounded-xl border border-line bg-surface p-5" key={request.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-medium">
                       {request.name}
                       {request.childName ? (
-                        <span className="font-normal text-neutral-600">
+                        <span className="font-normal text-muted">
                           {' '}
                           · ребёнок: {request.childName}
                           {request.childAge ? `, ${request.childAge} лет` : ''}
                         </span>
                       ) : null}
                     </p>
-                    <p className="text-sm text-neutral-600">
+                    <p className="text-sm text-muted">
                       <a className="underline" href={`tel:${request.phone}`}>
                         {request.phone}
                       </a>
                       {request.email ? ` · ${request.email}` : ''}
                     </p>
                     {request.comment ? (
-                      <p className="mt-1 text-sm text-neutral-700">{request.comment}</p>
+                      <p className="mt-1 text-sm text-ink-soft">{request.comment}</p>
                     ) : null}
-                    <p className="mt-1 text-sm text-neutral-500">
+                    <p className="mt-1 text-sm text-muted">
                       {formatDate(request.createdAt)}
                       {request.source ? ` · источник: ${request.source}` : ''}
                       {request.processedBy ? ` · обработал: ${request.processedBy.email}` : ''}
@@ -180,7 +180,7 @@ export default async function TrialRequestsPage({
                 </div>
 
                 {!FINAL.includes(request.status) && user.permissions.includes('trial-requests.manage') ? (
-                  <div className="mt-3 flex flex-wrap gap-2 border-t border-neutral-100 pt-3">
+                  <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
                     {next ? <StatusButton id={request.id} label={next.label} status={next.status} /> : null}
                     <StatusButton id={request.id} label="Отказ" status="REJECTED" />
                   </div>

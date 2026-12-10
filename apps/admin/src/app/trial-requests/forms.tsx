@@ -27,7 +27,7 @@ export function StatusButton({
       <button className={secondaryButtonClass} type="submit" disabled={pending}>
         {pending ? '…' : label}
       </button>
-      {state.error ? <p className="mt-1 text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="mt-1 text-sm text-red-700">{state.error}</p> : null}
     </form>
   );
 }

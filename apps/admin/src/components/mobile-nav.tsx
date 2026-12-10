@@ -83,7 +83,7 @@ export function MobileNav({
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-11 w-11 items-center justify-center rounded-control border border-line bg-white text-ink transition-colors hover:bg-canvas md:hidden"
+        className="flex h-11 w-11 items-center justify-center rounded-control border border-line bg-surface text-ink transition-colors hover:bg-canvas md:hidden"
         aria-label="Открыть меню"
         aria-expanded={open}
       >
@@ -94,14 +94,14 @@ export function MobileNav({
         <div className="fixed inset-0 z-50 md:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-ink/40"
+            className="absolute inset-0 bg-black/40"
             aria-label="Закрыть меню"
             onClick={() => setOpen(false)}
           />
 
           <div
             ref={panelRef}
-            className="absolute inset-y-0 left-0 flex w-[264px] flex-col bg-ink"
+            className="absolute inset-y-0 left-0 flex w-[264px] flex-col bg-nav"
             role="dialog"
             aria-modal="true"
             aria-label="Разделы"
@@ -137,7 +137,7 @@ export function MobileNav({
                     className={
                       active
                         ? 'mb-1 flex h-11 items-center gap-3 rounded-control bg-accent-fill px-3 text-[13px] font-medium text-white'
-                        : 'mb-1 flex h-11 items-center gap-3 rounded-control px-3 text-[13px] text-white/70 transition-colors hover:bg-white/5 hover:text-white'
+                        : 'mb-1 flex h-11 items-center gap-3 rounded-control px-3 text-[13px] text-white/70 transition-colors hover:bg-surface/5 hover:text-white'
                     }
                   >
                     <Icon name={item.icon} size={17} />

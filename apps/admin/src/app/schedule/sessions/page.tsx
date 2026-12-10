@@ -146,7 +146,7 @@ export default async function SessionsPage({
       {canEdit ? (
         // Форма свернута: она нужна редко (задним числом или разовое занятие), а
         // сверху отнимала место у самих занятий (#74).
-        <details className="mb-6 rounded-card border border-line bg-white">
+        <details className="mb-6 rounded-card border border-line bg-surface">
           <summary className="cursor-pointer list-none px-5 py-4">
             <span className="text-sm font-medium text-ink">Добавить занятие вручную</span>
             <span className="ml-2 text-xs text-muted">
@@ -167,7 +167,7 @@ export default async function SessionsPage({
       <div className="flex flex-col gap-3">
         {sessions.ok
           ? sessions.data.slice(0, limit).map((session) => (
-              <article key={session.id} className="rounded-card border border-line bg-white p-5">
+              <article key={session.id} className="rounded-card border border-line bg-surface p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-medium text-ink">{session.groupName}</p>
@@ -223,7 +223,7 @@ export default async function SessionsPage({
           : null}
 
         {sessions.ok && sessions.data.length > limit ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-white px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3">
             <span className="text-xs text-muted">
               Показано {limit} из {sessions.data.length}
             </span>

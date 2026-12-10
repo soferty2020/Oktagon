@@ -108,7 +108,7 @@ export default async function LinkRequestsPage({
       />
 
       {requests.data.length === 0 ? (
-        <div className="rounded-card border border-line bg-white p-10 text-center">
+        <div className="rounded-card border border-line bg-surface p-10 text-center">
           <p className="text-sm font-medium text-ink">Очередь пуста</p>
           <p className="mt-1 text-sm text-muted">
             Новые заявки появятся здесь. Родитель может привязаться и по коду — тогда заявка не нужна.
@@ -119,7 +119,7 @@ export default async function LinkRequestsPage({
           <ul className="space-y-3">
             {requests.data.map((item) => (
               <li
-                className={`rounded-card border bg-white p-5 ${
+                className={`rounded-card border bg-surface p-5 ${
                   item.id === selectedId ? 'border-accent' : 'border-line'
                 }`}
                 key={item.id}
@@ -150,12 +150,12 @@ export default async function LinkRequestsPage({
 
           <aside className="space-y-4">
             {!selected ? (
-              <div className="rounded-card border border-dashed border-line bg-white p-6 text-sm text-muted">
+              <div className="rounded-card border border-dashed border-line bg-surface p-6 text-sm text-muted">
                 Выберите заявку слева, чтобы увидеть кандидатов и решить.
               </div>
             ) : (
               <>
-                <section className="rounded-card border border-line bg-white p-5">
+                <section className="rounded-card border border-line bg-surface p-5">
                   <h2 className="text-sm font-semibold text-ink">Кандидаты</h2>
                   <p className="mt-1 text-xs text-muted">
                     Карточки с похожей фамилией. Сверьте дату рождения.
@@ -185,7 +185,7 @@ export default async function LinkRequestsPage({
                   )}
                 </section>
 
-                <section className="rounded-card border border-line bg-white p-5">
+                <section className="rounded-card border border-line bg-surface p-5">
                   <h2 className="text-sm font-semibold text-ink">Отклонить</h2>
                   <p className="mt-1 text-xs text-muted">
                     Причина уйдёт родителю в приложение — сформулируйте понятно.

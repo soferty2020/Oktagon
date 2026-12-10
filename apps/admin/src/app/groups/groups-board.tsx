@@ -135,11 +135,11 @@ export function GroupsBoard({
 
   return (
     <>
-      <section className="mt-6 rounded-card border border-line bg-white p-3">
+      <section className="mt-6 rounded-card border border-line bg-surface p-3">
         <div className="flex flex-wrap items-center gap-2">
           <form className="flex min-w-[220px] flex-1 items-center gap-2" onSubmit={submitSearch}>
             <input
-              className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink outline-none focus-visible:border-accent"
+              className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-none focus-visible:border-accent"
               onChange={(event) => setSearchValue(event.target.value)}
               aria-label="Поиск по названию группы"
               placeholder="Поиск по названию группы"
@@ -148,7 +148,7 @@ export function GroupsBoard({
           </form>
 
           <select
-            className="h-10 min-w-[140px] rounded-lg border border-line bg-white px-2 text-sm text-ink"
+            className="h-10 min-w-[140px] rounded-lg border border-line bg-surface px-2 text-sm text-ink"
             aria-label="Фильтр по залу"
             onChange={(event) => setHallId(event.target.value)}
             value={hallId}
@@ -162,7 +162,7 @@ export function GroupsBoard({
           </select>
 
           <select
-            className="h-10 min-w-[140px] rounded-lg border border-line bg-white px-2 text-sm text-ink"
+            className="h-10 min-w-[140px] rounded-lg border border-line bg-surface px-2 text-sm text-ink"
             aria-label="Фильтр по тренеру"
             onChange={(event) => setTrainerId(event.target.value)}
             value={trainerId}
@@ -176,7 +176,7 @@ export function GroupsBoard({
           </select>
 
           <select
-            className="h-10 min-w-[132px] rounded-lg border border-line bg-white px-2 text-sm text-ink"
+            className="h-10 min-w-[132px] rounded-lg border border-line bg-surface px-2 text-sm text-ink"
             aria-label="Фильтр по статусу"
             onChange={(event) => setStatus(event.target.value)}
             value={status}
@@ -188,7 +188,7 @@ export function GroupsBoard({
 
           {hasFilters ? (
             <button
-              className="h-10 rounded-lg border border-line bg-white px-3 text-sm text-ink hover:bg-canvas"
+              className="h-10 rounded-lg border border-line bg-surface px-3 text-sm text-ink hover:bg-canvas"
               onClick={reset}
               type="button"
             >
@@ -200,7 +200,7 @@ export function GroupsBoard({
       </section>
 
       {visible.length === 0 && hasFilters ? (
-        <section className="mt-4 rounded-card border border-line bg-white px-4 py-8 text-center">
+        <section className="mt-4 rounded-card border border-line bg-surface px-4 py-8 text-center">
           <p className="text-sm text-ink">Групп по выбранным условиям нет</p>
           <button className="mt-2 text-sm text-accent-text underline" onClick={reset} type="button">
             сбросить фильтры
@@ -210,7 +210,7 @@ export function GroupsBoard({
 
       <div className="mt-4 flex flex-col gap-4">
         {sections.map((section) => (
-          <section className="overflow-hidden rounded-card border border-line bg-white" key={section.key}>
+          <section className="overflow-hidden rounded-card border border-line bg-surface" key={section.key}>
             <header className="flex flex-wrap items-center gap-3 px-4 py-3.5">
               <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-accent-soft text-accent-text">
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6}>
@@ -235,7 +235,7 @@ export function GroupsBoard({
               <>
                 <table className="hidden w-full border-collapse text-left md:table">
                   <thead>
-                    <tr className="border-y border-line bg-[#fbfbfc] text-xs text-muted">
+                    <tr className="border-y border-line bg-surface-subtle text-xs text-muted">
                       <th className="px-4 py-2 font-medium">Название группы</th>
                       <th className="px-4 py-2 font-medium">Тренер</th>
                       <th className="px-4 py-2 font-medium">Участников</th>
@@ -346,12 +346,12 @@ export function GroupsBoard({
         <div className="fixed inset-0 z-40 flex justify-end">
           <button
             aria-label="Закрыть панель"
-            className="absolute inset-0 bg-[#0e0e10]/32"
+            className="absolute inset-0 bg-black/32"
             onClick={() => setDrawerOpen(false)}
             type="button"
           />
 
-          <aside className="relative flex h-full w-full max-w-[420px] flex-col bg-white shadow-2xl sm:max-w-[420px]">
+          <aside className="relative flex h-full w-full max-w-[420px] flex-col bg-surface shadow-2xl sm:max-w-[420px]">
             <header className="flex items-start gap-3 border-b border-line px-5 py-4">
               <div>
                 <h2 className="text-lg font-semibold text-ink">Новая группа</h2>
@@ -419,7 +419,7 @@ export function GroupsBoard({
 
               <div className="flex gap-2 border-t border-line px-5 py-4">
                 <button
-                  className="h-10 flex-1 rounded-lg border border-line bg-white text-sm text-ink hover:bg-canvas"
+                  className="h-10 flex-1 rounded-lg border border-line bg-surface text-sm text-ink hover:bg-canvas"
                   onClick={() => setDrawerOpen(false)}
                   type="button"
                 >

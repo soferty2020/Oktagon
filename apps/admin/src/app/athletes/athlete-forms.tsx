@@ -60,7 +60,7 @@ export function CreateAthleteForm() {
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 bg-white"
+      className="flex flex-col gap-3 bg-surface"
     >
       {/* Заголовок даёт панель (Drawer): дублировать его внутри формы незачем. */}
 
@@ -175,7 +175,7 @@ export function EditAthleteForm({
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-card border border-line bg-white p-5"
+      className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5"
     >
       <h2 className="text-sm font-semibold text-ink">Карточка</h2>
       <input type="hidden" name="athleteId" value={athlete.id} />

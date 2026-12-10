@@ -70,7 +70,7 @@ export default async function InvitesPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <InviteForm />
 
-        <section className="rounded-card border border-line bg-white">
+        <section className="rounded-card border border-line bg-surface">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-4 py-3">
             <h2 className="text-sm font-semibold text-ink">Действующие приглашения</h2>
             <p className="text-xs text-muted">Использованные и истекшие не показываются</p>

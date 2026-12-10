@@ -148,7 +148,7 @@ export default async function GroupsPage({
       ) : null}
 
       {!groups.ok ? (
-        <p className="mt-4 rounded-card border border-line bg-white px-4 py-3 text-sm text-danger-text">
+        <p className="mt-4 rounded-card border border-line bg-surface px-4 py-3 text-sm text-danger-text">
           {describeError(groups.error)}
         </p>
       ) : null}
@@ -184,7 +184,7 @@ function Kpi({
   tone?: 'warn';
 }) {
   return (
-    <div className="rounded-card border border-line bg-white px-5 py-4">
+    <div className="rounded-card border border-line bg-surface px-5 py-4">
       <p
         className={`text-2xl font-semibold leading-none ${
           tone === 'warn' ? 'text-accent-text' : 'text-ink'

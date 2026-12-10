@@ -30,7 +30,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas p-6">
-      <div className="flex w-full max-w-lg flex-col gap-6 rounded-card bg-white p-8 shadow-sm">
+      <div className="flex w-full max-w-lg flex-col gap-6 rounded-card bg-surface p-8 shadow-sm">
         <div>
           <h1 className="text-xl font-semibold text-ink">OCTAGON</h1>
           <p className="mt-1 text-sm text-muted">

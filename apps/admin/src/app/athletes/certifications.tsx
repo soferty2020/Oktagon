@@ -52,7 +52,7 @@ export function CertificationsBlock({
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <section className="mt-6 rounded-card border border-line bg-white p-5">
+    <section className="mt-6 rounded-card border border-line bg-surface p-5">
       <h2 className="text-sm font-semibold text-ink">Аттестации</h2>
       <p className="mt-1 text-xs text-muted">
         Ступень и пояс, присвоенные на аттестации. Текущий пояс в карточке
@@ -84,7 +84,7 @@ export function CertificationsBlock({
                     <form action={cancelCertificationAction}>
                       <input type="hidden" name="athleteId" value={athleteId} />
                       <input type="hidden" name="certificationId" value={certification.id} />
-                      <button type="submit" className="text-xs text-muted hover:text-red-600">
+                      <button type="submit" className="text-xs text-muted hover:text-red-700">
                         отменить
                       </button>
                     </form>

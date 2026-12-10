@@ -154,7 +154,7 @@ function CategoryCard({ category }: { category: SettingsCategory }) {
 
   if (!category.href) {
     return (
-      <div className="rounded-card border border-dashed border-line bg-white/60 p-5">
+      <div className="rounded-card border border-dashed border-line bg-surface/60 p-5">
         {content}
       </div>
     );
@@ -163,7 +163,7 @@ function CategoryCard({ category }: { category: SettingsCategory }) {
   return (
     <Link
       href={category.href}
-      className="rounded-card border border-line bg-white p-5 transition hover:border-accent/40"
+      className="rounded-card border border-line bg-surface p-5 transition hover:border-accent/40"
     >
       {content}
     </Link>
