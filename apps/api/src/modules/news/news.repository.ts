@@ -88,7 +88,18 @@ export abstract class NewsRepository {
   }): Promise<NewsImageRecord>;
   abstract listImages(postId: string): Promise<NewsImageRecord[]>;
   abstract countImages(postId: string): Promise<number>;
-  abstract findImage(imageId: string): Promise<NewsImageRecord | null>;
+  abstract findImage(imageId: string): Promise<(NewsImageRecord & { postId: string }) | null>;
+
+  /** Выполняет `fn` в одной транзакции (`PrismaService.transaction`). */
+  abstract inTransaction<T>(fn: () => Promise<T>): Promise<T>;
+
+  /**
+   * Блокирует строку новости до конца транзакции (`SELECT … FOR UPDATE`).
+   *
+   * Загрузки фото в одну новость идут по очереди: подсчёт «не больше трёх»
+   * видит фото, добавленное параллельным запросом (#176).
+   */
+  abstract lockPost(postId: string): Promise<void>;
   abstract deleteImage(imageId: string): Promise<void>;
 }
 
@@ -264,7 +275,11 @@ export class PrismaNewsRepository extends NewsRepository {
     return toCommentRecord(comment);
   }
 
-  async addImage(input: { postId: string; path: string; position: number }): Promise<NewsImageRecord> {
+  async addImage(input: {
+    postId: string;
+    path: string;
+    position: number;
+  }): Promise<NewsImageRecord> {
     return this.prisma.db.newsImage.create({
       data: { postId: input.postId, path: input.path, position: input.position },
       select: { id: true, path: true, width: true, height: true, position: true },
@@ -283,13 +298,21 @@ export class PrismaNewsRepository extends NewsRepository {
     return this.prisma.db.newsImage.count({ where: { postId } });
   }
 
-  async findImage(imageId: string): Promise<NewsImageRecord | null> {
+  async findImage(imageId: string): Promise<(NewsImageRecord & { postId: string }) | null> {
     const image = await this.prisma.db.newsImage.findUnique({
       where: { id: imageId },
-      select: { id: true, path: true, width: true, height: true, position: true },
+      select: { id: true, postId: true, path: true, width: true, height: true, position: true },
     });
 
     return image ?? null;
+  }
+
+  inTransaction<T>(fn: () => Promise<T>): Promise<T> {
+    return this.prisma.transaction(fn);
+  }
+
+  async lockPost(postId: string): Promise<void> {
+    await this.prisma.db.$queryRaw`SELECT id FROM news_posts WHERE id = ${postId}::uuid FOR UPDATE`;
   }
 
   async deleteImage(imageId: string): Promise<void> {
@@ -310,7 +333,13 @@ function toPostRecord(post: {
   updatedAt: Date;
   author: { firstName: string; lastName: string };
   _count: { comments: number };
-  images: { id: string; path: string; width: number | null; height: number | null; position: number }[];
+  images: {
+    id: string;
+    path: string;
+    width: number | null;
+    height: number | null;
+    position: number;
+  }[];
 }): NewsPostRecord {
   return {
     id: post.id,

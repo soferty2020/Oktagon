@@ -39,7 +39,7 @@ Security review проведен на коммите `6521694` (эпик J). Н�
 | Персональные данные в журнале замаскированы | `redact` в `AuditService.listForView` | `settings.db-e2e-spec.ts` («•••» вместо телефона) |
 | Справочник поясов неизменяем | только `GET /belt-grades` | `settings.db-e2e-spec.ts` (POST/DELETE → 404) |
 | Секретов в ответах настроек нет | контракт `ClubProfileView` | `settings.db-e2e-spec.ts` (точный набор полей) |
-| Загрузка фото проверяется | MIME и размер в `NewsImagesService`, лимит nginx | `news-images.service.spec.ts` |
+| Загрузка фото проверяется | тип по сигнатуре файла (JPEG/PNG/WebP), а не по присланному `mimetype`; расширение из настоящего типа; размер; лимит 3 фото под блокировкой новости (#176); лимит nginx | `news-images.service.spec.ts`, `news-images.db-e2e-spec.ts` |
 | Согласие на обработку ПДн в заявке | `consent` обязателен в `CreateTrialRequestDto`; дата и редакция пишутся в заявку | `trial-requests.service.spec.ts` |
 | Удаление ПДн | `POST /athletes/:id/erase` — обезличивание, история остаётся | `athletes.service.spec.ts` |
 | Блокировка аккаунта | `PATCH /users/:id/status`, отзыв всех refresh-токенов | `identity.service.spec.ts` |
