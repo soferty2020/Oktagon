@@ -156,7 +156,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
 
             <div className="flex items-center gap-4">
               <div className="hidden items-center gap-3 sm:flex">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-text">
                   {initial}
                 </span>
                 <div className="leading-tight">
@@ -215,7 +215,7 @@ export function Notice({
 }) {
   const classes =
     tone === 'error'
-      ? 'border-danger/25 bg-danger/5 text-danger'
+      ? 'border-danger/25 bg-danger/5 text-danger-text'
       : 'border-line bg-white text-muted';
 
   return (

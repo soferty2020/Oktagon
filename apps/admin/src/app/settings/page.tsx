@@ -135,7 +135,7 @@ function CategoryCard({ category }: { category: SettingsCategory }) {
   const content = (
     <>
       <div className="mb-3 flex items-start justify-between gap-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
           <Icon name={category.icon} size={18} />
         </span>
         {category.pending ? (

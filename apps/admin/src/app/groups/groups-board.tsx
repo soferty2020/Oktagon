@@ -426,7 +426,7 @@ export function GroupsBoard({
                   Отмена
                 </button>
                 <button
-                  className="h-10 flex-[2] rounded-lg bg-accent text-sm font-medium text-white hover:bg-accent/90 disabled:opacity-60"
+                  className="h-10 flex-[2] rounded-lg bg-accent-fill text-sm font-medium text-white hover:bg-accent-text disabled:opacity-60"
                   disabled={pending}
                   type="submit"
                 >

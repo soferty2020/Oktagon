@@ -137,7 +137,7 @@ export function ClubProfileForm({ profile }: { profile: ClubProfileFormValues })
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className="self-start rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
       >
         {pending ? 'Сохранение…' : 'Сохранить'}
       </button>

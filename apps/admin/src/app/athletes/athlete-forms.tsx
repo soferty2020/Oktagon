@@ -20,7 +20,7 @@ const initialState: AthleteFormState = {};
 const inputClass = fieldClass;
 const labelClass = 'flex flex-col gap-1 text-xs font-medium text-muted';
 const buttonClass =
-  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60';
+  'rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-white disabled:opacity-60';
 
 const STATUSES = ['ACTIVE', 'FROZEN', 'ARCHIVED'] as const;
 const GENDERS = [['MALE', 'Мужской'], ['FEMALE', 'Женский'], ['UNSPECIFIED', 'Не указан']] as const;
@@ -75,7 +75,7 @@ export function CreateAthleteForm() {
           className={inputClass}
         />
         {state.fieldErrors?.lastName ? (
-          <span id="lastName-error" className="text-xs text-danger">
+          <span id="lastName-error" className="text-xs text-danger-text">
             {state.fieldErrors.lastName}
           </span>
         ) : null}
@@ -91,7 +91,7 @@ export function CreateAthleteForm() {
           className={inputClass}
         />
         {state.fieldErrors?.firstName ? (
-          <span id="firstName-error" className="text-xs text-danger">
+          <span id="firstName-error" className="text-xs text-danger-text">
             {state.fieldErrors.firstName}
           </span>
         ) : null}

@@ -26,7 +26,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent-text">
         <Icon name={icon} size={24} />
       </span>
       <p className="mt-5 text-base font-semibold text-ink">{title}</p>
@@ -34,7 +34,7 @@ export function EmptyState({
       {action ? (
         <Link
           href={action.href}
-          className="mt-6 inline-flex items-center gap-1.5 rounded-control bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+          className="mt-6 inline-flex items-center gap-1.5 rounded-control bg-accent-fill px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
         >
           {action.label}
         </Link>

@@ -22,7 +22,7 @@ export const labelClass = 'flex flex-col gap-1.5 text-xs font-medium text-muted'
 
 /** Главная кнопка формы. */
 export const primaryButtonClass =
-  'inline-flex items-center justify-center gap-1.5 rounded-control bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60';
+  'inline-flex items-center justify-center gap-1.5 rounded-control bg-accent-fill px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60';
 
 /** Второстепенная кнопка: серая плашка, как «Отмена» в макете. */
 export const secondaryButtonClass =

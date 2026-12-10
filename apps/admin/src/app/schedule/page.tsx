@@ -310,7 +310,7 @@ function KpiCard({
 
   return (
     <div className="flex items-center gap-3 rounded-card border border-line bg-white px-4 py-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent-text">
         <svg
           aria-hidden
           className="h-5 w-5"
@@ -373,7 +373,7 @@ function HallCard({
               {hall.address}
             </p>
           ) : null}
-          <span className="mt-2 inline-flex rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">
+          <span className="mt-2 inline-flex rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent-text">
             {groups.length} {groups.length === 1 ? 'группа' : 'групп'}
           </span>
         </div>

@@ -18,7 +18,7 @@ const initialState: TrainerFormState = {};
 const inputClass = fieldClass;
 const labelClass = 'flex flex-col gap-1 text-xs font-medium text-muted';
 const buttonClass =
-  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60';
+  'rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-white disabled:opacity-60';
 const secondaryButtonClass =
   'rounded-md border border-line bg-white px-3 py-1.5 text-xs text-ink hover:bg-canvas disabled:opacity-60';
 

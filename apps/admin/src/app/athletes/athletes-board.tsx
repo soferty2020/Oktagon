@@ -52,7 +52,7 @@ const BELT: Record<string, string> = {
 };
 
 const STATUS_LABEL: Record<string, { label: string; className: string }> = {
-  ACTIVE: { label: 'Активен', className: 'bg-success/10 text-success' },
+  ACTIVE: { label: 'Активен', className: 'bg-success/10 text-success-text' },
   FROZEN: { label: 'Заморожен', className: 'bg-accent-soft text-accent-text' },
   ARCHIVED: { label: 'Архив', className: 'bg-canvas text-muted' },
 };
@@ -312,7 +312,7 @@ export function AthletesBoard(props: BoardProps) {
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-accent px-4 text-[13.5px] font-medium text-white hover:opacity-90 sm:ml-auto sm:h-10"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-4 text-[13.5px] font-medium text-white hover:opacity-90 sm:ml-auto sm:h-10"
             >
               <svg
                 aria-hidden="true"
