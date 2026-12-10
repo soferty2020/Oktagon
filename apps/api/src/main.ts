@@ -86,10 +86,18 @@ async function bootstrap(): Promise<void> {
 
   // Описание API живёт в `openapi.ts`: тот же документ пишет генератор снапшота.
   // Дублировать его здесь значило бы получить снапшот, который врёт.
-  const document = buildOpenApiDocument(app);
-  SwaggerModule.setup(`${apiPrefix}/docs`, app, document, {
-    jsonDocumentUrl: `${apiPrefix}/openapi.json`,
-  });
+  //
+  // В production Swagger по умолчанию не публикуется (#178): контракт лежит в
+  // репозитории (`openapi.yaml`), а на боевом стенде интерактивная карта API
+  // нужна только тому, кто её изучает снаружи. Включить — `API_DOCS_ENABLED=true`.
+  if (config.get('API_DOCS_ENABLED', { infer: true })) {
+    const document = buildOpenApiDocument(app);
+    SwaggerModule.setup(`${apiPrefix}/docs`, app, document, {
+      jsonDocumentUrl: `${apiPrefix}/openapi.json`,
+    });
+  } else {
+    logger.log('Swagger UI и openapi.json отключены (API_DOCS_ENABLED=false)');
+  }
 
   await app.listen(port);
   logger.log(`OCTAGON API listening on http://localhost:${port}/${apiPrefix}`);
