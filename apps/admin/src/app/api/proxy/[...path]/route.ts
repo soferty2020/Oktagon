@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { apiBaseUrl, clearTokens, readTokens, refreshAccessToken } from '@/lib/server/session';
+import { callWithSession } from '@/lib/server/proxy-session';
+import { apiBaseUrl, readTokens, refreshAccessToken } from '@/lib/server/session';
 
 /**
  * Прокси к backend API.
@@ -9,8 +10,8 @@ import { apiBaseUrl, clearTokens, readTokens, refreshAccessToken } from '@/lib/s
  * подставляет access-токен из httpOnly-cookie. Так токен не оказывается в
  * JavaScript, а админке не нужен CORS на backend.
  *
- * Если access-токен истек, запрос повторяется один раз после обновления: иначе
- * пользователь видел бы ошибку каждые 15 минут.
+ * Если access-токен истек (или его cookie уже не пришла), сессия продлевается по
+ * refresh-токену: иначе пользователь видел бы ошибку каждые 15 минут.
  */
 /**
  * Прокси принимает cookie-токен, поэтому небезопасные методы должны приходить
@@ -64,43 +65,37 @@ async function forward(request: NextRequest, path: string[]): Promise<NextRespon
       cache: 'no-store',
     });
 
-  let { accessToken } = await readTokens();
-  let response: Response;
-
+  // Продление сессии — в `callWithSession` (#171): и когда access-cookie уже
+  // истекла, и когда backend не принял access-токен.
+  let result: Awaited<ReturnType<typeof callWithSession>>;
   try {
-    response = await callBackend(accessToken);
+    result = await callWithSession({
+      readTokens,
+      refresh: refreshAccessToken,
+      call: callBackend,
+    });
   } catch {
     // Backend недоступен: отвечаем 503, а не 500, чтобы интерфейс мог показать
     // понятное «сервис недоступен» и не выглядел сломанным.
     return NextResponse.json(
-      { code: 'SERVICE_UNAVAILABLE', message: 'Backend API недоступен. Проверьте, что он запущен.' },
+      {
+        code: 'SERVICE_UNAVAILABLE',
+        message: 'Backend API недоступен. Проверьте, что он запущен.',
+      },
       { status: 503 },
     );
   }
 
-  if (response.status === 401 && accessToken) {
-    const renewed = await refreshAccessToken();
-    if (!renewed) {
-      await clearTokens();
-      return NextResponse.json(
-        { code: 'UNAUTHENTICATED', message: 'Сессия истекла, войдите заново' },
-        { status: 401 },
-      );
-    }
-
-    accessToken = renewed;
-    try {
-      response = await callBackend(accessToken);
-    } catch {
-      return NextResponse.json(
-        {
-          code: 'SERVICE_UNAVAILABLE',
-          message: 'Backend API недоступен. Проверьте, что он запущен.',
-        },
-        { status: 503 },
-      );
-    }
+  if (result.kind === 'unauthenticated') {
+    // Cookie очищает `refreshAccessToken`, когда backend подтвердил отказ;
+    // при сбое backend сессию не трогаем.
+    return NextResponse.json(
+      { code: 'UNAUTHENTICATED', message: 'Сессия истекла, войдите заново' },
+      { status: 401 },
+    );
   }
+
+  const response = result.response;
 
   // Тело пересылаем как есть: контракт API уже описывает формат ошибок.
   const payload = await response.text();
