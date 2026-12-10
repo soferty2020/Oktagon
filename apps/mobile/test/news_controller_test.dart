@@ -40,22 +40,14 @@ void main() {
     client.responses['GET /news'] = {
       'data': [
         post(id: 'old', title: 'Старое', publishedAt: DateTime(2026, 9, 1)),
-        post(
-          id: 'pinned',
-          title: 'Важное',
-          publishedAt: DateTime(2026, 8, 1),
-          isPinned: true,
-        ),
+        post(id: 'pinned', title: 'Важное', publishedAt: DateTime(2026, 8, 1), isPinned: true),
         post(id: 'new', title: 'Новое', publishedAt: DateTime(2026, 10, 1)),
       ],
     };
 
     await controller.load('token');
 
-    expect(
-      controller.posts.map((item) => item.id),
-      ['pinned', 'new', 'old'],
-    );
+    expect(controller.posts.map((item) => item.id), ['pinned', 'new', 'old']);
   });
 
   test('пустой список не считается ошибкой', () async {
@@ -69,10 +61,7 @@ void main() {
   });
 
   test('ошибка сети показывается понятным текстом', () async {
-    client.errors['GET /news'] = const ApiException(
-      code: 'NETWORK',
-      message: 'Нет связи',
-    );
+    client.errors['GET /news'] = const ApiException(code: 'NETWORK', message: 'Нет связи');
 
     await controller.load('token');
 

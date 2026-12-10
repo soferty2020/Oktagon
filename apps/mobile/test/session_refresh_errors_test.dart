@@ -34,8 +34,11 @@ void main() {
     );
 
     await expectLater(repository.refresh('refresh'), throwsA(isA<ApiException>()));
-    expect(await storage.read(), isNotNull,
-        reason: 'токены должны остаться: сервер просто недоступен');
+    expect(
+      await storage.read(),
+      isNotNull,
+      reason: 'токены должны остаться: сервер просто недоступен',
+    );
   });
 
   test('5xx при refresh не стирает сессию', () async {
@@ -60,8 +63,7 @@ void main() {
 
     final result = await repository.refresh('refresh');
     expect(result, isNull);
-    expect(await storage.read(), isNull,
-        reason: 'сессия недействительна — токены нужно убрать');
+    expect(await storage.read(), isNull, reason: 'сессия недействительна — токены нужно убрать');
   });
 
   test('успешный refresh сохраняет новую сессию', () async {
@@ -69,8 +71,7 @@ void main() {
     client.responses['POST /auth/refresh'] = {
       'accessToken': 'access-2',
       'refreshToken': 'refresh-2',
-      'accessExpiresAt':
-          DateTime.now().add(const Duration(minutes: 15)).toIso8601String(),
+      'accessExpiresAt': DateTime.now().add(const Duration(minutes: 15)).toIso8601String(),
       'user': {
         'id': 'u1',
         'email': 'owner@octagon.local',
@@ -87,8 +88,7 @@ void main() {
     expect(stored?.accessToken, 'access-2');
   });
 
-  test('обрыв сети при продлении отдаёт исходную 401, а не ошибку refresh',
-      () async {
+  test('обрыв сети при продлении отдаёт исходную 401, а не ошибку refresh', () async {
     final inner = FakeApiClient();
     inner.errors['GET /athletes'] = const ApiException(
       code: 'UNAUTHORIZED',
@@ -97,10 +97,8 @@ void main() {
     );
     final client = RefreshingApiClient(
       inner: inner,
-      onRefresh: () async => throw const ApiException(
-        code: 'NETWORK',
-        message: 'Сервер недоступен',
-      ),
+      onRefresh: () async =>
+          throw const ApiException(code: 'NETWORK', message: 'Сервер недоступен'),
     );
 
     await expectLater(

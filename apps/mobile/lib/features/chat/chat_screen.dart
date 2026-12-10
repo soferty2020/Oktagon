@@ -11,12 +11,7 @@ import 'chat_models.dart';
 /// чужого сообщения видно автора: в чате группы пишут и тренер, и другие
 /// родители (BR-012).
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({
-    super.key,
-    required this.auth,
-    required this.controller,
-    required this.title,
-  });
+  const ChatScreen({super.key, required this.auth, required this.controller, required this.title});
 
   final AuthController auth;
   final ChatController controller;
@@ -171,7 +166,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
         // Автор показывается только когда он меняется: иначе имя повторялось бы
         // у каждого сообщения подряд.
-        final showAuthor = !message.isMine &&
+        final showAuthor =
+            !message.isMine &&
             isGroup &&
             (previous == null || previous.sender.userId != message.sender.userId);
 
@@ -216,10 +212,7 @@ class _ChatScreenState extends State<ChatScreen> {
           if (error != null && widget.controller.messages.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text(
-                error,
-                style: const TextStyle(color: AppColors.danger, fontSize: 12),
-              ),
+              child: Text(error, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
             ),
           Row(
             children: [
@@ -254,10 +247,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
                       : const Icon(Icons.send, size: 18),
                 ),
@@ -271,11 +261,7 @@ class _ChatScreenState extends State<ChatScreen> {
 }
 
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({
-    required this.message,
-    required this.showAuthor,
-    required this.showTime,
-  });
+  const _MessageBubble({required this.message, required this.showAuthor, required this.showTime});
 
   final ChatMessage message;
   final bool showAuthor;
@@ -326,13 +312,8 @@ class _MessageBubble extends StatelessWidget {
               ),
             ),
           Container(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width * 0.78,
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
             decoration: BoxDecoration(
               color: isMine ? AppColors.accent : AppColors.surfaceMuted,
               borderRadius: BorderRadius.only(

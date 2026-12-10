@@ -9,10 +9,7 @@ import 'package:flutter/services.dart';
 /// helper на все файлы: иначе легко получить читаемый текст в одном файле и
 /// прямоугольники в другом.
 Future<void> loadGoldenFonts() async {
-  final textFonts = [
-    'C:/Windows/Fonts/segoeui.ttf',
-    'C:/Windows/Fonts/arial.ttf',
-  ];
+  final textFonts = ['C:/Windows/Fonts/segoeui.ttf', 'C:/Windows/Fonts/arial.ttf'];
 
   for (final path in textFonts) {
     final file = File(path);

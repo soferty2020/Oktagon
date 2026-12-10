@@ -85,10 +85,7 @@ class _AttestationsScreenState extends State<AttestationsScreen> {
               )
             else
               ...controller.events.map(
-                (event) => _EventCard(
-                  event: event,
-                  onOpen: () => _open(event),
-                ),
+                (event) => _EventCard(event: event, onOpen: () => _open(event)),
               ),
           ],
         ),

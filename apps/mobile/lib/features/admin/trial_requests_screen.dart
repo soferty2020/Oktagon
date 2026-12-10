@@ -216,10 +216,7 @@ class _TrialRequestsScreenState extends State<TrialRequestsScreen> {
               style: const TextStyle(color: AppColors.textSecondary),
             ),
             if (request.comment != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(request.comment!),
-              ),
+              Padding(padding: const EdgeInsets.only(top: 2), child: Text(request.comment!)),
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(_statusLabel(request.status)),

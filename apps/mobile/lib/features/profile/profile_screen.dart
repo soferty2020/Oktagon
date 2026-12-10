@@ -46,11 +46,9 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(user?.displayName ?? '',
-                      style: Theme.of(context).textTheme.titleLarge),
+                  Text(user?.displayName ?? '', style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 2),
-                  Text(user?.email ?? '',
-                      style: const TextStyle(color: AppColors.textSecondary)),
+                  Text(user?.email ?? '', style: const TextStyle(color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -65,11 +63,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           child: Column(
             children: [
-              _InfoRow(
-                icon: Icons.badge_outlined,
-                label: 'Роль',
-                value: roleTitle(user?.role),
-              ),
+              _InfoRow(icon: Icons.badge_outlined, label: 'Роль', value: roleTitle(user?.role)),
               const Divider(height: 1),
               _InfoRow(
                 icon: Icons.verified_user_outlined,
@@ -92,54 +86,61 @@ class ProfileScreen extends StatelessWidget {
             child: Material(
               color: Colors.white,
               child: Theme(
-              // Убираем разделители ExpansionTile по умолчанию: карточка уже
-              // обрамлена, лишние линии выглядят как сломанная вёрстка.
-              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-              child: ExpansionTile(
-                tilePadding: const EdgeInsets.symmetric(horizontal: 14),
-                childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-                leading: const Icon(Icons.key_outlined, size: 20),
-                title: const Text('Права и возможности',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                subtitle: Text(
-                  permissions.isEmpty
-                      ? 'Права не выданы'
-                      : '${groups.length} областей · ${permissions.length} прав',
-                  style: const TextStyle(fontSize: 12),
-                ),
-                children: [
-                  for (final group in groups) ...[
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10, bottom: 4),
-                      child: Row(
-                        children: [
-                          Icon(permissionGroupIcon(group.title),
-                              size: 16, color: AppColors.textSecondary),
-                          const SizedBox(width: 8),
-                          Text(group.title,
-                              style: const TextStyle(
-                                  fontSize: 12, fontWeight: FontWeight.w600)),
-                        ],
-                      ),
-                    ),
-                    for (final code in group.codes.where(permissions.contains))
+                // Убираем разделители ExpansionTile по умолчанию: карточка уже
+                // обрамлена, лишние линии выглядят как сломанная вёрстка.
+                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+                  childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                  leading: const Icon(Icons.key_outlined, size: 20),
+                  title: const Text(
+                    'Права и возможности',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                  ),
+                  subtitle: Text(
+                    permissions.isEmpty
+                        ? 'Права не выданы'
+                        : '${groups.length} областей · ${permissions.length} прав',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  children: [
+                    for (final group in groups) ...[
                       Padding(
-                        padding: const EdgeInsets.only(left: 24, top: 3),
+                        padding: const EdgeInsets.only(top: 10, bottom: 4),
                         child: Row(
                           children: [
-                            const Icon(Icons.check,
-                                size: 14, color: AppColors.success),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(permissionLabel(code),
-                                  style: const TextStyle(fontSize: 12)),
+                            Icon(
+                              permissionGroupIcon(group.title),
+                              size: 16,
+                              color: AppColors.textSecondary,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              group.title,
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                           ],
                         ),
                       ),
+                      for (final code in group.codes.where(permissions.contains))
+                        Padding(
+                          padding: const EdgeInsets.only(left: 24, top: 3),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.check, size: 14, color: AppColors.success),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  permissionLabel(code),
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ],
-                ],
-              ),
+                ),
               ),
             ),
           ),

@@ -22,11 +22,11 @@ class TrainerStudent {
   String get displayName => '$lastName $firstName'.trim();
 
   TrainerStudent withGroup(String groupName) => TrainerStudent(
-        athleteId: athleteId,
-        firstName: firstName,
-        lastName: lastName,
-        groupNames: groupNames.contains(groupName) ? groupNames : [...groupNames, groupName],
-      );
+    athleteId: athleteId,
+    firstName: firstName,
+    lastName: lastName,
+    groupNames: groupNames.contains(groupName) ? groupNames : [...groupNames, groupName],
+  );
 }
 
 /// Экран «Ученики» тренера (H10).
@@ -35,8 +35,7 @@ class TrainerStudent {
 /// в контракте нет. Один ребенок может быть в двух группах — он показывается
 /// один раз, с обеими группами.
 class TrainerStudentsController extends ChangeNotifier {
-  TrainerStudentsController({required TrainerRepository repository})
-      : _repository = repository;
+  TrainerStudentsController({required TrainerRepository repository}) : _repository = repository;
 
   final TrainerRepository _repository;
 

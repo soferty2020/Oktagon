@@ -77,8 +77,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextFormField(
                   controller: _lastName,
                   decoration: const InputDecoration(labelText: 'Фамилия'),
-                  validator: (value) =>
-                      (value ?? '').trim().isEmpty ? 'Укажите фамилию' : null,
+                  validator: (value) => (value ?? '').trim().isEmpty ? 'Укажите фамилию' : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(

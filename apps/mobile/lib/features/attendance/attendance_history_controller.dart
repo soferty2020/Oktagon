@@ -11,8 +11,8 @@ class AttendanceHistoryController extends ChangeNotifier {
   AttendanceHistoryController({
     required AttendanceRepository repository,
     DateTime Function()? clock,
-  })  : _repository = repository,
-        _clock = clock ?? DateTime.now;
+  }) : _repository = repository,
+       _clock = clock ?? DateTime.now;
 
   final AttendanceRepository _repository;
   final DateTime Function() _clock;
@@ -53,12 +53,7 @@ class AttendanceHistoryController extends ChangeNotifier {
       final to = _clock();
       final from = to.subtract(const Duration(days: 90));
 
-      _records = await _repository.history(
-        token: token,
-        athleteId: athleteId,
-        from: from,
-        to: to,
-      );
+      _records = await _repository.history(token: token, athleteId: athleteId, from: from, to: to);
     } on ApiException catch (error) {
       _error = _describe(error);
       _records = const [];

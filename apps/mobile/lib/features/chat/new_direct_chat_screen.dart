@@ -76,9 +76,8 @@ class _NewDirectChatScreenState extends State<NewDirectChatScreen> {
         return;
       }
       setState(() => _opening = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(describeChatStartError(error))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(describeChatStartError(error))));
     }
   }
 

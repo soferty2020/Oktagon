@@ -71,18 +71,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         Text(
                           'OCTAGON',
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 2,
-                              ),
+                          style: Theme.of(context).textTheme.headlineLarge
+                              ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 2),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'Вход для участников и тренеров клуба',
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: const Color(0xFF666666),
-                              ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: const Color(0xFF666666)),
                         ),
                         const SizedBox(height: 32),
                         TextFormField(
@@ -123,9 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               icon: Icon(
                                 _passwordVisible ? Icons.visibility_off : Icons.visibility,
                               ),
-                              onPressed: () => setState(
-                                () => _passwordVisible = !_passwordVisible,
-                              ),
+                              onPressed: () => setState(() => _passwordVisible = !_passwordVisible),
                             ),
                           ),
                           validator: (value) {
@@ -157,9 +152,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         Text(
                           'Нет учётной записи? Зарегистрируйтесь — это бесплатно.',
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: const Color(0xFF888888),
-                              ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: const Color(0xFF888888)),
                         ),
                         const SizedBox(height: 4),
                         // Регистрация — основной путь для родителя (ADR-0015):
@@ -219,10 +213,7 @@ class _ErrorBanner extends StatelessWidget {
             const Icon(Icons.error_outline, color: Color(0xFFB3261E), size: 20),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(color: Color(0xFFB3261E), fontSize: 13),
-              ),
+              child: Text(message, style: const TextStyle(color: Color(0xFFB3261E), fontSize: 13)),
             ),
           ],
         ),

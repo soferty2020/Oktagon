@@ -7,11 +7,7 @@ import 'trainer_calendar_controller.dart';
 
 /// Календарь тренера: занятия всех групп по дням (H10).
 class TrainerCalendarScreen extends StatefulWidget {
-  const TrainerCalendarScreen({
-    super.key,
-    required this.auth,
-    required this.controller,
-  });
+  const TrainerCalendarScreen({super.key, required this.auth, required this.controller});
 
   final AuthController auth;
   final TrainerCalendarController controller;
@@ -76,10 +72,7 @@ class _TrainerCalendarScreenState extends State<TrainerCalendarScreen> {
             children: [
               Text('Календарь', style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: AppSpacing.xs),
-              const Text(
-                'Две недели вперёд',
-                style: TextStyle(color: AppColors.textSecondary),
-              ),
+              const Text('Две недели вперёд', style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: AppSpacing.lg),
 
               if (controller.isEmpty)
@@ -127,7 +120,15 @@ class _DayHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const weekdays = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+    const weekdays = [
+      'понедельник',
+      'вторник',
+      'среда',
+      'четверг',
+      'пятница',
+      'суббота',
+      'воскресенье',
+    ];
 
     return Text(
       '${weekdays[date.weekday - 1]}, ${date.day}.${date.month.toString().padLeft(2, '0')}',
@@ -166,10 +167,7 @@ class _CalendarTile extends StatelessWidget {
             children: [
               Text(
                 _time(session.startsAt),
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
               Text(
                 _time(session.endsAt),
@@ -178,12 +176,7 @@ class _CalendarTile extends StatelessWidget {
             ],
           ),
           const SizedBox(width: AppSpacing.lg),
-          Expanded(
-            child: Text(
-              details,
-              style: const TextStyle(fontSize: 14),
-            ),
-          ),
+          Expanded(child: Text(details, style: const TextStyle(fontSize: 14))),
         ],
       ),
     );

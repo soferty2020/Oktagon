@@ -122,9 +122,7 @@ void main() {
       final client = FakeApiClient();
       client.responses['GET /conversations/conversation-1'] = {
         ...conversation(id: 'conversation-1', type: 'PRIVATE', title: 'Иван'),
-        'messages': [
-          message(id: 'm1', senderId: 'user-2', body: '', isDeleted: true),
-        ],
+        'messages': [message(id: 'm1', senderId: 'user-2', body: '', isDeleted: true)],
         'olderCursor': null,
       };
 

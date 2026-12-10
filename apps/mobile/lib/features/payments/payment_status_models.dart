@@ -33,7 +33,8 @@ enum AthletePaymentStatus {
   }
 
   /// Цвет полосы: зеленый — порядок, оранжевый — внимание, серый — нейтрально.
-  bool get isAttention => this == AthletePaymentStatus.notPaid || this == AthletePaymentStatus.partial;
+  bool get isAttention =>
+      this == AthletePaymentStatus.notPaid || this == AthletePaymentStatus.partial;
 }
 
 /// Ответ `GET /me/athletes/{id}/payment-status`.

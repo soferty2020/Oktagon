@@ -75,15 +75,9 @@ class _OwnerOverviewScreenState extends State<OwnerOverviewScreen> {
       final results = await Future.wait([
         widget.client.getJson('/athletes?page=1&limit=1', token: token),
         widget.client.getJson('/groups', token: token),
-        widget.client.getJson(
-          '/training-sessions?from=${today.from}&to=${today.to}',
-          token: token,
-        ),
+        widget.client.getJson('/training-sessions?from=${today.from}&to=${today.to}', token: token),
         widget.client.getJson('/trial-requests', token: token),
-        widget.client.getJson(
-          '/finance/summary?year=${now.year}&month=${now.month}',
-          token: token,
-        ),
+        widget.client.getJson('/finance/summary?year=${now.year}&month=${now.month}', token: token),
         widget.client.getJson('/certification-events', token: token),
       ]);
 
@@ -105,8 +99,7 @@ class _OwnerOverviewScreenState extends State<OwnerOverviewScreen> {
         _trialRequests = _listOf(trials).length;
         _debt = (finance['debt'] as num?)?.toInt() ?? 0;
         _revenue = ((finance['totals'] as Map?)?['revenue'] as num?)?.toInt() ?? 0;
-        _debtorsWithoutExpected =
-            (finance['debtorsWithoutExpected'] as num?)?.toInt() ?? 0;
+        _debtorsWithoutExpected = (finance['debtorsWithoutExpected'] as num?)?.toInt() ?? 0;
         _nextAttestation = _listOf(certifications).firstOrNull;
       });
     } catch (_) {
@@ -171,17 +164,14 @@ class _OwnerOverviewScreenState extends State<OwnerOverviewScreen> {
             const _SectionTitle('Сегодня'),
             const SizedBox(height: 8),
             if (_todaySessions.isEmpty)
-              const _EmptyCard(
-                title: 'Занятий нет',
-                subtitle: 'На этот день расписание пустое',
-              )
+              const _EmptyCard(title: 'Занятий нет', subtitle: 'На этот день расписание пустое')
             else
-              ..._todaySessions.take(4).map(
+              ..._todaySessions
+                  .take(4)
+                  .map(
                     (session) => _SessionCard(
                       session: session,
-                      onTap: () => widget.onOpen(
-                        OwnerSessionDetailsScreen(session: session),
-                      ),
+                      onTap: () => widget.onOpen(OwnerSessionDetailsScreen(session: session)),
                     ),
                   ),
           ],
@@ -193,8 +183,18 @@ class _OwnerOverviewScreenState extends State<OwnerOverviewScreen> {
   String _todayLabel() {
     final now = ClubClock.todayInClub();
     const months = [
-      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+      'января',
+      'февраля',
+      'марта',
+      'апреля',
+      'мая',
+      'июня',
+      'июля',
+      'августа',
+      'сентября',
+      'октября',
+      'ноября',
+      'декабря',
     ];
     return 'Сегодня, ${now.day} ${months[now.month - 1]}';
   }
@@ -221,10 +221,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-    );
+    return Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600));
   }
 }
 
@@ -270,7 +267,12 @@ class _KpiGrid extends StatelessWidget {
           hint: debt > 0 ? 'долг ${_money(debt)}' : 'за этот месяц',
           onTap: onTapRevenue,
         ),
-        _Kpi(label: 'Занятия сегодня', value: '$sessions', hint: 'по расписанию', onTap: onTapSessions),
+        _Kpi(
+          label: 'Занятия сегодня',
+          value: '$sessions',
+          hint: 'по расписанию',
+          onTap: onTapSessions,
+        ),
         _Kpi(label: 'Новые заявки', value: '$trials', hint: 'ожидают ответа', onTap: onTapRequests),
       ],
     );
@@ -278,12 +280,7 @@ class _KpiGrid extends StatelessWidget {
 }
 
 class _Kpi extends StatelessWidget {
-  const _Kpi({
-    required this.label,
-    required this.value,
-    required this.hint,
-    this.onTap,
-  });
+  const _Kpi({required this.label, required this.value, required this.hint, this.onTap});
 
   final String label;
   final String value;
@@ -308,10 +305,7 @@ class _Kpi extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-            ),
+            child: Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
           ),
           const SizedBox(height: 2),
           Text(hint, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
@@ -412,25 +406,25 @@ class _SessionCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.card),
       child: Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: const Border(left: BorderSide(color: AppColors.accent, width: 3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(time, style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 2),
-          Text(group, style: const TextStyle(fontWeight: FontWeight.w600)),
-          if (hall != null) ...[
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: const Border(left: BorderSide(color: AppColors.accent, width: 3)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(time, style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
-            Text(hall, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(group, style: const TextStyle(fontWeight: FontWeight.w600)),
+            if (hall != null) ...[
+              const SizedBox(height: 2),
+              Text(hall, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            ],
           ],
-        ],
-      ),
+        ),
       ),
     );
   }

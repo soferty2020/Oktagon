@@ -24,10 +24,7 @@ class PaymentStatusRepository {
       final response = await _client.getJson(
         '/me/athletes/$athleteId/payment-status',
         token: token,
-        query: {
-          'year': month.year.toString(),
-          'month': month.month.toString(),
-        },
+        query: {'year': month.year.toString(), 'month': month.month.toString()},
       );
 
       return PaymentStatus.fromJson(response);

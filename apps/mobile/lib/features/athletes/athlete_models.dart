@@ -44,9 +44,11 @@ class LinkedAthlete {
   final bool isPrimary;
 
   String get displayName {
-    final parts = [lastName, firstName, middleName]
-        .where((part) => part != null && part.isNotEmpty)
-        .cast<String>();
+    final parts = [
+      lastName,
+      firstName,
+      middleName,
+    ].where((part) => part != null && part.isNotEmpty).cast<String>();
     return parts.join(' ');
   }
 

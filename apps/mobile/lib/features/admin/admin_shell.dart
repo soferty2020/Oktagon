@@ -40,7 +40,10 @@ class _AdminShellState extends State<AdminShell> {
       appBar: AppBar(
         backgroundColor: AppColors.dark,
         foregroundColor: Colors.white,
-        title: const Text('OCTAGON', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        title: const Text(
+          'OCTAGON',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+        ),
       ),
       body: SafeArea(
         child: IndexedStack(
@@ -108,12 +111,8 @@ class _AdminMoreScreen extends StatelessWidget {
           style: TextStyle(color: Colors.black54),
         ),
         const SizedBox(height: 24),
-        OutlinedButton(
-          onPressed: () => auth.logout(),
-          child: const Text('Выйти'),
-        ),
+        OutlinedButton(onPressed: () => auth.logout(), child: const Text('Выйти')),
       ],
     );
   }
 }
-

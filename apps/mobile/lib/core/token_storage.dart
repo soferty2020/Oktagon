@@ -36,10 +36,9 @@ class StoredTokens {
 /// данные лежат открытым текстом и попадают в резервные копии.
 class SecureTokenStorage implements TokenStorage {
   SecureTokenStorage({FlutterSecureStorage? storage})
-      : _storage = storage ??
-            const FlutterSecureStorage(
-              aOptions: AndroidOptions(encryptedSharedPreferences: true),
-            );
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(aOptions: AndroidOptions(encryptedSharedPreferences: true));
 
   final FlutterSecureStorage _storage;
 
@@ -76,11 +75,7 @@ class SecureTokenStorage implements TokenStorage {
       return null;
     }
 
-    return StoredTokens(
-      accessToken: access,
-      refreshToken: refresh,
-      accessExpiresAt: expiresAt,
-    );
+    return StoredTokens(accessToken: access, refreshToken: refresh, accessExpiresAt: expiresAt);
   }
 
   /// Очистка, которая не падает: при повреждённом хранилище удаление тоже
@@ -97,10 +92,7 @@ class SecureTokenStorage implements TokenStorage {
   Future<void> write(StoredTokens tokens) async {
     await _storage.write(key: _accessKey, value: tokens.accessToken);
     await _storage.write(key: _refreshKey, value: tokens.refreshToken);
-    await _storage.write(
-      key: _expiresKey,
-      value: tokens.accessExpiresAt.toUtc().toIso8601String(),
-    );
+    await _storage.write(key: _expiresKey, value: tokens.accessExpiresAt.toUtc().toIso8601String());
   }
 
   @override

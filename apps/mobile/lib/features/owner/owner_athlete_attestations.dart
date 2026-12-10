@@ -46,8 +46,9 @@ class AthleteAttestationsSection extends StatelessWidget {
         else if (error != null)
           _Notice(text: error!, tone: AppColors.danger)
         else if (isEmpty)
-  const _Notice(
-            text: 'Аттестаций пока нет: спортсмена не назначали на экзамен и '
+          const _Notice(
+            text:
+                'Аттестаций пока нет: спортсмена не назначали на экзамен и '
                 'ступень ещё не присваивалась.',
             tone: AppColors.textSecondary,
           )
@@ -87,9 +88,8 @@ class AthleteCertification {
     return AthleteCertification(
       id: (json['id'] as String?) ?? '',
       certifiedOn: (json['certifiedOn'] as String?) ?? '',
-      stageLabel: (json['stageLabel'] as String?) ??
-          (json['rankLabel'] as String?) ??
-          'ступень не указана',
+      stageLabel:
+          (json['stageLabel'] as String?) ?? (json['rankLabel'] as String?) ?? 'ступень не указана',
       beltGrade: json['beltGrade'] as String?,
       note: json['note'] as String?,
     );
@@ -119,10 +119,7 @@ class AthleteParticipation {
   /// Опубликован ли итог. Неопубликованный результат — не «сдал».
   bool get hasPublishedResult => resultsPublished && result != 'PENDING';
 
-  factory AthleteParticipation.fromJson(
-    Map<String, dynamic> json,
-    Map<String, dynamic> event,
-  ) {
+  factory AthleteParticipation.fromJson(Map<String, dynamic> json, Map<String, dynamic> event) {
     return AthleteParticipation(
       eventId: (json['eventId'] as String?) ?? '',
       eventTitle: (event['title'] as String?) ?? 'Аттестация',
@@ -158,16 +155,14 @@ class _CertificationCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.stageLabel,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(item.stageLabel, style: const TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text(
                   [
                     if (item.certifiedOn.isNotEmpty) _date(item.certifiedOn),
                     if (item.beltGrade != null) _belt(item.beltGrade!),
                   ].join(' · '),
-                  style: const TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary),
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -184,8 +179,18 @@ class _CertificationCard extends StatelessWidget {
       return iso;
     }
     const months = [
-      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+      'января',
+      'февраля',
+      'марта',
+      'апреля',
+      'мая',
+      'июня',
+      'июля',
+      'августа',
+      'сентября',
+      'октября',
+      'ноября',
+      'декабря',
     ];
     return '${parsed.day} ${months[parsed.month - 1]} ${parsed.year}';
   }
@@ -213,20 +218,16 @@ class _ParticipationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, color, background) = switch (item) {
       _ when !item.hasPublishedResult => (
-          'ожидает результата',
-          AppColors.textSecondary,
-          AppColors.surfaceMuted,
-        ),
+        'ожидает результата',
+        AppColors.textSecondary,
+        AppColors.surfaceMuted,
+      ),
       _ when item.result == 'PASSED' => (
-          'сдал${item.awardedRankLabel != null ? ' · ${item.awardedRankLabel}' : ''}',
-          AppColors.success,
-          const Color(0xFFE8F5EE),
-        ),
-      _ when item.result == 'FAILED' => (
-          'не сдал',
-          AppColors.danger,
-          const Color(0xFFFDECEC),
-        ),
+        'сдал${item.awardedRankLabel != null ? ' · ${item.awardedRankLabel}' : ''}',
+        AppColors.success,
+        const Color(0xFFE8F5EE),
+      ),
+      _ when item.result == 'FAILED' => ('не сдал', AppColors.danger, const Color(0xFFFDECEC)),
       _ => ('не явился', AppColors.warning, const Color(0xFFFFF3E0)),
     };
 
@@ -244,8 +245,7 @@ class _ParticipationCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(item.eventTitle,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                child: Text(item.eventTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
               ),
               _Pill(text: label, color: color, background: background),
             ],
@@ -286,8 +286,10 @@ class _Pill extends StatelessWidget {
         color: background ?? AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(text,
-          style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600)),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }
@@ -298,13 +300,16 @@ class _SubTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 6),
-        child: Text(text,
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary)),
-      );
+    padding: const EdgeInsets.only(top: 8, bottom: 6),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textSecondary,
+      ),
+    ),
+  );
 }
 
 class _Notice extends StatelessWidget {
@@ -329,7 +334,7 @@ class _Notice extends StatelessWidget {
 
 /// Загружает аттестации спортсмена: присвоения и участие.
 Future<({List<AthleteCertification> certifications, List<AthleteParticipation> participations})>
-    loadAthleteAttestations({
+loadAthleteAttestations({
   required ApiClient client,
   required String token,
   required String athleteId,
@@ -338,9 +343,7 @@ Future<({List<AthleteCertification> certifications, List<AthleteParticipation> p
     '/athletes/$athleteId/certifications',
     token: token,
   );
-  final certifications = _asList(certificationsRaw)
-      .map(AthleteCertification.fromJson)
-      .toList();
+  final certifications = _asList(certificationsRaw).map(AthleteCertification.fromJson).toList();
 
   // Мероприятий немного (единицы), поэтому участие собирается по ним.
   // Отдельного маршрута «мероприятия спортсмена» в API нет.

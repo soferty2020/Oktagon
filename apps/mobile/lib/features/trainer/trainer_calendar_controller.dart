@@ -9,11 +9,9 @@ import 'trainer_repository.dart';
 /// Отдельно от «Сегодня», потому что периоды разные: «Сегодня» отвечает на вопрос
 /// «что у меня сейчас», календарь — «когда следующая тренировка группы».
 class TrainerCalendarController extends ChangeNotifier {
-  TrainerCalendarController({
-    required TrainerRepository repository,
-    DateTime Function()? clock,
-  })  : _repository = repository,
-        _clock = clock ?? DateTime.now;
+  TrainerCalendarController({required TrainerRepository repository, DateTime Function()? clock})
+    : _repository = repository,
+      _clock = clock ?? DateTime.now;
 
   final TrainerRepository _repository;
   final DateTime Function() _clock;

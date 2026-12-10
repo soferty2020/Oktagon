@@ -47,8 +47,7 @@ class _OwnerAthletesScreenState extends State<OwnerAthletesScreen> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >=
-            _scrollController.position.maxScrollExtent - 240 &&
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 240 &&
         !_loadingMore &&
         _items.length < _total) {
       _loadMore();
@@ -139,8 +138,7 @@ class _OwnerAthletesScreenState extends State<OwnerAthletesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Спортсмены',
-                  style: Theme.of(context).textTheme.headlineSmall),
+              Text('Спортсмены', style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 4),
               Text(
                 _total == 0 ? 'Загрузка…' : '$_total в клубе',
@@ -289,8 +287,10 @@ class _AthleteTile extends StatelessWidget {
       leading: CircleAvatar(
         backgroundColor: AppColors.accentSoft,
         foregroundColor: AppColors.accentDark,
-        child: Text(initials.isEmpty ? '?' : initials,
-            style: const TextStyle(fontWeight: FontWeight.w700)),
+        child: Text(
+          initials.isEmpty ? '?' : initials,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
       ),
       title: Text(
         '$lastName $firstName'.trim(),
@@ -322,12 +322,11 @@ class _StatusPill extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
       ),
-      child: Text(label,
-          style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600)),
     );
   }
 }

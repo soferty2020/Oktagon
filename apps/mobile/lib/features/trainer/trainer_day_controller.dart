@@ -11,11 +11,9 @@ import 'trainer_repository.dart';
 /// учеников. Сводка считается из уже загруженных данных, а не отдельными
 /// запросами: на мобильной сети лишний запрос заметен.
 class TrainerDayController extends ChangeNotifier {
-  TrainerDayController({
-    required TrainerRepository repository,
-    DateTime Function()? clock,
-  })  : _repository = repository,
-        _clock = clock ?? DateTime.now;
+  TrainerDayController({required TrainerRepository repository, DateTime Function()? clock})
+    : _repository = repository,
+      _clock = clock ?? DateTime.now;
 
   final TrainerRepository _repository;
   final DateTime Function() _clock;
@@ -38,8 +36,7 @@ class TrainerDayController extends ChangeNotifier {
   int get groupsCount => _groups.length;
 
   /// Учеников в группах (сумма по группам).
-  int get studentsCount =>
-      _groups.fold(0, (sum, group) => sum + group.activeMembersCount);
+  int get studentsCount => _groups.fold(0, (sum, group) => sum + group.activeMembersCount);
 
   Future<void> load(String token) async {
     _token = token;
@@ -63,9 +60,7 @@ class TrainerDayController extends ChangeNotifier {
 
       // Отмененные занятия не показываются: место в расписании они уже не
       // занимают, и тренеру не нужно подтверждать их проведение.
-      _todaySessions = sessions
-          .where((session) => !session.isCancelled)
-          .toList(growable: false);
+      _todaySessions = sessions.where((session) => !session.isCancelled).toList(growable: false);
     } on ApiException catch (error) {
       _error = _describe(error);
       _todaySessions = const [];

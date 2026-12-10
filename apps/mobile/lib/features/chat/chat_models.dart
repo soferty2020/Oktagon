@@ -102,9 +102,9 @@ class ChatConversation {
       title: (json['title'] as String?) ?? 'Диалог',
       participants: participants is List
           ? participants
-              .whereType<Map<String, dynamic>>()
-              .map(ChatParticipant.fromJson)
-              .toList(growable: false)
+                .whereType<Map<String, dynamic>>()
+                .map(ChatParticipant.fromJson)
+                .toList(growable: false)
           : const [],
       lastMessage: last is Map<String, dynamic>
           ? ChatMessage.fromJson(last, currentUserId: currentUserId)
@@ -119,10 +119,7 @@ class ChatConversation {
 
 /// Диалог с историей сообщений.
 class ChatDetails {
-  const ChatDetails({
-    required this.conversation,
-    required this.messages,
-  });
+  const ChatDetails({required this.conversation, required this.messages});
 
   final ChatConversation conversation;
 
@@ -136,9 +133,9 @@ class ChatDetails {
       conversation: ChatConversation.fromJson(json, currentUserId: currentUserId),
       messages: raw is List
           ? raw
-              .whereType<Map<String, dynamic>>()
-              .map((item) => ChatMessage.fromJson(item, currentUserId: currentUserId))
-              .toList(growable: false)
+                .whereType<Map<String, dynamic>>()
+                .map((item) => ChatMessage.fromJson(item, currentUserId: currentUserId))
+                .toList(growable: false)
           : const [],
     );
   }
@@ -146,11 +143,7 @@ class ChatDetails {
 
 /// Тренер, которому можно написать лично (BR-012, #195).
 class DirectContact {
-  const DirectContact({
-    required this.userId,
-    required this.displayName,
-    required this.isMyTrainer,
-  });
+  const DirectContact({required this.userId, required this.displayName, required this.isMyTrainer});
 
   /// Аккаунт тренера: уходит в `participantIds` при создании диалога.
   final String userId;
@@ -160,8 +153,8 @@ class DirectContact {
   final bool isMyTrainer;
 
   factory DirectContact.fromJson(Map<String, dynamic> json) => DirectContact(
-        userId: json['userId'] as String,
-        displayName: (json['displayName'] as String?) ?? 'Тренер',
-        isMyTrainer: json['isMyTrainer'] as bool? ?? false,
-      );
+    userId: json['userId'] as String,
+    displayName: (json['displayName'] as String?) ?? 'Тренер',
+    isMyTrainer: json['isMyTrainer'] as bool? ?? false,
+  );
 }

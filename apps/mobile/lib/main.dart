@@ -32,10 +32,7 @@ void main() {
   final mediaBase = config.baseUrl.replaceAll('/api/v1', '');
 
   final authController = AuthController(
-    repository: AuthRepository(
-      client: httpClient,
-      storage: SecureTokenStorage(),
-    ),
+    repository: AuthRepository(client: httpClient, storage: SecureTokenStorage()),
   );
 
   // Продление сессии: без него через 15 минут все экраны получали 401 и

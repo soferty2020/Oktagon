@@ -3,11 +3,7 @@
 /// Для сотрудника сервер возвращает только назначенные группы (ADR-0006),
 /// поэтому фильтровать на клиенте не нужно.
 class TrainerGroup {
-  const TrainerGroup({
-    required this.id,
-    required this.name,
-    required this.activeMembersCount,
-  });
+  const TrainerGroup({required this.id, required this.name, required this.activeMembersCount});
 
   final String id;
   final String name;
@@ -72,12 +68,12 @@ class RosterEntry {
   String get displayName => '$lastName $firstName'.trim();
 
   RosterEntry copyWith(AttendanceState state) => RosterEntry(
-        athleteId: athleteId,
-        firstName: firstName,
-        lastName: lastName,
-        state: state,
-        plannedAbsenceReason: plannedAbsenceReason,
-      );
+    athleteId: athleteId,
+    firstName: firstName,
+    lastName: lastName,
+    state: state,
+    plannedAbsenceReason: plannedAbsenceReason,
+  );
 
   factory RosterEntry.fromJson(Map<String, dynamic> json) {
     final attendance = json['attendance'];
@@ -90,8 +86,7 @@ class RosterEntry {
       state: AttendanceState.fromApi(
         attendance is Map<String, dynamic> ? attendance['status'] as String? : null,
       ),
-      plannedAbsenceReason:
-          planned is Map<String, dynamic> ? planned['reason'] as String? : null,
+      plannedAbsenceReason: planned is Map<String, dynamic> ? planned['reason'] as String? : null,
     );
   }
 }
@@ -120,9 +115,9 @@ class SessionJournal {
       startsAt: DateTime.parse(json['startsAt'] as String).toLocal(),
       roster: roster is List
           ? roster
-              .whereType<Map<String, dynamic>>()
-              .map(RosterEntry.fromJson)
-              .toList(growable: false)
+                .whereType<Map<String, dynamic>>()
+                .map(RosterEntry.fromJson)
+                .toList(growable: false)
           : const [],
       markedCount: (json['markedCount'] as num?)?.toInt() ?? 0,
     );

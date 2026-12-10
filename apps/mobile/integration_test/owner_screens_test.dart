@@ -35,10 +35,7 @@ void main() {
     final auth = AuthController(
       repository: AuthRepository(client: client, storage: SecureTokenStorage()),
     );
-    await auth.login(
-      email: 'o.sagabiev@gmail.com',
-      password: 'ft3zy46iI-Octagon',
-    );
+    await auth.login(email: 'o.sagabiev@gmail.com', password: 'ft3zy46iI-Octagon');
 
     expect(auth.user, isNotNull);
 
@@ -47,9 +44,7 @@ void main() {
     );
     final news = NewsController(repository: NewsRepository(client: client));
     final chats = ChatsController(repository: ChatRepository(client: client));
-    final trials = TrialRequestsController(
-      repository: TrialRequestsRepository(client: client),
-    );
+    final trials = TrialRequestsController(repository: TrialRequestsRepository(client: client));
 
     await tester.pumpWidget(
       MaterialApp(

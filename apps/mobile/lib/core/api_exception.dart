@@ -5,11 +5,7 @@
 /// «неверный пароль» и «сервер недоступен» требуют разных действий от человека,
 /// и общий текст «ошибка» заставил бы его гадать.
 class ApiException implements Exception {
-  const ApiException({
-    required this.code,
-    required this.message,
-    this.statusCode,
-  });
+  const ApiException({required this.code, required this.message, this.statusCode});
 
   /// Код ошибки контракта (`INVALID_CREDENTIALS`, `USER_BLOCKED`, ...).
   ///

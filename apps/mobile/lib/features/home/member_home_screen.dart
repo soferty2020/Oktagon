@@ -110,9 +110,7 @@ class _MemberHomeContentState extends State<MemberHomeContent> {
         }
 
         if (controller.athletes.isEmpty) {
-          return _NoChildrenState(
-            onAddChild: widget.onboarding == null ? null : _openLinkChild,
-          );
+          return _NoChildrenState(onAddChild: widget.onboarding == null ? null : _openLinkChild);
         }
 
         final user = widget.auth.user;
@@ -190,7 +188,6 @@ class _MemberHomeContentState extends State<MemberHomeContent> {
   }
 }
 
-
 /// Статус оплаты за месяц (B).
 ///
 /// Показывается только факт, без сумм: BR-010 закрывает финансы для участника, а
@@ -228,6 +225,7 @@ class _PaymentStatusLine extends StatelessWidget {
     );
   }
 }
+
 /// Ступень выбранного спортсмена (ADR-0012).
 ///
 /// Ступень — источник истины, пояс выводится из неё. Показываем ступень, потому
@@ -241,16 +239,12 @@ class _BeltLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final description = athlete.rankLabel ??
-        beltDescription(athlete.beltGrade, athlete.beltAwardedAt);
+    final description =
+        athlete.rankLabel ?? beltDescription(athlete.beltGrade, athlete.beltAwardedAt);
 
     return Row(
       children: [
-        const Icon(
-          Icons.military_tech_outlined,
-          size: 16,
-          color: AppColors.textSecondary,
-        ),
+        const Icon(Icons.military_tech_outlined, size: 16, color: AppColors.textSecondary),
         const SizedBox(width: AppSpacing.xs),
         Text(
           description,
@@ -320,11 +314,7 @@ class AthleteSwitcher extends StatelessWidget {
 }
 
 class _AthleteChip extends StatelessWidget {
-  const _AthleteChip({
-    required this.athlete,
-    required this.selected,
-    required this.onTap,
-  });
+  const _AthleteChip({required this.athlete, required this.selected, required this.onTap});
 
   final LinkedAthlete athlete;
   final bool selected;
@@ -339,10 +329,7 @@ class _AthleteChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.pill),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -373,11 +360,7 @@ class _AthleteChip extends StatelessWidget {
 /// Оранжевая заливка и белый текст по макету: это самое важное, что участник
 /// хочет узнать, открыв приложение.
 class _NextSessionCard extends StatelessWidget {
-  const _NextSessionCard({
-    required this.session,
-    this.onOpenSchedule,
-    this.now = DateTime.now,
-  });
+  const _NextSessionCard({required this.session, this.onOpenSchedule, this.now = DateTime.now});
 
   final TrainingSession? session;
   final VoidCallback? onOpenSchedule;
@@ -512,23 +495,14 @@ class _QuickActions extends StatelessWidget {
           onTap: onOpenAttendance,
         ),
         const SizedBox(width: AppSpacing.sm),
-        _QuickAction(
-          icon: Icons.campaign_outlined,
-          label: 'Новости',
-          onTap: onOpenNews,
-        ),
+        _QuickAction(icon: Icons.campaign_outlined, label: 'Новости', onTap: onOpenNews),
       ],
     );
   }
 }
 
 class _QuickAction extends StatelessWidget {
-  const _QuickAction({
-    required this.icon,
-    required this.label,
-    this.badge,
-    this.onTap,
-  });
+  const _QuickAction({required this.icon, required this.label, this.badge, this.onTap});
 
   final IconData icon;
   final String label;
@@ -545,10 +519,7 @@ class _QuickAction extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.card),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: AppSpacing.lg,
-              horizontal: AppSpacing.sm,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.sm),
             child: Column(
               children: [
                 SizedBox(
@@ -658,10 +629,7 @@ class _AttendanceCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 'Без отметки: ${summary.unmarked}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
           ],
@@ -698,10 +666,7 @@ class _NewsCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (post == null)
-                const Text(
-                  'Объявлений пока нет.',
-                  style: TextStyle(color: AppColors.textSecondary),
-                )
+                const Text('Объявлений пока нет.', style: TextStyle(color: AppColors.textSecondary))
               else ...[
                 Row(
                   children: [
@@ -710,10 +675,7 @@ class _NewsCard extends StatelessWidget {
                       const SizedBox(width: AppSpacing.xs),
                     ],
                     Expanded(
-                      child: Text(
-                        post.title,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
+                      child: Text(post.title, style: Theme.of(context).textTheme.titleMedium),
                     ),
                   ],
                 ),
@@ -722,19 +684,13 @@ class _NewsCard extends StatelessWidget {
                   post.body,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    height: 1.4,
-                  ),
+                  style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
                 ),
                 if (post.publishedAt != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     _shortDate(post.publishedAt!),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textTertiary,
-                    ),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textTertiary),
                   ),
                 ],
               ],
@@ -758,9 +714,7 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-        ),
+        Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
         if (trailing != null)
           TextButton(
             onPressed: onTrailingTap,
@@ -796,10 +750,7 @@ class _InlineError extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(color: AppColors.danger, fontSize: 13),
-            ),
+            child: Text(message, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
           ),
           TextButton(onPressed: onRetry, child: const Text('Повторить')),
         ],
@@ -834,7 +785,6 @@ class _ErrorState extends StatelessWidget {
   }
 }
 
-
 /// «Сегодня», «Завтра» или дата с днем недели.
 String _relativeDay(DateTime value, {DateTime? now}) {
   final current = now ?? DateTime.now();
@@ -862,7 +812,6 @@ String _time(DateTime value) {
 String _shortDate(DateTime value) {
   return '${value.day}.${value.month.toString().padLeft(2, '0')}.${value.year}';
 }
-
 
 /// Экран, когда детей ещё нет (ADR-0015).
 ///
@@ -897,10 +846,7 @@ class _NoChildrenState extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             if (onAddChild != null)
-              FilledButton(
-                onPressed: onAddChild,
-                child: const Text('Добавить ребёнка'),
-              ),
+              FilledButton(onPressed: onAddChild, child: const Text('Добавить ребёнка')),
             const SizedBox(height: AppSpacing.sm),
             const Text(
               'А пока смотрите новости клуба и расписание на своих вкладках.',

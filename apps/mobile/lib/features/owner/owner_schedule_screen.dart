@@ -45,24 +45,26 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
   /// Сервер сравнивает startsAt >= from AND startsAt < to, поэтому
   /// одинаковые from/to для одного дня давали пустой список.
   ({String from, String to}) get _interval => switch (_mode) {
-        _Range.day => ClubClock.dayRange(_anchor),
-        _Range.week => ClubClock.weekRange(_anchor),
-        _Range.month => ClubClock.monthRange(_anchor),
-      };
+    _Range.day => ClubClock.dayRange(_anchor),
+    _Range.week => ClubClock.weekRange(_anchor),
+    _Range.month => ClubClock.monthRange(_anchor),
+  };
 
   DateTime get _rangeStart => switch (_mode) {
-        _Range.day => DateTime(_anchor.year, _anchor.month, _anchor.day),
-        _Range.week =>
-          DateTime(_anchor.year, _anchor.month, _anchor.day)
-              .subtract(Duration(days: _anchor.weekday - 1)),
-        _Range.month => DateTime(_anchor.year, _anchor.month, 1),
-      };
+    _Range.day => DateTime(_anchor.year, _anchor.month, _anchor.day),
+    _Range.week => DateTime(
+      _anchor.year,
+      _anchor.month,
+      _anchor.day,
+    ).subtract(Duration(days: _anchor.weekday - 1)),
+    _Range.month => DateTime(_anchor.year, _anchor.month, 1),
+  };
 
   DateTime get _rangeEnd => switch (_mode) {
-        _Range.day => _rangeStart,
-        _Range.week => _rangeStart.add(const Duration(days: 6)),
-        _Range.month => DateTime(_anchor.year, _anchor.month + 1, 0),
-      };
+    _Range.day => _rangeStart,
+    _Range.week => _rangeStart.add(const Duration(days: 6)),
+    _Range.month => DateTime(_anchor.year, _anchor.month + 1, 0),
+  };
 
   Future<void> _load() async {
     final token = widget.auth.session?.accessToken;
@@ -80,8 +82,9 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
         token: token,
       );
       final list = _listOf(response)
-        ..sort((a, b) => ((a['startsAt'] as String?) ?? '')
-            .compareTo((b['startsAt'] as String?) ?? ''));
+        ..sort(
+          (a, b) => ((a['startsAt'] as String?) ?? '').compareTo((b['startsAt'] as String?) ?? ''),
+        );
       if (!mounted) {
         return;
       }
@@ -96,7 +99,6 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
       }
     }
   }
-
 
   void _shift(int direction) {
     setState(() {
@@ -150,11 +152,8 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
   }
 
   void _openSession(Map<String, dynamic> session) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => OwnerSessionDetailsScreen(session: session),
-      ),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => OwnerSessionDetailsScreen(session: session)));
   }
 
   @override
@@ -195,10 +194,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                     tooltip: 'Выбрать дату',
                   ),
                   const Spacer(),
-                  TextButton(
-                    onPressed: _goToday,
-                    child: const Text('Сегодня'),
-                  ),
+                  TextButton(onPressed: _goToday, child: const Text('Сегодня')),
                   const Spacer(),
                   IconButton(
                     onPressed: () => _shift(1),
@@ -256,8 +252,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
             ),
             const SizedBox(height: 6),
-            const Text('Выберите другой период',
-                style: TextStyle(color: AppColors.textSecondary)),
+            const Text('Выберите другой период', style: TextStyle(color: AppColors.textSecondary)),
           ],
         ),
       );
@@ -265,28 +260,29 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
 
     return switch (_mode) {
       _Range.day => _DayView(sessions: _sessions, onOpen: _openSession),
-      _Range.week => _WeekView(
-          start: _rangeStart,
-          sessions: _sessions,
-          onOpen: _openSession,
-        ),
-      _Range.month => _MonthView(
-          month: _anchor,
-          sessions: _sessions,
-          onOpenDay: _openDay,
-        ),
+      _Range.week => _WeekView(start: _rangeStart, sessions: _sessions, onOpen: _openSession),
+      _Range.month => _MonthView(month: _anchor, sessions: _sessions, onOpenDay: _openDay),
     };
   }
 
   String _periodLabel() {
     const months = [
-      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+      'января',
+      'февраля',
+      'марта',
+      'апреля',
+      'мая',
+      'июня',
+      'июля',
+      'августа',
+      'сентября',
+      'октября',
+      'ноября',
+      'декабря',
     ];
     return switch (_mode) {
       _Range.day => '${_anchor.day} ${months[_anchor.month - 1]} ${_anchor.year}',
-      _Range.week =>
-        '${_rangeStart.day}–${_rangeEnd.day} ${months[_rangeEnd.month - 1]}',
+      _Range.week => '${_rangeStart.day}–${_rangeEnd.day} ${months[_rangeEnd.month - 1]}',
       _Range.month => '${months[_anchor.month - 1]} ${_anchor.year}',
     };
   }
@@ -304,8 +300,7 @@ class _DayView extends StatelessWidget {
     final byHall = <String, List<Map<String, dynamic>>>{};
     for (final session in sessions) {
       final hall = (session['hallName'] as String?)?.trim();
-      byHall.putIfAbsent(hall?.isNotEmpty == true ? hall! : 'Зал не указан',
-          () => []).add(session);
+      byHall.putIfAbsent(hall?.isNotEmpty == true ? hall! : 'Зал не указан', () => []).add(session);
     }
 
     return RefreshIndicator(
@@ -316,8 +311,10 @@ class _DayView extends StatelessWidget {
           for (final entry in byHall.entries) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(2, 8, 2, 8),
-              child: Text(entry.key,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              child: Text(
+                entry.key,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
             ),
             for (final session in entry.value)
               _SessionTile(session: session, onTap: () => onOpen(session)),
@@ -330,22 +327,34 @@ class _DayView extends StatelessWidget {
 
 /// Неделя: заголовок дня с датой, под ним занятия.
 class _WeekView extends StatelessWidget {
-  const _WeekView({
-    required this.start,
-    required this.sessions,
-    required this.onOpen,
-  });
+  const _WeekView({required this.start, required this.sessions, required this.onOpen});
 
   final DateTime start;
   final List<Map<String, dynamic>> sessions;
   final void Function(Map<String, dynamic>) onOpen;
 
   static const _weekdays = [
-    'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье',
+    'Понедельник',
+    'Вторник',
+    'Среда',
+    'Четверг',
+    'Пятница',
+    'Суббота',
+    'Воскресенье',
   ];
   static const _months = [
-    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+    'января',
+    'февраля',
+    'марта',
+    'апреля',
+    'мая',
+    'июня',
+    'июля',
+    'августа',
+    'сентября',
+    'октября',
+    'ноября',
+    'декабря',
   ];
 
   @override
@@ -359,16 +368,16 @@ class _WeekView extends StatelessWidget {
         for (final day in days) ...[
           _DayHeader(
             title: '${_weekdays[day.weekday - 1]}, ${day.day} ${_months[day.month - 1]}',
-            isToday: day.year == today.year &&
-                day.month == today.month &&
-                day.day == today.day,
+            isToday: day.year == today.year && day.month == today.month && day.day == today.day,
             count: _sessionsOf(day).length,
           ),
           if (_sessionsOf(day).isEmpty)
             const Padding(
               padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
-              child: Text('Занятий нет',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              child: Text(
+                'Занятий нет',
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
             )
           else
             for (final session in _sessionsOf(day))
@@ -417,11 +426,9 @@ class _DayHeader extends StatelessWidget {
           if (isToday)
             const Padding(
               padding: EdgeInsets.only(right: 6),
-              child: Text('сегодня',
-                  style: TextStyle(fontSize: 11, color: AppColors.accentDark)),
+              child: Text('сегодня', style: TextStyle(fontSize: 11, color: AppColors.accentDark)),
             ),
-          Text('$count',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text('$count', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -430,11 +437,7 @@ class _DayHeader extends StatelessWidget {
 
 /// Месяц: сетка с количеством занятий. Тап по дате открывает её день.
 class _MonthView extends StatelessWidget {
-  const _MonthView({
-    required this.month,
-    required this.sessions,
-    required this.onOpenDay,
-  });
+  const _MonthView({required this.month, required this.sessions, required this.onOpenDay});
 
   final DateTime month;
   final List<Map<String, dynamic>> sessions;
@@ -469,10 +472,11 @@ class _MonthView extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Text(label,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 11, color: AppColors.textSecondary)),
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  ),
                 ),
               ),
           ],
@@ -494,9 +498,8 @@ class _MonthView extends StatelessWidget {
             final day = index - leading + 1;
             final date = DateTime(month.year, month.month, day);
             final count = counts[day] ?? 0;
-            final isToday = date.year == today.year &&
-                date.month == today.month &&
-                date.day == today.day;
+            final isToday =
+                date.year == today.year && date.month == today.month && date.day == today.day;
             return _MonthCell(
               day: day,
               count: count,
@@ -508,9 +511,11 @@ class _MonthView extends StatelessWidget {
         if (counts.isEmpty)
           const Padding(
             padding: EdgeInsets.only(top: 16),
-            child: Text('В этом месяце занятий нет',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            child: Text(
+              'В этом месяце занятий нет',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
           ),
       ],
     );
@@ -557,10 +562,7 @@ class _MonthCell extends StatelessWidget {
               ),
             ),
             if (hasSessions)
-              Text(
-                '$count зан.',
-                style: const TextStyle(fontSize: 9, color: AppColors.accentDark),
-              ),
+              Text('$count зан.', style: const TextStyle(fontSize: 9, color: AppColors.accentDark)),
           ],
         ),
       ),
@@ -596,10 +598,7 @@ class _SessionTile extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             decoration: BoxDecoration(
               border: Border(
-                left: BorderSide(
-                  color: cancelled ? AppColors.danger : AppColors.accent,
-                  width: 3,
-                ),
+                left: BorderSide(color: cancelled ? AppColors.danger : AppColors.accent, width: 3),
               ),
             ),
             child: Column(
@@ -614,23 +613,24 @@ class _SessionTile extends StatelessWidget {
                     ),
                     const Spacer(),
                     if (cancelled)
-                      const Text('отменено',
-                          style: TextStyle(fontSize: 11, color: AppColors.danger)),
+                      const Text(
+                        'отменено',
+                        style: TextStyle(fontSize: 11, color: AppColors.danger),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 2),
                 Text(group, style: const TextStyle(fontWeight: FontWeight.w600)),
                 if (hall != null && hall.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(hall,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
+                  Text(hall, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ],
                 if (trainer != null && trainer.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(trainer,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
+                  Text(
+                    trainer,
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
                 ],
               ],
             ),

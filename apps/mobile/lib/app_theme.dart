@@ -14,16 +14,14 @@ class AppTheme {
   static const Color brandOrange = AppColors.accent;
 
   static ThemeData light() {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.accent,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: AppColors.accent,
-      onPrimary: Colors.white,
-      surface: AppColors.background,
-      onSurface: AppColors.textPrimary,
-      error: AppColors.danger,
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(seedColor: AppColors.accent, brightness: Brightness.light).copyWith(
+          primary: AppColors.accent,
+          onPrimary: Colors.white,
+          surface: AppColors.background,
+          onSurface: AppColors.textPrimary,
+          error: AppColors.danger,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -45,7 +43,8 @@ class AppTheme {
           color: AppColors.textPrimary,
           fontSize: 22,
           fontWeight: FontWeight.w700,
-          fontFamily: 'Inter', fontFamilyFallback: ['Roboto', 'Noto Sans'],
+          fontFamily: 'Inter',
+          fontFamilyFallback: ['Roboto', 'Noto Sans'],
         ),
       ),
 
@@ -59,13 +58,12 @@ class AppTheme {
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(52),
           textStyle: const TextStyle(
-            fontFamily: 'Inter', fontFamilyFallback: ['Roboto', 'Noto Sans'],
+            fontFamily: 'Inter',
+            fontFamilyFallback: ['Roboto', 'Noto Sans'],
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.control),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.control)),
         ),
       ),
 
@@ -73,11 +71,13 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.textPrimary,
           minimumSize: const Size.fromHeight(52),
-          textStyle: const TextStyle(fontFamily: 'Inter', fontFamilyFallback: ['Roboto', 'Noto Sans'], fontSize: 16),
-          side: const BorderSide(color: AppColors.divider),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.control),
+          textStyle: const TextStyle(
+            fontFamily: 'Inter',
+            fontFamilyFallback: ['Roboto', 'Noto Sans'],
+            fontSize: 16,
           ),
+          side: const BorderSide(color: AppColors.divider),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.control)),
         ),
       ),
 
@@ -143,11 +143,7 @@ class AppTheme {
         }),
       ),
 
-      dividerTheme: const DividerThemeData(
-        color: AppColors.divider,
-        thickness: 1,
-        space: 1,
-      ),
+      dividerTheme: const DividerThemeData(color: AppColors.divider, thickness: 1, space: 1),
 
       // Заголовки: по макету крупные и плотные, без засечек.
       textTheme: const TextTheme(

@@ -26,13 +26,13 @@ class MemberHomeController extends ChangeNotifier {
     required NewsRepository news,
     required PaymentStatusRepository payments,
     DateTime Function()? clock,
-  })  : _athleteRepository = athletes,
-        _groups = groups,
-        _schedule = schedule,
-        _attendance = attendance,
-        _news = news,
-        _payments = payments,
-        _clock = clock ?? DateTime.now;
+  }) : _athleteRepository = athletes,
+       _groups = groups,
+       _schedule = schedule,
+       _attendance = attendance,
+       _news = news,
+       _payments = payments,
+       _clock = clock ?? DateTime.now;
 
   final AthleteRepository _athleteRepository;
   final GroupRepository _groups;
@@ -186,10 +186,9 @@ class MemberHomeController extends ChangeNotifier {
   /// Отменённые пропускаются: показывать «тренировка отменена» вместо следующей
   /// было бы бесполезно. Занятия в прошлом тоже не подходят — это не «ближайшее».
   TrainingSession? _findNextSession(List<TrainingSession> sessions, DateTime now) {
-    final upcoming = sessions
-        .where((session) => !session.isCancelled && session.startsAt.isAfter(now))
-        .toList()
-      ..sort((left, right) => left.startsAt.compareTo(right.startsAt));
+    final upcoming =
+        sessions.where((session) => !session.isCancelled && session.startsAt.isAfter(now)).toList()
+          ..sort((left, right) => left.startsAt.compareTo(right.startsAt));
 
     return upcoming.isEmpty ? null : upcoming.first;
   }

@@ -18,10 +18,7 @@ Map<String, dynamic> sessionResponse({
     'accessToken': accessToken,
     'expiresIn': expiresIn,
     'refreshToken': refreshToken,
-    'refreshExpiresAt': DateTime.now()
-        .add(const Duration(days: 30))
-        .toUtc()
-        .toIso8601String(),
+    'refreshExpiresAt': DateTime.now().add(const Duration(days: 30)).toUtc().toIso8601String(),
     'user': {
       'id': 'user-1',
       'email': 'parent@octagon.local',
@@ -75,9 +72,7 @@ void main() {
 
       await expectLater(
         repository.login(email: 'parent@octagon.local', password: 'wrong'),
-        throwsA(
-          isA<ApiException>().having((error) => error.code, 'code', 'INVALID_CREDENTIALS'),
-        ),
+        throwsA(isA<ApiException>().having((error) => error.code, 'code', 'INVALID_CREDENTIALS')),
       );
 
       expect(await storage.read(), isNull);

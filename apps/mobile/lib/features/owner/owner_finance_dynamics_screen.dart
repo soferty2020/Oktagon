@@ -32,8 +32,7 @@ class OwnerFinanceDynamicsScreen extends StatefulWidget {
   final int? expectedTotal;
 
   @override
-  State<OwnerFinanceDynamicsScreen> createState() =>
-      _OwnerFinanceDynamicsScreenState();
+  State<OwnerFinanceDynamicsScreen> createState() => _OwnerFinanceDynamicsScreenState();
 }
 
 enum FinanceFocus { received, expected, debt }
@@ -44,8 +43,18 @@ class _OwnerFinanceDynamicsScreenState extends State<OwnerFinanceDynamicsScreen>
   List<Map<String, dynamic>> _points = [];
 
   static const _months = [
-    'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
-    'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь',
+    'январь',
+    'февраль',
+    'март',
+    'апрель',
+    'май',
+    'июнь',
+    'июль',
+    'август',
+    'сентябрь',
+    'октябрь',
+    'ноябрь',
+    'декабрь',
   ];
 
   @override
@@ -95,10 +104,10 @@ class _OwnerFinanceDynamicsScreenState extends State<OwnerFinanceDynamicsScreen>
   }
 
   String get _title => switch (widget.focus) {
-        FinanceFocus.received => 'Поступления',
-        FinanceFocus.expected => 'Ожидаемые начисления',
-        FinanceFocus.debt => 'Задолженность',
-      };
+    FinanceFocus.received => 'Поступления',
+    FinanceFocus.expected => 'Ожидаемые начисления',
+    FinanceFocus.debt => 'Задолженность',
+  };
 
   Widget _buildBody() {
     if (_loading) {
@@ -120,8 +129,7 @@ class _OwnerFinanceDynamicsScreenState extends State<OwnerFinanceDynamicsScreen>
     }
     if (_points.isEmpty) {
       return const Center(
-        child: Text('Данных за период нет',
-            style: TextStyle(color: AppColors.textSecondary)),
+        child: Text('Данных за период нет', style: TextStyle(color: AppColors.textSecondary)),
       );
     }
 
@@ -133,38 +141,36 @@ class _OwnerFinanceDynamicsScreenState extends State<OwnerFinanceDynamicsScreen>
         else
           for (final point in _points)
             _MonthRow(
-            label: '${_months[((point['month'] as num?)?.toInt() ?? 1) - 1]} '
-                '${point['year']}',
-            value: _value(point),
-            secondary: _secondary(point),
-            highlight: (point['month'] as num?)?.toInt() == widget.month &&
-                (point['year'] as num?)?.toInt() == widget.year,
-          ),
+              label:
+                  '${_months[((point['month'] as num?)?.toInt() ?? 1) - 1]} '
+                  '${point['year']}',
+              value: _value(point),
+              secondary: _secondary(point),
+              highlight:
+                  (point['month'] as num?)?.toInt() == widget.month &&
+                  (point['year'] as num?)?.toInt() == widget.year,
+            ),
         const SizedBox(height: 16),
         Text(
           'Списка отдельных платежей API не отдаёт: суммы складываются из '
           'начислений и оплат, которые ведутся в веб-админке.',
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: AppColors.textSecondary),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
         ),
       ],
     );
   }
 
   String _value(Map<String, dynamic> point) => switch (widget.focus) {
-        FinanceFocus.received => _money(point['received']),
-        // API не отдаёт ожидаемые начисления по месяцам: показываем только
-        // фактические поступления и говорим об этом прямо.
-        FinanceFocus.expected => _money(point['received']),
-        FinanceFocus.debt => _money(point['debt']),
-      };
+    FinanceFocus.received => _money(point['received']),
+    // API не отдаёт ожидаемые начисления по месяцам: показываем только
+    // фактические поступления и говорим об этом прямо.
+    FinanceFocus.expected => _money(point['received']),
+    FinanceFocus.debt => _money(point['debt']),
+  };
 
   String _secondary(Map<String, dynamic> point) {
     final debtors = (point['debtors'] as num?)?.toInt() ?? 0;
-    final withoutExpected =
-        (point['debtorsWithoutExpected'] as num?)?.toInt() ?? 0;
+    final withoutExpected = (point['debtorsWithoutExpected'] as num?)?.toInt() ?? 0;
     if (withoutExpected > 0) {
       return '$debtors должников · $withoutExpected без тарифа';
     }
@@ -209,9 +215,7 @@ class _MonthRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: highlight ? AppColors.accentSoft : Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: highlight ? AppColors.accent : AppColors.divider,
-        ),
+        border: Border.all(color: highlight ? AppColors.accent : AppColors.divider),
       ),
       child: Row(
         children: [
@@ -219,12 +223,12 @@ class _MonthRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(secondary,
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary)),
+                Text(
+                  secondary,
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
               ],
             ),
           ),
@@ -234,6 +238,7 @@ class _MonthRow extends StatelessWidget {
     );
   }
 }
+
 /// Ожидаемые начисления: API отдаёт только общую сумму месяца.
 ///
 /// Показывать вместо неё поступления нельзя — это разные деньги. Поэтому
@@ -256,16 +261,18 @@ class _ExpectedNotice extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Ожидаемые начисления',
-              style: TextStyle(color: AppColors.textSecondary)),
+          const Text('Ожидаемые начисления', style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 4),
           if (hasValue)
-            Text(_money(expected!),
-                style:
-                    const TextStyle(fontSize: 28, fontWeight: FontWeight.w700))
+            Text(
+              _money(expected!),
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+            )
           else
-            const Text('Сумма на текущий месяц не задана',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            const Text(
+              'Сумма на текущий месяц не задана',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
           const SizedBox(height: 12),
           const Text(
             'API отдаёт ожидаемую сумму только целиком за месяц — разбивки по '

@@ -9,11 +9,7 @@ import 'trainer_students_controller.dart';
 /// Список детей из групп тренера с поиском. Поиск локальный: учеников в клубе
 /// десятки, и сетевой запрос на каждое нажатие был бы медленнее фильтрации.
 class TrainerStudentsScreen extends StatefulWidget {
-  const TrainerStudentsScreen({
-    super.key,
-    required this.auth,
-    required this.controller,
-  });
+  const TrainerStudentsScreen({super.key, required this.auth, required this.controller});
 
   final AuthController auth;
   final TrainerStudentsController controller;
@@ -158,10 +154,7 @@ class _StudentTile extends StatelessWidget {
             backgroundColor: AppColors.accentSoft,
             child: Text(
               initial,
-              style: const TextStyle(
-                color: AppColors.accent,
-                fontWeight: FontWeight.w700,
-              ),
+              style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -169,18 +162,12 @@ class _StudentTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
+                Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
                 if (groups.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
                     groups.join(' · '),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                 ],
               ],

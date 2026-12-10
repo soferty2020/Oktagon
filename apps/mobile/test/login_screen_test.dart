@@ -16,10 +16,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     final controller = AuthController(
-      repository: AuthRepository(
-        client: FakeApiClient(),
-        storage: InMemoryTokenStorage(),
-      ),
+      repository: AuthRepository(client: FakeApiClient(), storage: InMemoryTokenStorage()),
     );
 
     await tester.pumpWidget(

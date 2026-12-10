@@ -10,12 +10,7 @@ import 'onboarding_repository.dart';
 /// Оба до подтверждения не открывают данные ребёнка, поэтому экран не обещает
 /// мгновенного доступа: при заявке он честно говорит «ждём решения».
 class LinkChildScreen extends StatefulWidget {
-  const LinkChildScreen({
-    super.key,
-    required this.onboarding,
-    required this.auth,
-    this.onLinked,
-  });
+  const LinkChildScreen({super.key, required this.onboarding, required this.auth, this.onLinked});
 
   final OnboardingRepository onboarding;
   final AuthController auth;
@@ -174,8 +169,7 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          if (_message != null)
-            _Banner(text: _message!, tone: _Tone.success),
+          if (_message != null) _Banner(text: _message!, tone: _Tone.success),
           if (_error != null) _Banner(text: _error!, tone: _Tone.error),
 
           Text('Код от тренера', style: Theme.of(context).textTheme.titleMedium),
@@ -192,10 +186,7 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
                 TextFormField(
                   controller: _code,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: 'Код',
-                    hintText: 'K7M2P4QX',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Код', hintText: 'K7M2P4QX'),
                   validator: (value) =>
                       (value ?? '').trim().length < 6 ? 'Код слишком короткий' : null,
                 ),
@@ -226,8 +217,7 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
                 TextFormField(
                   controller: _lastName,
                   decoration: const InputDecoration(labelText: 'Фамилия ребёнка'),
-                  validator: (value) =>
-                      (value ?? '').trim().isEmpty ? 'Укажите фамилию' : null,
+                  validator: (value) => (value ?? '').trim().isEmpty ? 'Укажите фамилию' : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
@@ -270,8 +260,8 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
                   request.isRejected
                       ? 'Отклонена: ${request.rejectReason ?? 'без причины'}'
                       : request.isPending
-                          ? 'Ожидает решения администратора'
-                          : 'Подтверждена',
+                      ? 'Ожидает решения администратора'
+                      : 'Подтверждена',
                 ),
               ),
             ),

@@ -112,11 +112,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         // Если сегодня занятий нет, открывается первый день с занятиями: пустой
         // экран при наличии расписания выглядел бы как ошибка. Выбор хранится в
         // поле, но вычисляется здесь без изменения состояния во время сборки.
-        final effectiveDate = _selectedDate ??
-            dates.firstWhere(
-              (date) => _sessionsForDate(date).isNotEmpty,
-              orElse: _today,
-            );
+        final effectiveDate =
+            _selectedDate ??
+            dates.firstWhere((date) => _sessionsForDate(date).isNotEmpty, orElse: _today);
 
         final selectedSessions = _sessionsForDate(effectiveDate);
 
@@ -131,10 +129,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             Text('Расписание', style: Theme.of(context).textTheme.headlineMedium),
             if (widget.athleteName.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
-              Text(
-                widget.athleteName,
-                style: const TextStyle(color: AppColors.textSecondary),
-              ),
+              Text(widget.athleteName, style: const TextStyle(color: AppColors.textSecondary)),
             ],
             const SizedBox(height: AppSpacing.lg),
 
@@ -217,18 +212,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Тренер увидит предупреждение в журнале занятия'),
-        ),
+        const SnackBar(content: Text('Тренер увидит предупреждение в журнале занятия')),
       );
     } on Object {
       if (!mounted) {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Не удалось отправить предупреждение')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Не удалось отправить предупреждение')));
     }
   }
 }
@@ -276,9 +268,7 @@ class _DateStrip extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.control),
-                  border: Border.all(
-                    color: isSelected ? AppColors.accent : AppColors.divider,
-                  ),
+                  border: Border.all(color: isSelected ? AppColors.accent : AppColors.divider),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -367,10 +357,7 @@ class _SessionTile extends StatelessWidget {
               ),
               Text(
                 _time(session.endsAt),
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
+                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -391,10 +378,7 @@ class _SessionTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     details,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
+                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                   ),
                 ],
               ],
@@ -409,11 +393,7 @@ class _SessionTile extends StatelessWidget {
             IconButton(
               tooltip: 'Сообщить об отсутствии',
               onPressed: onReportAbsence,
-              icon: const Icon(
-                Icons.event_busy_outlined,
-                size: 20,
-                color: AppColors.textSecondary,
-              ),
+              icon: const Icon(Icons.event_busy_outlined, size: 20, color: AppColors.textSecondary),
             ),
         ],
       ),
@@ -481,11 +461,7 @@ class _AbsenceDialogState extends State<_AbsenceDialog> {
 }
 
 class _EmptyView extends StatelessWidget {
-  const _EmptyView({
-    required this.title,
-    required this.message,
-    this.compact = false,
-  });
+  const _EmptyView({required this.title, required this.message, this.compact = false});
 
   final String title;
   final String message;

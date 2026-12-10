@@ -58,9 +58,7 @@ class OwnerSessionDetailsScreen extends StatelessWidget {
                 children: [
                   const Icon(Icons.info_outline, color: AppColors.accentDark, size: 20),
                   const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(changeReason, style: const TextStyle(fontSize: 13)),
-                  ),
+                  Expanded(child: Text(changeReason, style: const TextStyle(fontSize: 13))),
                 ],
               ),
             ),
@@ -68,9 +66,7 @@ class OwnerSessionDetailsScreen extends StatelessWidget {
           const SizedBox(height: 20),
           Text(
             'Посещаемость отмечает тренер, изменения расписания — в веб-админке.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -78,11 +74,11 @@ class OwnerSessionDetailsScreen extends StatelessWidget {
   }
 
   String _statusLabel(String? status) => switch (status) {
-        'CANCELLED' => 'Отменено',
-        'MOVED' => 'Перенесено',
-        'COMPLETED' => 'Проведено',
-        _ => 'По расписанию',
-      };
+    'CANCELLED' => 'Отменено',
+    'MOVED' => 'Перенесено',
+    'COMPLETED' => 'Проведено',
+    _ => 'По расписанию',
+  };
 }
 
 class _InfoCard extends StatelessWidget {
@@ -107,8 +103,7 @@ class _InfoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(rows[i].$1,
-                      style: const TextStyle(color: AppColors.textSecondary)),
+                  child: Text(rows[i].$1, style: const TextStyle(color: AppColors.textSecondary)),
                 ),
                 const SizedBox(width: 12),
                 Flexible(

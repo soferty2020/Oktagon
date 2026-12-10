@@ -59,11 +59,8 @@ class _TrainerTodayScreenState extends State<TrainerTodayScreen> {
 
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) => AttendanceScreen(
-          auth: widget.auth,
-          controller: controller,
-          session: session,
-        ),
+        builder: (context) =>
+            AttendanceScreen(auth: widget.auth, controller: controller, session: session),
       ),
     );
 
@@ -126,20 +123,14 @@ class _TrainerTodayScreenState extends State<TrainerTodayScreen> {
               ),
 
               const SizedBox(height: AppSpacing.xl),
-              Text(
-                'Занятия на сегодня',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+              Text('Занятия на сегодня', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: AppSpacing.md),
 
               if (controller.todaySessions.isEmpty)
                 const _EmptyToday()
               else
                 for (final session in controller.todaySessions) ...[
-                  _SessionCard(
-                    session: session,
-                    onAttendance: () => _openAttendance(session),
-                  ),
+                  _SessionCard(session: session, onAttendance: () => _openAttendance(session)),
                   const SizedBox(height: AppSpacing.sm),
                 ],
             ],
@@ -153,11 +144,7 @@ class _TrainerTodayScreenState extends State<TrainerTodayScreen> {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
+  const _StatCard({required this.icon, required this.value, required this.label});
 
   final IconData icon;
   final String value;
@@ -179,20 +166,10 @@ class _StatCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                height: 1,
-              ),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, height: 1),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
-            ),
+            Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ],
         ),
       ),
@@ -208,9 +185,7 @@ class _SessionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final details = [
-      if (session.hallName != null) session.hallName!,
-    ].join(' · ');
+    final details = [if (session.hallName != null) session.hallName!].join(' · ');
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -226,20 +201,11 @@ class _SessionCard extends StatelessWidget {
             children: [
               Text(
                 '${_time(session.startsAt)} — ${_time(session.endsAt)}',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
               const Spacer(),
               if (details.isNotEmpty)
-                Text(
-                  details,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
+                Text(details, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -275,10 +241,7 @@ class _EmptyToday extends StatelessWidget {
         children: [
           const Icon(Icons.event_available, size: 36, color: AppColors.textSecondary),
           const SizedBox(height: AppSpacing.md),
-          Text(
-            'Сегодня занятий нет',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text('Сегодня занятий нет', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           const Text(
             'Расписание на другие дни — в разделе «Календарь».',
