@@ -248,6 +248,32 @@ export class ChatService {
     return this.toView(conversation, callerUserId);
   }
 
+  /**
+   * Кто с кем может начать личный диалог (#190, решение владельца клуба).
+   *
+   * - Родитель (MEMBER) пишет лично только тренеру: пользователю с действующим
+   *   профилем тренера. Остальное общение родителя — в групповых чатах.
+   * - Тренер и административные аккаунты (STAFF, SUPERADMIN) пишут кому угодно.
+   *
+   * Несуществующий, заблокированный и недоступный собеседник дают один ответ:
+   * иначе перебором можно было бы выяснить, какие аккаунты существуют.
+   */
+  private async assertCanStartDirect(callerUserId: string, counterpartId: string): Promise<void> {
+    const callerRole = await this.identity.getRole(callerUserId);
+    const counterpart = await this.chat.findDirectCandidate(counterpartId);
+
+    const reachable = counterpart !== null && counterpart.status !== 'BLOCKED';
+    const allowed =
+      reachable && (callerRole !== 'MEMBER' || (counterpart?.isActiveTrainer ?? false));
+
+    if (!allowed) {
+      throw new ApiException(
+        'FORBIDDEN' satisfies ApiErrorCode,
+        'Написать этому пользователю лично нельзя: родители пишут лично тренерам, остальное — в чатах групп',
+      );
+    }
+  }
+
   private async createOrGetDirect(
     callerUserId: string,
     participantIds: string[],
@@ -266,8 +292,12 @@ export class ChatService {
     const userIds = [callerUserId, counterpart];
     const existing = await this.chat.findDirectConversation(userIds);
     if (existing) {
+      // Уже начатый диалог доступен обоим участникам: родитель отвечает
+      // администратору, который написал ему первым.
       return this.toView(existing, callerUserId);
     }
+
+    await this.assertCanStartDirect(callerUserId, counterpart);
 
     const conversation = await this.chat.createConversation({
       type: ConversationType.DIRECT,
