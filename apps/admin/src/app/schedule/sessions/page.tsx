@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { AppShell, Notice, PageHeader } from '@/components/app-shell';
+import { formatClubDateTime, formatClubTime } from '@/lib/datetime';
 import { apiFetch, describeError } from '@/lib/api/client';
 import { getCurrentUser, readTokens } from '@/lib/server/session';
 import { CancelSessionForm, CreateSessionForm, MoveSessionForm } from '../schedule-forms';
@@ -268,20 +269,13 @@ function daysFromToday(days: number): string {
 }
 
 /**
- * Момент UTC в локальном времени сервера.
+ * Момент UTC во времени клуба (#215).
  *
  * Отдельная функция, чтобы форматирование было в одном месте: значения приходят
  * в UTC, а показывать их нужно человеку.
  */
 function formatLocal(iso: string, timeOnly = false): string {
-  const date = new Date(iso);
-  const pad = (value: number) => String(value).padStart(2, '0');
-  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-
-  if (timeOnly) {
-    return time;
-  }
-  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${time}`;
+  return timeOnly ? formatClubTime(iso) : formatClubDateTime(iso);
 }
 
 /** Ссылка «Показать ещё»: сохраняет фильтры и увеличивает лимит на 40. */

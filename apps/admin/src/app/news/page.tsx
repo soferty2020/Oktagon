@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { AppShell, Notice, PageHeader } from '@/components/app-shell';
 import { CreatePanel } from '@/components/ui/create-panel';
 import { EmptyState } from '@/components/empty-state';
+import { formatClubDateTime } from '@/lib/datetime';
 import { apiFetch, describeError } from '@/lib/api/client';
 import { getCurrentUser, readTokens } from '@/lib/server/session';
 import { CreateNewsForm, PublishNewsForm } from './news-forms';
@@ -210,15 +211,7 @@ function StatusBadge({ status }: { status: string }) {
   return <span className={`rounded-full px-2 py-1 text-xs ${badge.className}`}>{badge.label}</span>;
 }
 
-/** Момент UTC в виде «01.04.2026 18:00». */
+/** Момент UTC во времени клуба: «01.04.2026 18:00» (#215). */
 function formatMoment(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
-    return iso;
-  }
-
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${pad(
-    date.getHours(),
-  )}:${pad(date.getMinutes())}`;
+  return formatClubDateTime(iso);
 }

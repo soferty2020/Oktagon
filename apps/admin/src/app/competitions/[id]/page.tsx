@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { AppShell, Notice, PageHeader } from '@/components/app-shell';
 import { EmptyState } from '@/components/empty-state';
 import { secondaryButtonClass } from '@/components/ui';
+import { formatClubLong } from '@/lib/datetime';
 import { apiFetch, describeError } from '@/lib/api/client';
 import { getCurrentUser, readTokens } from '@/lib/server/session';
 import {
@@ -160,11 +161,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ id
       <PageHeader
         title={competition.title}
         description={[
-          new Date(competition.startsAt).toLocaleDateString('ru-RU', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          }),
+          formatClubLong(competition.startsAt, { day: 'numeric', month: 'long', year: 'numeric' }),
           competition.location,
           competition.organizer,
         ]
