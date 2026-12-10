@@ -213,7 +213,7 @@ function CategoryGroup({
 
   return (
     <section>
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">{title}</h2>
+      <h2 className="mb-3 text-[15px] font-semibold text-ink">{title}</h2>
       <div className="space-y-3">
         {categories.map((category) => (
           <article

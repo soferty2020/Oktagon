@@ -71,7 +71,7 @@ export default async function NewsPage({
     <AppShell user={user}>
       <PageHeader
         title="Новости"
-        description="Новости и комментарии видны всем пользователям клуба (BR-011)."
+        description="Новости и комментарии видны всем пользователям клуба."
         actions={
           <form action="/news" className="flex flex-wrap items-end gap-2">
             <label className="flex flex-col gap-1 text-xs font-medium text-muted">

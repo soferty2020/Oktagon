@@ -70,7 +70,7 @@ export default async function DebtRulesPage() {
       ) : (
         <>
           <Notice>
-            По умолчанию действует BR-004. Версия {current.data.version} вступила с{' '}
+            По умолчанию действуют базовые правила. Версия {current.data.version} вступила с{' '}
             {current.data.effectiveFrom.slice(0, 7)}. Прошлые месяцы не пересчитываются.
           </Notice>
 
@@ -84,7 +84,7 @@ export default async function DebtRulesPage() {
                   <li key={version.version} className="flex justify-between gap-3 border-b border-line py-1 last:border-0">
                     <span>
                       v{version.version} · с {version.effectiveFrom.slice(0, 7)}
-                      {version.isDefault ? ' · BR-004' : ''}
+                      {version.isDefault ? ' · по умолчанию' : ''}
                     </span>
                     <span className="text-muted">{version.note ?? '—'}</span>
                   </li>

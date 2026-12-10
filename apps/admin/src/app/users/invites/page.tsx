@@ -76,7 +76,7 @@ export default async function InvitesPage() {
           </div>
 
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+            <thead className="border-b border-line text-xs font-medium text-muted">
               <tr>
                 <th className="px-4 py-3">Электронная почта</th>
                 <th className="px-4 py-3">Роль</th>

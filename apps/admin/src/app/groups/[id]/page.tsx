@@ -227,7 +227,7 @@ export default async function GroupPage({
         <h2 className="text-sm font-semibold text-ink">Состав</h2>
 
         <table className="mt-3 w-full text-left text-sm">
-          <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+          <thead className="border-b border-line text-xs font-medium text-muted">
             <tr>
               <th className="py-2">Спортсмен</th>
               <th className="py-2">Статус</th>

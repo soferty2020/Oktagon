@@ -141,6 +141,7 @@ export function GroupsBoard({
             <input
               className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink outline-none focus-visible:border-accent"
               onChange={(event) => setSearchValue(event.target.value)}
+              aria-label="Поиск по названию группы"
               placeholder="Поиск по названию группы"
               value={searchValue}
             />
@@ -148,6 +149,7 @@ export function GroupsBoard({
 
           <select
             className="h-10 min-w-[140px] rounded-lg border border-line bg-white px-2 text-sm text-ink"
+            aria-label="Фильтр по залу"
             onChange={(event) => setHallId(event.target.value)}
             value={hallId}
           >
@@ -161,6 +163,7 @@ export function GroupsBoard({
 
           <select
             className="h-10 min-w-[140px] rounded-lg border border-line bg-white px-2 text-sm text-ink"
+            aria-label="Фильтр по тренеру"
             onChange={(event) => setTrainerId(event.target.value)}
             value={trainerId}
           >
@@ -174,6 +177,7 @@ export function GroupsBoard({
 
           <select
             className="h-10 min-w-[132px] rounded-lg border border-line bg-white px-2 text-sm text-ink"
+            aria-label="Фильтр по статусу"
             onChange={(event) => setStatus(event.target.value)}
             value={status}
           >

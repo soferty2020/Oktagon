@@ -158,8 +158,7 @@ export default async function AthleteFinancePage({
           <Notice>
             Спортсмен в заморозке с {formatCalendarDate(openFreeze.startedOn)}
             {openFreeze.reason ? ` (${openFreeze.reason})` : ''}. От задолженности освобождает
-            только заморозка, накрывающая начало месяца: задолженность оценивается на первое число
-            (BR-004).
+            только заморозка, накрывающая начало месяца: задолженность оценивается на первое число.
           </Notice>
         </div>
       ) : null}
@@ -192,7 +191,7 @@ export default async function AthleteFinancePage({
 
         {!canViewPayments ? (
           <div className="p-4">
-            <Notice>Оплаты скрыты: нет права: {describePermission('payments.view')} (BR-010).</Notice>
+            <Notice>Оплаты скрыты: нет права: {describePermission('payments.view')}.</Notice>
           </div>
         ) : periods && !periods.ok ? (
           <div className="p-4">
@@ -256,14 +255,14 @@ export default async function AthleteFinancePage({
         <div className="border-b border-line px-4 py-3">
           <h2 className="text-sm font-semibold text-ink">Заморозки</h2>
           <p className="mt-1 text-xs text-muted">
-            Заморозка — открытый период приостановления (BR-005). Начало и завершение можно внести
+            Заморозка — открытый период приостановления. Начало и завершение можно внести
             задним числом: ее часто оформляют, когда спортсмен уже вернулся.
           </p>
         </div>
 
         {!canViewFreezes ? (
           <div className="p-4">
-            <Notice>Заморозки скрыты: нет права: {describePermission('freezes.view')} (BR-010).</Notice>
+            <Notice>Заморозки скрыты: нет права: {describePermission('freezes.view')}.</Notice>
           </div>
         ) : freezes && !freezes.ok ? (
           <div className="p-4">
@@ -298,7 +297,7 @@ export default async function AthleteFinancePage({
             ) : null}
 
             <table className="mt-2 w-full text-left text-sm">
-              <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+              <thead className="border-b border-line text-xs font-medium text-muted">
                 <tr>
                   <th className="py-2">Начало</th>
                   <th className="py-2">Завершение</th>
@@ -350,7 +349,7 @@ export default async function AthleteFinancePage({
         <p className="mt-1 text-sm text-muted">
           Статус выводится из суммы оплат и ручной отметки, а не вводится руками: иначе отметка
           «оплачено» расходилась бы с фактическими поступлениями. Ручная отметка «оплачен полностью»
-          (BR-003) имеет приоритет — она ставится именно тогда, когда расчеты шли вне системы.
+          имеет приоритет — она ставится именно тогда, когда расчеты шли вне системы.
           Отмена оплаты удаляет запись и пересчитывает период, чтобы ошибка ввода не осталась в
           истории как факт поступления денег.
         </p>

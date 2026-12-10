@@ -130,7 +130,7 @@ export default async function SessionAttendancePage({
 
       <section className="rounded-card border border-line bg-white p-5">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+          <thead className="border-b border-line text-xs font-medium text-muted">
             <tr>
               <th className="py-2">Спортсмен</th>
               <th className="py-2">Статус</th>

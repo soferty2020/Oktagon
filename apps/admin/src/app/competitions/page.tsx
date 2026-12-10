@@ -122,7 +122,7 @@ export default async function CompetitionsPage() {
       ) : (
         <div className="space-y-8">
           <section>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">
+            <h2 className="mb-3 text-[15px] font-semibold text-ink">
               Активные
             </h2>
             {active.length === 0 ? (
@@ -134,7 +134,7 @@ export default async function CompetitionsPage() {
 
           {archive.length > 0 ? (
             <section>
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">
+              <h2 className="mb-3 text-[15px] font-semibold text-ink">
                 Архив
               </h2>
               <CompetitionTable competitions={archive} />
