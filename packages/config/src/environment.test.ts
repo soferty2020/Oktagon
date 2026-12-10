@@ -87,6 +87,32 @@ describe('loadEnvironment', () => {
   });
 });
 
+describe('API_DOCS_ENABLED (#178)', () => {
+  const production = { ...validEnv, NODE_ENV: 'production', CORS_ORIGINS: 'https://admin.example' };
+
+  it('в production Swagger по умолчанию выключен', () => {
+    expect(loadEnvironment(production).API_DOCS_ENABLED).toBe(false);
+  });
+
+  it('в local и staging по умолчанию включён', () => {
+    expect(loadEnvironment(validEnv).API_DOCS_ENABLED).toBe(true);
+    expect(loadEnvironment({ ...production, NODE_ENV: 'staging' }).API_DOCS_ENABLED).toBe(true);
+  });
+
+  it('явное значение переопределяет умолчание', () => {
+    expect(loadEnvironment({ ...production, API_DOCS_ENABLED: 'true' }).API_DOCS_ENABLED).toBe(
+      true,
+    );
+    expect(loadEnvironment({ ...validEnv, API_DOCS_ENABLED: '0' }).API_DOCS_ENABLED).toBe(false);
+  });
+
+  it('непонятное значение — ошибка конфигурации, а не молчаливое умолчание', () => {
+    expect(() => loadEnvironment({ ...validEnv, API_DOCS_ENABLED: 'yes' })).toThrow(
+      EnvironmentValidationError,
+    );
+  });
+});
+
 describe('resolveCorsOrigins', () => {
   it('локально разрешает любой источник: админка ходит с разных портов', () => {
     // localhost:3001 и 127.0.0.1:3001 для браузера — разные источники, и
