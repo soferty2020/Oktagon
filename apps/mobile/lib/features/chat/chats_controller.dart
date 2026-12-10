@@ -14,6 +14,9 @@ class ChatsController extends ChangeNotifier {
 
   final ChatRepository _repository;
 
+  /// Нужен экрану выбора тренера (#195): тот же источник, что и у списка.
+  ChatRepository get repository => _repository;
+
   bool _loading = false;
   String? _error;
   List<ChatConversation> _conversations = const [];

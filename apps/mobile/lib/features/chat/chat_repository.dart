@@ -55,4 +55,36 @@ class ChatRepository {
     );
     return ChatMessage.fromJson(response, currentUserId: currentUserId);
   }
+
+  /// Тренеры, которым можно написать лично (#195). Список уже отфильтрован
+  /// сервером по правилу BR-012, свои тренеры — первыми.
+  Future<List<DirectContact>> contacts({required String token}) async {
+    final response = await _client.getJson('/conversations/contacts', token: token);
+
+    final raw = response['data'] ?? response;
+    if (raw is! List) {
+      return const [];
+    }
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(DirectContact.fromJson)
+        .toList(growable: false);
+  }
+
+  /// Открывает личный диалог с собеседником. Если диалог уже был, сервер
+  /// вернёт его же, а не создаст второй.
+  Future<ChatConversation> startDirect({
+    required String token,
+    required String userId,
+    required String currentUserId,
+  }) async {
+    final response = await _client.postJson(
+      '/conversations',
+      body: {
+        'participantIds': [userId],
+      },
+      token: token,
+    );
+    return ChatConversation.fromJson(response, currentUserId: currentUserId);
+  }
 }

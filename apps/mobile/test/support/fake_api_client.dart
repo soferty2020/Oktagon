@@ -19,6 +19,9 @@ class FakeApiClient implements ApiClient {
   /// Токены, с которыми выполнялись запросы.
   final List<String?> tokens = [];
 
+  /// Тела POST-запросов по порядку: проверяют, что ушло на сервер.
+  final List<Map<String, dynamic>?> postBodies = [];
+
   /// Параметры строки запроса по каждому вызову.
   final List<Map<String, String>?> queries = [];
 
@@ -39,6 +42,7 @@ class FakeApiClient implements ApiClient {
     String? token,
   }) {
     queries.add(null);
+    postBodies.add(body);
     return _respond('POST $path', token);
   }
 

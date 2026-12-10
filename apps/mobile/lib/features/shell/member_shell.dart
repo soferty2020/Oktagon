@@ -121,6 +121,8 @@ class _MemberShellState extends State<MemberShell> {
                   auth: widget.auth,
                   controller: widget.chats,
                   chatFactory: widget.chatFactory,
+                  // Родитель начинает личный диалог с тренером (BR-012, #195).
+                  canStartDirect: true,
                 ),
                 ProfileScreen(auth: widget.auth),
               ],

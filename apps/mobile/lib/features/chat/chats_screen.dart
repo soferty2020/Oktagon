@@ -6,6 +6,7 @@ import 'chat_controller.dart';
 import 'chat_models.dart';
 import 'chat_screen.dart';
 import 'chats_controller.dart';
+import 'new_direct_chat_screen.dart';
 
 /// Список диалогов (H8), оформление по макету.
 ///
@@ -18,6 +19,7 @@ class ChatsScreen extends StatefulWidget {
     required this.auth,
     required this.controller,
     required this.chatFactory,
+    this.canStartDirect = false,
     this.now = DateTime.now,
   });
 
@@ -27,6 +29,10 @@ class ChatsScreen extends StatefulWidget {
   /// Переписка создается на каждый диалог: состояние одной не должно переходить
   /// в другую.
   final ChatController Function() chatFactory;
+
+  /// Показывать «Написать тренеру» (#195). Включается у родителя: по BR-012 он
+  /// начинает личный диалог только с тренером, и выбор идёт из списка тренеров.
+  final bool canStartDirect;
 
   /// Источник текущего времени: в golden-тестах подменяется, иначе скриншот
   /// зависит от дня запуска.
@@ -82,6 +88,22 @@ class _ChatsScreenState extends State<ChatsScreen> {
     }
   }
 
+  /// Выбор тренера и переход в диалог с ним.
+  Future<void> _startDirect() async {
+    final conversation = await Navigator.of(context).push<ChatConversation>(
+      MaterialPageRoute(
+        builder: (context) => NewDirectChatScreen(
+          auth: widget.auth,
+          repository: widget.controller.repository,
+        ),
+      ),
+    );
+    if (conversation == null || !mounted) {
+      return;
+    }
+    await _open(conversation);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -99,7 +121,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
         }
 
         if (controller.conversations.isEmpty) {
-          return const _EmptyView();
+          return _EmptyView(onStartDirect: widget.canStartDirect ? _startDirect : null);
         }
 
         return RefreshIndicator(
@@ -123,9 +145,21 @@ class _ChatsScreenState extends State<ChatsScreen> {
               if (index == 0) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: Text(
-                    'Чат',
-                    style: Theme.of(context).textTheme.headlineMedium,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Чат',
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                      ),
+                      if (widget.canStartDirect)
+                        FilledButton.tonalIcon(
+                          onPressed: _startDirect,
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          label: const Text('Написать тренеру'),
+                        ),
+                    ],
                   ),
                 );
               }
@@ -280,7 +314,10 @@ class _ConversationTile extends StatelessWidget {
 }
 
 class _EmptyView extends StatelessWidget {
-  const _EmptyView();
+  const _EmptyView({this.onStartDirect});
+
+  /// «Написать тренеру», если пользователь может начать личный диалог.
+  final VoidCallback? onStartDirect;
 
   @override
   Widget build(BuildContext context) {
@@ -299,6 +336,14 @@ class _EmptyView extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary),
             ),
+            if (onStartDirect != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              FilledButton.icon(
+                onPressed: onStartDirect,
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text('Написать тренеру'),
+              ),
+            ],
           ],
         ),
       ),

@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:octagon_mobile/app_theme.dart';
 import 'package:octagon_mobile/features/auth/auth_controller.dart';
 import 'package:octagon_mobile/features/auth/auth_repository.dart';
+import 'package:octagon_mobile/features/chat/chat_controller.dart';
+import 'package:octagon_mobile/features/chat/chat_repository.dart';
+import 'package:octagon_mobile/features/chat/chats_controller.dart';
 import 'package:octagon_mobile/features/schedule/schedule_models.dart';
 import 'package:octagon_mobile/features/news/news_controller.dart';
 import 'package:octagon_mobile/features/news/news_repository.dart';
@@ -150,7 +153,9 @@ void main() {
 
       final client = buildClient();
       client.responses['GET /news'] = {'data': <Map<String, dynamic>>[]};
+      client.responses['GET /conversations'] = {'data': <Map<String, dynamic>>[]};
       final auth = await buildAuth(client);
+      final chatRepository = ChatRepository(client: client);
 
       final repository = TrainerRepository(client: client);
       final day = TrainerDayController(repository: repository, clock: () => now);
@@ -166,6 +171,8 @@ void main() {
       attestations: AttestationController(repository: ApiAttestationRepository(client: client)),
             news: NewsController(repository: NewsRepository(client: client)),
             attendanceFactory: () => AttendanceController(repository: repository),
+            chats: ChatsController(repository: chatRepository),
+            chatFactory: () => ChatController(repository: chatRepository),
           ),
         ),
       );

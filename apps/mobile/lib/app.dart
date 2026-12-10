@@ -171,6 +171,8 @@ class _OctagonAppState extends State<OctagonApp> {
       attestations: c.attestations,
       news: c.news,
       attendanceFactory: widget.attendanceFactory,
+      chats: c.chats,
+      chatFactory: widget.chatFactory,
     );
   }
 }

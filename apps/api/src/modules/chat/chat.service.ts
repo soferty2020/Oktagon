@@ -9,6 +9,7 @@ import {
   type ConversationDetails,
   type ConversationMemberView,
   type ConversationView,
+  type DirectContactView,
   type CreateConversationInput,
   type MessageView,
   type SendMessageInput,
@@ -129,6 +130,23 @@ export class ChatService {
    * BR-012: и родитель, и тренер могут начать личный диалог, поэтому отдельного
    * права на создание нет — достаточно быть участником клуба.
    */
+  /**
+   * С кем можно начать личный диалог (#195).
+   *
+   * Сейчас это тренеры клуба для любой роли: родителю правило BR-012 других
+   * собеседников не разрешает, а сотрудникам, которые пишут кому угодно,
+   * мобильное приложение предлагает тот же список. Свои тренеры (группы детей)
+   * идут первыми.
+   */
+  async listContacts(callerUserId: string): Promise<DirectContactView[]> {
+    const contacts = await this.chat.listDirectContacts(callerUserId);
+    return [...contacts].sort(
+      (a, b) =>
+        Number(b.isMyTrainer) - Number(a.isMyTrainer) ||
+        a.displayName.localeCompare(b.displayName, 'ru'),
+    );
+  }
+
   async create(callerUserId: string, input: CreateConversationInput): Promise<ConversationView> {
     if (input.groupId && input.participantIds?.length) {
       throw new ApiException(

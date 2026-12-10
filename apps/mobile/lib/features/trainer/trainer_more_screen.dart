@@ -2,15 +2,25 @@ import 'package:flutter/material.dart';
 
 import '../../design/tokens.dart';
 import '../auth/auth_controller.dart';
+import '../chat/chats_controller.dart';
 
-/// Раздел «Ещё» тренера (H10): профиль и выход.
+/// Раздел «Ещё» тренера (H10): чаты, профиль и выход.
 ///
 /// Отдельного экрана профиля у тренера нет — он не нужен: тренер меняет данные
 /// через администратора, а здесь важно видеть, под кем он вошел, и выйти.
 class TrainerMoreScreen extends StatelessWidget {
-  const TrainerMoreScreen({super.key, required this.auth});
+  const TrainerMoreScreen({
+    super.key,
+    required this.auth,
+    required this.chats,
+    required this.onOpenChats,
+  });
 
   final AuthController auth;
+
+  /// Чаты (#195): по нему показывается число непрочитанных.
+  final ChatsController chats;
+  final VoidCallback onOpenChats;
 
   @override
   Widget build(BuildContext context) {
@@ -33,9 +43,7 @@ class TrainerMoreScreen extends StatelessWidget {
               radius: 28,
               backgroundColor: AppColors.accentSoft,
               child: Text(
-                (user?.firstName.isNotEmpty ?? false)
-                    ? user!.firstName.characters.first
-                    : '?',
+                (user?.firstName.isNotEmpty ?? false) ? user!.firstName.characters.first : '?',
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
@@ -48,15 +56,9 @@ class TrainerMoreScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    user?.displayName ?? '',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+                  Text(user?.displayName ?? '', style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 2),
-                  Text(
-                    user?.email ?? '',
-                    style: const TextStyle(color: AppColors.textSecondary),
-                  ),
+                  Text(user?.email ?? '', style: const TextStyle(color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -64,6 +66,33 @@ class TrainerMoreScreen extends StatelessWidget {
         ),
 
         const SizedBox(height: AppSpacing.xl),
+
+        // Чаты групп и личные сообщения родителей (BR-012, #195).
+        ListenableBuilder(
+          listenable: chats,
+          builder: (context, _) {
+            final unread = chats.unreadTotal;
+            return Material(
+              color: AppColors.background,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                side: const BorderSide(color: AppColors.divider),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: const Icon(Icons.chat_bubble_outline),
+                title: const Text('Чаты'),
+                subtitle: const Text('Группы и сообщения родителей'),
+                trailing: unread > 0
+                    ? Badge(label: Text(unread > 99 ? '99+' : '$unread'))
+                    : const Icon(Icons.chevron_right),
+                onTap: onOpenChats,
+              ),
+            );
+          },
+        ),
+
+        const SizedBox(height: AppSpacing.lg),
 
         Container(
           decoration: BoxDecoration(
@@ -119,10 +148,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.lg,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
       child: Row(
         children: [
           Icon(icon, size: 20, color: AppColors.textSecondary),
@@ -130,10 +156,7 @@ class _Row extends StatelessWidget {
           Expanded(
             child: Text(label, style: const TextStyle(color: AppColors.textSecondary)),
           ),
-          Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],
       ),
     );
