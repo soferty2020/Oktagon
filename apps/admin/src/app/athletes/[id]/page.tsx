@@ -393,7 +393,7 @@ function ProfileHero({
             <div>
               <p className="text-xs text-[#8A7A6A]">Ступень</p>
               <p className="mt-1 flex items-baseline gap-1">
-                <span className="text-[56px] font-bold leading-none text-accent">
+                <span className="text-[56px] font-bold leading-none text-accent-text">
                   {rank.number}
                 </span>
                 {rank.suffix ? (
@@ -420,7 +420,7 @@ function ProfileHero({
                 Изменить
               </Link>
               <Link
-                className="rounded-[10px] bg-accent px-6 py-2.5 text-[13px] font-medium text-white hover:bg-accent/90"
+                className="rounded-[10px] bg-accent-fill px-6 py-2.5 text-[13px] font-medium text-white hover:bg-accent-text"
                 href={`/athletes/${athlete.id}?tab=attestations#add-certification`}
               >
                 + Аттестация

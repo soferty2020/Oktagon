@@ -240,7 +240,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 child: IconButton.filled(
                   onPressed: sending ? null : _send,
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.accent,
+                    backgroundColor: AppColors.accentFill,
                     foregroundColor: Colors.white,
                   ),
                   icon: sending
