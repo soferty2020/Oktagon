@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:octagon_mobile/core/api_exception.dart';
+import 'package:octagon_mobile/core/token_storage.dart';
 import 'package:octagon_mobile/features/auth/auth_controller.dart';
 import 'package:octagon_mobile/features/auth/auth_repository.dart';
 
@@ -104,4 +105,73 @@ void main() {
 
     expect(notifications, greaterThanOrEqualTo(2));
   });
+
+  group('запуск без сети (#192)', () {
+    late InMemoryTokenStorage storage;
+
+    setUp(() async {
+      storage = InMemoryTokenStorage();
+      controller = AuthController(
+        repository: AuthRepository(client: client, storage: storage),
+      );
+      await storage.write(
+        StoredTokens(
+          accessToken: 'expired-token',
+          refreshToken: 'refresh-token',
+          accessExpiresAt: DateTime.now().subtract(const Duration(minutes: 5)),
+        ),
+      );
+    });
+
+    test('истекший токен и нет сети: экран «нет связи», а не вечная заставка', () async {
+      client.errors['POST /auth/refresh'] = const ApiException(
+        code: 'NETWORK',
+        message: 'Нет связи с сервером. Проверьте соединение.',
+      );
+
+      await controller.restore();
+
+      expect(controller.status, AuthStatus.offline);
+      expect(controller.error, contains('Нет связи'));
+      expect(await storage.read(), isNotNull);
+    });
+
+    test('повтор после появления сети восстанавливает сессию', () async {
+      client.errors['POST /auth/refresh'] = const ApiException(
+        code: 'NETWORK',
+        message: 'Нет связи с сервером',
+      );
+      await controller.restore();
+      expect(controller.status, AuthStatus.offline);
+
+      client.errors.remove('POST /auth/refresh');
+      client.responses['POST /auth/refresh'] = sessionResponse(accessToken: 'fresh');
+      await controller.restore();
+
+      expect(controller.status, AuthStatus.authenticated);
+      expect(controller.session?.accessToken, 'fresh');
+      expect(controller.error, isNull);
+    });
+
+    test('сбой хранилища ведёт ко входу, а не к заставке', () async {
+      controller = AuthController(
+        repository: AuthRepository(client: client, storage: _BrokenStorage()),
+      );
+
+      await controller.restore();
+
+      expect(controller.status, AuthStatus.unauthenticated);
+    });
+  });
+}
+
+class _BrokenStorage implements TokenStorage {
+  @override
+  Future<StoredTokens?> read() => Future.error(StateError('storage is broken'));
+
+  @override
+  Future<void> write(StoredTokens tokens) async {}
+
+  @override
+  Future<void> clear() async {}
 }
