@@ -191,6 +191,10 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
       target: migrate
+      # Зеркало движков Prisma — только если задано явно (#173); по умолчанию
+      # официальный binaries.prisma.sh.
+      args:
+        PRISMA_ENGINES_MIRROR: ${PRISMA_ENGINES_MIRROR:-}
     env_file: .env.staging
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-octagon}?schema=public

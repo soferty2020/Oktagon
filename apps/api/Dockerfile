@@ -20,10 +20,6 @@ WORKDIR /repo
 # workspace-зависимостей. Без этого `pnpm build:packages` падал бы на отсутствии
 # tsc.
 FROM base AS deps
-# Зеркало движков Prisma: с этого хоста binaries.prisma.sh недоступен из
-# сборочной сети (SSL reset), поэтому движок берём с зеркала. Значение
-# переопределяется build-arg, если зеркало не нужно.
-
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/api/package.json apps/api/
 COPY packages/contracts/package.json packages/contracts/
@@ -68,8 +64,17 @@ COPY apps/api/package.json ./apps/api/package.json
 RUN pnpm build:packages
 # Prisma Client тоже нужен: отчёт читает БД через сгенерированный клиент, а в
 # стадии migrate его нет (генерируется в стадии build).
-ENV PRISMA_ENGINES_MIRROR=https://registry.npmmirror.com/-/binary/prisma
-RUN pnpm --filter @octagon/api exec prisma generate
+#
+# Движок Prisma по умолчанию скачивается с официального binaries.prisma.sh
+# (#173). Раньше здесь было зашито стороннее зеркало registry.npmmirror.com:
+# нативный бинарник для production приходил из чужого реестра, а контрольная
+# сумма — с того же зеркала, то есть не проверяла ничего. Если сборочная сеть
+# не достаёт до binaries.prisma.sh, зеркало задаётся явно и осознанно:
+#   docker compose build --build-arg PRISMA_ENGINES_MIRROR=<url> migrate
+# или переменной PRISMA_ENGINES_MIRROR в .env.<окружение> (см. compose).
+ARG PRISMA_ENGINES_MIRROR=
+RUN if [ -z "$PRISMA_ENGINES_MIRROR" ]; then unset PRISMA_ENGINES_MIRROR; fi; \
+    pnpm --filter @octagon/api exec prisma generate
 WORKDIR /repo/apps/api
 CMD ["pnpm", "db:deploy"]
 
