@@ -170,6 +170,13 @@ class AppTheme {
           fontWeight: FontWeight.w700,
           color: AppColors.textPrimary,
         ),
+        // headlineSmall раньше не задавался и брал вес 400 из Material 3: заголовки
+        // экранов руководителя и «Профиля» выглядели тоньше остальных (#218).
+        headlineSmall: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textPrimary,
+        ),
         titleLarge: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w700,

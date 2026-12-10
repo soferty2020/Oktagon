@@ -66,7 +66,7 @@ class _MemberShellState extends State<MemberShell> {
   int _index = 0;
 
   /// История посещений открывается отдельным экраном: в нижнюю навигацию она не
-  /// помещается (вкладок уже пять), а нужна точечно.
+  /// помещается (вкладок пять), а нужна точечно.
   Future<void> _openHistory(String? athleteId, String athleteName) async {
     if (athleteId == null) {
       return;
@@ -81,6 +81,20 @@ class _MemberShellState extends State<MemberShell> {
           controller: controller,
           athleteId: athleteId,
           athleteName: athleteName,
+        ),
+      ),
+    );
+  }
+
+  /// Новости открываются с главной («Новости клуба», «Все» и быстрое действие),
+  /// а не отдельной вкладкой (#218): шесть вкладок не помещались, подпись
+  /// «Расписание» переносилась на две строки.
+  Future<void> _openNews() {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          appBar: AppBar(),
+          body: NewsScreen(auth: widget.auth, controller: widget.news),
         ),
       ),
     );
@@ -103,7 +117,7 @@ class _MemberShellState extends State<MemberShell> {
                   controller: widget.home,
                   onboarding: widget.onboarding,
                   onOpenSchedule: () => setState(() => _index = 1),
-                  onOpenNews: () => setState(() => _index = 2),
+                  onOpenNews: _openNews,
                   onOpenAttendance: () => _openHistory(selected?.id, selected?.firstName ?? ''),
                 ),
                 ScheduleScreen(
@@ -115,7 +129,6 @@ class _MemberShellState extends State<MemberShell> {
                   groupId: widget.home.group?.id,
                   refreshKey: '${selected?.id ?? ''}:${widget.home.group?.id ?? ''}',
                 ),
-                NewsScreen(auth: widget.auth, controller: widget.news),
                 SportsScreen(auth: widget.auth, controller: widget.sports),
                 ChatsScreen(
                   auth: widget.auth,
@@ -148,11 +161,6 @@ class _MemberShellState extends State<MemberShell> {
                 icon: Icon(Icons.calendar_month_outlined),
                 selectedIcon: Icon(Icons.calendar_month),
                 label: 'Расписание',
-              ),
-              const NavigationDestination(
-                icon: Icon(Icons.campaign_outlined),
-                selectedIcon: Icon(Icons.campaign),
-                label: 'Новости',
               ),
               // Спорт: аттестации и соревнования ребёнка. Родитель только смотрит,
               // записи здесь нет — её оформляет тренер.
