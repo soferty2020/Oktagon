@@ -61,7 +61,7 @@ export function GrantPermissionForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
         >
           {pending ? '…' : 'Выдать'}
         </button>

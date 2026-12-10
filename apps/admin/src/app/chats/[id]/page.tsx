@@ -142,7 +142,7 @@ export default async function ConversationPage({
                         message.isDeleted
                           ? 'mt-1 max-w-xl rounded-card border border-line bg-canvas px-3 py-2 text-sm italic text-muted'
                           : isOwn
-                            ? 'mt-1 max-w-xl rounded-card bg-accent px-3 py-2 text-sm text-white'
+                            ? 'mt-1 max-w-xl rounded-card bg-accent-fill px-3 py-2 text-sm text-white'
                             : 'mt-1 max-w-xl rounded-card bg-canvas px-3 py-2 text-sm text-ink'
                       }
                     >

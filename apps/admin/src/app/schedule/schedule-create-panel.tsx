@@ -28,7 +28,7 @@ export function ScheduleCreatePanel({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-accent px-4 text-[13.5px] font-medium text-white hover:opacity-90 md:h-10"
+        className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-4 text-[13.5px] font-medium text-white hover:opacity-90 md:h-10"
       >
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
           <path d="M12 5v14M5 12h14" strokeLinecap="round" />

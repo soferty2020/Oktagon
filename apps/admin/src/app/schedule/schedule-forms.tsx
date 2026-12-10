@@ -20,7 +20,7 @@ const initialState: ScheduleFormState = {};
 const inputClass = fieldClass;
 const labelClass = 'flex flex-col gap-1 text-xs font-medium text-muted';
 const buttonClass =
-  'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60';
+  'rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-white disabled:opacity-60';
 
 const WEEKDAYS = [
   { value: 'MONDAY', label: 'Понедельник' },
@@ -75,7 +75,7 @@ export function CreateTemplateForm({
       className={inPanel ? '' : 'rounded-card border border-line bg-white p-4'}
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent-text">
           <svg
             aria-hidden
             className="h-5 w-5"
@@ -139,7 +139,7 @@ export function CreateTemplateForm({
         <button
           type="submit"
           disabled={pending}
-          className="h-[38px] self-end rounded-md bg-accent px-5 text-sm font-medium text-white hover:bg-accent/90 disabled:opacity-60"
+          className="h-[38px] self-end rounded-md bg-accent-fill px-5 text-sm font-medium text-white hover:bg-accent-text disabled:opacity-60"
         >
           {pending ? 'Создание…' : 'Создать'}
         </button>
