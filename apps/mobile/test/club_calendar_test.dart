@@ -51,7 +51,7 @@ void main() {
       expect(sunday.isBefore(DateTime.parse(range.to).toUtc()), isTrue);
     });
 
-test('границы не содержат «+»: в query он становится пробелом', () {
+    test('границы не содержат «+»: в query он становится пробелом', () {
       // Регресс: со смещением `+05:00` сервер отвечал VALIDATION_FAILED,
       // потому что `+` в query-строке декодируется как пробел.
       for (final range in [
@@ -148,15 +148,10 @@ test('границы не содержат «+»: в query он становит
       await tester.pumpAndSettle();
 
       // Русский MaterialLocalizations: подписи кнопок и месяцев.
-      final localizations = MaterialLocalizations.of(
-        tester.element(find.byType(Dialog).first),
-      );
+      final localizations = MaterialLocalizations.of(tester.element(find.byType(Dialog).first));
       expect(localizations.cancelButtonLabel, isNot('Cancel'));
       expect(localizations.cancelButtonLabel.toLowerCase(), contains('мен'));
-      expect(
-        localizations.formatMonthYear(DateTime(2026, 11)).toLowerCase(),
-        contains('ноябр'),
-      );
+      expect(localizations.formatMonthYear(DateTime(2026, 11)).toLowerCase(), contains('ноябр'));
     });
   });
 }

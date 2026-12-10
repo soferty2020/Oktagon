@@ -5,7 +5,9 @@ import 'package:octagon_mobile/core/club_clock.dart';
 import 'package:octagon_mobile/features/auth/auth_controller.dart';
 import 'package:octagon_mobile/features/auth/auth_models.dart';
 import 'package:octagon_mobile/features/auth/auth_repository.dart';
+
 import 'support/in_memory_token_storage.dart';
+
 import 'package:octagon_mobile/features/owner/owner_athlete_card_screen.dart';
 import 'package:octagon_mobile/features/owner/owner_athletes_screen.dart';
 import 'package:octagon_mobile/features/owner/owner_overview_screen.dart';
@@ -45,12 +47,7 @@ void main() {
     // Карточка грузит аттестации отдельными маршрутами (#150).
     client.responses['GET /athletes/athlete-1/certifications'] = {
       'data': [
-        {
-          'id': 'c1',
-          'certifiedOn': '2026-10-29',
-          'stageLabel': '8 кю',
-          'beltGrade': 'BLUE',
-        },
+        {'id': 'c1', 'certifiedOn': '2026-10-29', 'stageLabel': '8 кю', 'beltGrade': 'BLUE'},
       ],
     };
     client.responses['GET /certification-events'] = {'data': <Map<String, dynamic>>[]};
@@ -114,18 +111,19 @@ void main() {
     return controller;
   }
 
-  Widget wrap(Widget child) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        home: child,
-      );
+  Widget wrap(Widget child) =>
+      MaterialApp(debugShowCheckedModeBanner: false, theme: AppTheme.light(), home: child);
 
   testWidgets('нажатие на спортсмена открывает карточку', (tester) async {
     final client = buildClient();
     final auth = buildAuth(['athletes.view']);
 
     await tester.pumpWidget(
-      wrap(Scaffold(body: OwnerAthletesScreen(auth: auth, client: client))),
+      wrap(
+        Scaffold(
+          body: OwnerAthletesScreen(auth: auth, client: client),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -149,7 +147,11 @@ void main() {
     final auth = buildAuth(['schedule.view']);
 
     await tester.pumpWidget(
-      wrap(Scaffold(body: OwnerScheduleScreen(auth: auth, client: client))),
+      wrap(
+        Scaffold(
+          body: OwnerScheduleScreen(auth: auth, client: client),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -217,14 +219,16 @@ void main() {
     };
 
     await tester.pumpWidget(
-      wrap(Scaffold(
-        body: OwnerOverviewScreen(
-          auth: auth,
-          client: client,
-          onOpen: (_) {},
-          onOpenTab: (index) => tab = index,
+      wrap(
+        Scaffold(
+          body: OwnerOverviewScreen(
+            auth: auth,
+            client: client,
+            onOpen: (_) {},
+            onOpenTab: (index) => tab = index,
+          ),
         ),
-      )),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -239,7 +243,11 @@ void main() {
     final auth = buildAuth(['schedule.view']);
 
     await tester.pumpWidget(
-      wrap(Scaffold(body: OwnerScheduleScreen(auth: auth, client: client))),
+      wrap(
+        Scaffold(
+          body: OwnerScheduleScreen(auth: auth, client: client),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 

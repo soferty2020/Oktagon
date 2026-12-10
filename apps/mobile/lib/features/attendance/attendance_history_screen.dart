@@ -74,10 +74,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                       const SizedBox(height: AppSpacing.md),
                       Text(error, textAlign: TextAlign.center),
                       const SizedBox(height: AppSpacing.lg),
-                      FilledButton.tonal(
-                        onPressed: _load,
-                        child: const Text('Повторить'),
-                      ),
+                      FilledButton.tonal(onPressed: _load, child: const Text('Повторить')),
                     ],
                   ),
                 ),
@@ -95,20 +92,14 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                 ),
                 children: [
                   if (widget.athleteName.isNotEmpty) ...[
-                    Text(
-                      widget.athleteName,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+                    Text(widget.athleteName, style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: AppSpacing.md),
                   ],
 
                   _SummaryCard(controller: controller),
                   const SizedBox(height: AppSpacing.xl),
 
-                  Text(
-                    'История за 3 месяца',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+                  Text('История за 3 месяца', style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: AppSpacing.md),
 
                   if (controller.records.isEmpty)
@@ -170,11 +161,7 @@ class _SummaryCard extends StatelessWidget {
             children: [
               Text(
                 percent == null ? '—' : '$percent%',
-                style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w800,
-                  height: 1,
-                ),
+                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, height: 1),
               ),
               const SizedBox(width: AppSpacing.md),
               Padding(
@@ -189,17 +176,9 @@ class _SummaryCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
-              _CountChip(
-                label: 'был',
-                value: controller.present,
-                color: AppColors.success,
-              ),
+              _CountChip(label: 'был', value: controller.present, color: AppColors.success),
               const SizedBox(width: AppSpacing.sm),
-              _CountChip(
-                label: 'не был',
-                value: controller.absent,
-                color: AppColors.danger,
-              ),
+              _CountChip(label: 'не был', value: controller.absent, color: AppColors.danger),
               const SizedBox(width: AppSpacing.sm),
               _CountChip(
                 label: 'уважительная',
@@ -225,10 +204,7 @@ class _CountChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.sm,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(AppRadius.control),
@@ -237,11 +213,7 @@ class _CountChip extends StatelessWidget {
           children: [
             Text(
               '$value',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: color,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: color),
             ),
             const SizedBox(height: 2),
             Text(

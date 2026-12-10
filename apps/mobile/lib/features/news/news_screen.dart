@@ -63,18 +63,11 @@ class _NewsScreenState extends State<NewsScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
-                          Icons.cloud_off,
-                          size: 40,
-                          color: AppColors.textSecondary,
-                        ),
+                        const Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
                         const SizedBox(height: AppSpacing.md),
                         Text(error, textAlign: TextAlign.center),
                         const SizedBox(height: AppSpacing.lg),
-                        FilledButton.tonal(
-                          onPressed: _load,
-                          child: const Text('Повторить'),
-                        ),
+                        FilledButton.tonal(onPressed: _load, child: const Text('Повторить')),
                       ],
                     ),
                   ),
@@ -96,11 +89,7 @@ class _NewsScreenState extends State<NewsScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.campaign_outlined,
-                          size: 40,
-                          color: AppColors.textSecondary,
-                        ),
+                        Icon(Icons.campaign_outlined, size: 40, color: AppColors.textSecondary),
                         SizedBox(height: AppSpacing.md),
                         Text(
                           'Объявлений пока нет',
@@ -124,12 +113,7 @@ class _NewsScreenState extends State<NewsScreen> {
         return RefreshIndicator(
           onRefresh: () async => _load(),
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              0,
-              AppSpacing.lg,
-              AppSpacing.xxl,
-            ),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xxl),
             itemCount: controller.posts.length + 1,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) {
@@ -158,10 +142,7 @@ class _Header extends StatelessWidget {
         AppSpacing.lg,
         AppSpacing.md,
       ),
-      child: Text(
-        'Новости клуба',
-        style: Theme.of(context).textTheme.headlineMedium,
-      ),
+      child: Text('Новости клуба', style: Theme.of(context).textTheme.headlineMedium),
     );
   }
 }
@@ -226,11 +207,7 @@ class _NewsCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             post.body,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              height: 1.45,
-              fontSize: 14,
-            ),
+            style: const TextStyle(color: AppColors.textSecondary, height: 1.45, fontSize: 14),
           ),
         ],
       ),

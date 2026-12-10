@@ -124,12 +124,13 @@ class _AttestationScreenState extends State<AttestationScreen> {
                   child: Row(
                     children: [
                       Flexible(
-                        child: Text(participant.athleteName,
-                            style: Theme.of(context).textTheme.titleSmall),
+                        child: Text(
+                          participant.athleteName,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
                       ),
                       const SizedBox(width: 6),
-                      const Icon(Icons.chevron_right,
-                          size: 16, color: AppColors.textTertiary),
+                      const Icon(Icons.chevron_right, size: 16, color: AppColors.textTertiary),
                     ],
                   ),
                 ),
@@ -240,7 +241,10 @@ class _AttestationScreenState extends State<AttestationScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Отмена')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Сохранить')),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Сохранить'),
+          ),
         ],
       ),
     );
@@ -261,7 +265,6 @@ String _admissionLabel(String admission) {
   };
 }
 
-
 /// Метка результата: текст и цвет, чтобы статус читался и без цвета.
 class _ResultBadge extends StatelessWidget {
   const _ResultBadge({required this.participant});
@@ -273,10 +276,10 @@ class _ResultBadge extends StatelessWidget {
     final result = participant.result;
     final (label, color, background) = switch (result) {
       'PASSED' => (
-          'Сдал · ${participant.awardedRankLabel ?? participant.targetRankLabel}',
-          AppColors.success,
-          const Color(0xFFE8F5EE),
-        ),
+        'Сдал · ${participant.awardedRankLabel ?? participant.targetRankLabel}',
+        AppColors.success,
+        const Color(0xFFE8F5EE),
+      ),
       'FAILED' => ('Не сдал', AppColors.danger, const Color(0xFFFDECEC)),
       'NO_SHOW' => ('Не явился', AppColors.warning, const Color(0xFFFFF3E0)),
       _ => ('Ожидает результата', AppColors.textSecondary, AppColors.surfaceMuted),
@@ -284,10 +287,7 @@ class _ResultBadge extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
       child: Text(
         label,
         style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),

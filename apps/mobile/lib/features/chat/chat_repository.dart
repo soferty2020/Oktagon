@@ -34,10 +34,7 @@ class ChatRepository {
     required String conversationId,
     required String currentUserId,
   }) async {
-    final response = await _client.getJson(
-      '/conversations/$conversationId',
-      token: token,
-    );
+    final response = await _client.getJson('/conversations/$conversationId', token: token);
     return ChatDetails.fromJson(response, currentUserId: currentUserId);
   }
 

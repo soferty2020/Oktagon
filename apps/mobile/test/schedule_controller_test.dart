@@ -56,10 +56,7 @@ void main() {
     expect(controller.days, hasLength(2));
     expect(controller.days.first.date.day, 22);
     // Внутри дня занятия идут по времени, а не в порядке ответа.
-    expect(
-      controller.days.first.sessions.map((item) => item.id),
-      ['a1', 'a2'],
-    );
+    expect(controller.days.first.sessions.map((item) => item.id), ['a1', 'a2']);
     expect(controller.days.last.sessions.single.id, 'b1');
   });
 

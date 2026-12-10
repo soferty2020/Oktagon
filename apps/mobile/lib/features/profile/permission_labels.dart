@@ -49,13 +49,7 @@ const List<PermissionGroup> permissionGroups = [
   ),
   PermissionGroup(
     title: 'Финансы и отчёты',
-    codes: [
-      'payments.view',
-      'payments.edit',
-      'freezes.view',
-      'freezes.edit',
-      'analytics.view',
-    ],
+    codes: ['payments.view', 'payments.edit', 'freezes.view', 'freezes.edit', 'analytics.view'],
   ),
   PermissionGroup(
     title: 'Новости и коммуникации',
@@ -128,33 +122,31 @@ String permissionLabel(String code) => permissionLabels[code] ?? code;
 /// Группы, в которых у пользователя есть хотя бы одно право.
 List<PermissionGroup> visiblePermissionGroups(List<String> permissions) {
   final owned = permissions.toSet();
-  return permissionGroups
-      .where((group) => group.codes.any(owned.contains))
-      .toList(growable: false);
+  return permissionGroups.where((group) => group.codes.any(owned.contains)).toList(growable: false);
 }
 
 /// Подпись роли для профиля.
 String roleTitle(String? role) => switch (role) {
-      'SUPERADMIN' => 'Руководитель клуба',
-      'STAFF' => 'Сотрудник клуба',
-      'MEMBER' => 'Участник клуба',
-      _ => 'Пользователь',
-    };
+  'SUPERADMIN' => 'Руководитель клуба',
+  'STAFF' => 'Сотрудник клуба',
+  'MEMBER' => 'Участник клуба',
+  _ => 'Пользователь',
+};
 
 /// Уровень доступа: у владельца он полный по определению роли.
 String accessLevel(String? role) => switch (role) {
-      'SUPERADMIN' => 'Полный доступ',
-      'STAFF' => 'По выданным правам',
-      'MEMBER' => 'Личный кабинет',
-      _ => 'Ограниченный',
-    };
+  'SUPERADMIN' => 'Полный доступ',
+  'STAFF' => 'По выданным правам',
+  'MEMBER' => 'Личный кабинет',
+  _ => 'Ограниченный',
+};
 
 /// Иконка группы — по области, а не по коду.
 IconData permissionGroupIcon(String title) => switch (title) {
-      'Спортсмены и группы' => Icons.people_outline,
-      'Расписание и посещаемость' => Icons.calendar_today_outlined,
-      'Аттестации и соревнования' => Icons.workspace_premium_outlined,
-      'Финансы и отчёты' => Icons.account_balance_wallet_outlined,
-      'Новости и коммуникации' => Icons.chat_bubble_outline,
-      _ => Icons.settings_outlined,
-    };
+  'Спортсмены и группы' => Icons.people_outline,
+  'Расписание и посещаемость' => Icons.calendar_today_outlined,
+  'Аттестации и соревнования' => Icons.workspace_premium_outlined,
+  'Финансы и отчёты' => Icons.account_balance_wallet_outlined,
+  'Новости и коммуникации' => Icons.chat_bubble_outline,
+  _ => Icons.settings_outlined,
+};

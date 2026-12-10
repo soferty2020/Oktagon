@@ -41,10 +41,7 @@ import 'auth_repository_test.dart' show sessionResponse;
 /// Шрифт подгружается из системы: без него Flutter в тестах рисует текст
 /// прямоугольниками (тестовый шрифт Ahem), и скриншот не показателен.
 Future<void> loadSystemFont() async {
-  final candidates = [
-    'C:/Windows/Fonts/segoeui.ttf',
-    'C:/Windows/Fonts/arial.ttf',
-  ];
+  final candidates = ['C:/Windows/Fonts/segoeui.ttf', 'C:/Windows/Fonts/arial.ttf'];
 
   for (final path in candidates) {
     final file = File(path);
@@ -201,12 +198,7 @@ FakeApiClient buildClient() {
   };
 
   // Чаты: групповой чат группы ребёнка и личная переписка с тренером.
-  const user = {
-    'userId': 'user-1',
-    'firstName': 'Алия',
-    'lastName': 'Демо',
-    'role': 'PARENT',
-  };
+  const user = {'userId': 'user-1', 'firstName': 'Алия', 'lastName': 'Демо', 'role': 'PARENT'};
   const trainer = {
     'userId': 'user-2',
     'firstName': 'Иван',
@@ -214,15 +206,20 @@ FakeApiClient buildClient() {
     'role': 'TRAINER',
   };
 
-  Map<String, dynamic> chatMessage(String id, Map<String, dynamic> sender, String body, int minutes) => {
-        'id': id,
-        'conversationId': 'conversation-1',
-        'sender': sender,
-        'body': body,
-        'isDeleted': false,
-        'canDelete': sender['userId'] == 'user-1',
-        'createdAt': now.subtract(Duration(minutes: minutes)).toIso8601String(),
-      };
+  Map<String, dynamic> chatMessage(
+    String id,
+    Map<String, dynamic> sender,
+    String body,
+    int minutes,
+  ) => {
+    'id': id,
+    'conversationId': 'conversation-1',
+    'sender': sender,
+    'body': body,
+    'isDeleted': false,
+    'canDelete': sender['userId'] == 'user-1',
+    'createdAt': now.subtract(Duration(minutes: minutes)).toIso8601String(),
+  };
 
   client.responses['GET /conversations'] = {
     'data': [
@@ -232,12 +229,7 @@ FakeApiClient buildClient() {
         'title': 'Дети 7-9 лет, новички',
         'groupId': 'group-1',
         'participants': [user, trainer],
-        'lastMessage': chatMessage(
-          'message-1',
-          trainer,
-          'Напоминаю: завтра занятие в 18:00',
-          30,
-        ),
+        'lastMessage': chatMessage('message-1', trainer, 'Напоминаю: завтра занятие в 18:00', 30),
         'unreadCount': 2,
         'lastMessageAt': now.subtract(const Duration(minutes: 30)).toIso8601String(),
         'createdAt': now.toIso8601String(),
@@ -312,10 +304,7 @@ FakeApiClient buildClient() {
 
 Future<AuthController> buildAuth(FakeApiClient client) async {
   final controller = AuthController(
-    repository: AuthRepository(
-      client: client,
-      storage: InMemoryTokenStorage(),
-    ),
+    repository: AuthRepository(client: client, storage: InMemoryTokenStorage()),
   );
   client.responses['POST /auth/login'] = sessionResponse();
   await controller.login(email: 'aliya@octagon.local', password: 'secret-123');
@@ -356,15 +345,10 @@ void main() {
     final home = buildHome(client);
     await home.load('token');
 
-    await tester.pumpWidget(
-      wrap(MemberHomeContent(auth: auth, controller: home, now: () => now)),
-    );
+    await tester.pumpWidget(wrap(MemberHomeContent(auth: auth, controller: home, now: () => now)));
     await tester.pumpAndSettle();
 
-    await expectLater(
-      find.byType(MemberHomeContent),
-      matchesGoldenFile('goldens/home.png'),
-    );
+    await expectLater(find.byType(MemberHomeContent), matchesGoldenFile('goldens/home.png'));
   });
 
   testWidgets(skip: !Platform.isWindows, 'скриншот: расписание', (tester) async {
@@ -395,10 +379,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await expectLater(
-      find.byType(ScheduleScreen),
-      matchesGoldenFile('goldens/schedule.png'),
-    );
+    await expectLater(find.byType(ScheduleScreen), matchesGoldenFile('goldens/schedule.png'));
   });
 
   testWidgets(skip: !Platform.isWindows, 'скриншот: новости', (tester) async {
@@ -413,10 +394,7 @@ void main() {
     await tester.pumpWidget(wrap(NewsScreen(auth: auth, controller: news)));
     await tester.pumpAndSettle();
 
-    await expectLater(
-      find.byType(NewsScreen),
-      matchesGoldenFile('goldens/news.png'),
-    );
+    await expectLater(find.byType(NewsScreen), matchesGoldenFile('goldens/news.png'));
   });
 
   testWidgets(skip: !Platform.isWindows, 'скриншот: профиль', (tester) async {
@@ -429,114 +407,83 @@ void main() {
     await tester.pumpWidget(wrap(ProfileScreen(auth: auth)));
     await tester.pumpAndSettle();
 
-    await expectLater(
-      find.byType(ProfileScreen),
-      matchesGoldenFile('goldens/profile.png'),
-    );
+    await expectLater(find.byType(ProfileScreen), matchesGoldenFile('goldens/profile.png'));
   });
 
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: список чатов',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets(skip: !Platform.isWindows, 'скриншот: список чатов', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      final client = buildClient();
-      final auth = await buildAuth(client);
-      final chats = ChatsController(repository: ChatRepository(client: client));
-      await chats.load(token: 'token', currentUserId: 'user-1');
+    final client = buildClient();
+    final auth = await buildAuth(client);
+    final chats = ChatsController(repository: ChatRepository(client: client));
+    await chats.load(token: 'token', currentUserId: 'user-1');
 
-      await tester.pumpWidget(
-        wrap(
-          Scaffold(
-            body: SafeArea(
-              child: ChatsScreen(
-                auth: auth,
-                controller: chats,
-                chatFactory: () => ChatController(repository: ChatRepository(client: client)),
-      now: () => now,
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await expectLater(
-        find.byType(ChatsScreen),
-        matchesGoldenFile('goldens/chats.png'),
-      );
-    },
-  );
-
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: переписка',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      final client = buildClient();
-      final auth = await buildAuth(client);
-      final chat = ChatController(repository: ChatRepository(client: client));
-      await chat.load(
-        token: 'token',
-        conversationId: 'conversation-1',
-        currentUserId: 'user-1',
-      );
-
-      await tester.pumpWidget(
-        wrap(
-          ChatScreen(
-            auth: auth,
-            controller: chat,
-            title: 'Дети 7-9 лет, новички',
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await expectLater(
-        find.byType(ChatScreen),
-        matchesGoldenFile('goldens/chat.png'),
-      );
-    },
-  );
-
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: история посещений',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      final client = buildClient();
-      final auth = await buildAuth(client);
-      final history = AttendanceHistoryController(
-        repository: AttendanceRepository(client: client),
-        clock: () => now,
-      );
-      await history.load(token: 'token', athleteId: 'athlete-1');
-
-      await tester.pumpWidget(
-        wrap(
-          Scaffold(
-            body: AttendanceHistoryScreen(
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: SafeArea(
+            child: ChatsScreen(
               auth: auth,
-              controller: history,
-              athleteId: 'athlete-1',
-              athleteName: 'Дамир Демо',
+              controller: chats,
+              chatFactory: () => ChatController(repository: ChatRepository(client: client)),
+              now: () => now,
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      await expectLater(
-        find.byType(AttendanceHistoryScreen),
-        matchesGoldenFile('goldens/attendance_history.png'),
-      );
-    },
-  );
+    await expectLater(find.byType(ChatsScreen), matchesGoldenFile('goldens/chats.png'));
+  });
+
+  testWidgets(skip: !Platform.isWindows, 'скриншот: переписка', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final client = buildClient();
+    final auth = await buildAuth(client);
+    final chat = ChatController(repository: ChatRepository(client: client));
+    await chat.load(token: 'token', conversationId: 'conversation-1', currentUserId: 'user-1');
+
+    await tester.pumpWidget(
+      wrap(ChatScreen(auth: auth, controller: chat, title: 'Дети 7-9 лет, новички')),
+    );
+    await tester.pumpAndSettle();
+
+    await expectLater(find.byType(ChatScreen), matchesGoldenFile('goldens/chat.png'));
+  });
+
+  testWidgets(skip: !Platform.isWindows, 'скриншот: история посещений', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final client = buildClient();
+    final auth = await buildAuth(client);
+    final history = AttendanceHistoryController(
+      repository: AttendanceRepository(client: client),
+      clock: () => now,
+    );
+    await history.load(token: 'token', athleteId: 'athlete-1');
+
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: AttendanceHistoryScreen(
+            auth: auth,
+            controller: history,
+            athleteId: 'athlete-1',
+            athleteName: 'Дамир Демо',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(AttendanceHistoryScreen),
+      matchesGoldenFile('goldens/attendance_history.png'),
+    );
+  });
 }

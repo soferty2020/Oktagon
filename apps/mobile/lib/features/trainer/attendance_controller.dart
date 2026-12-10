@@ -10,8 +10,7 @@ import 'trainer_repository.dart';
 /// ходу, а не заполняет список целиком. Сохраняются только измененные записи,
 /// чтобы не перезаписать отметки, сделанные с другого устройства.
 class AttendanceController extends ChangeNotifier {
-  AttendanceController({required TrainerRepository repository})
-      : _repository = repository;
+  AttendanceController({required TrainerRepository repository}) : _repository = repository;
 
   final TrainerRepository _repository;
 

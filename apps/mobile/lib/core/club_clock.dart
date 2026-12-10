@@ -56,8 +56,7 @@ class ClubClock {
   }
 
   /// «Сейчас» по часам клуба (наивное локальное время без пояса).
-  static DateTime nowInClub() =>
-      DateTime.now().toUtc().add(Duration(hours: _offsetHours));
+  static DateTime nowInClub() => DateTime.now().toUtc().add(Duration(hours: _offsetHours));
 
   /// Календарная дата «сегодня» по часам клуба.
   static DateTime todayInClub() {
@@ -87,8 +86,18 @@ class ClubClock {
   /// `д Месяц` по часам клуба.
   static String formatDate(String? iso) {
     const months = [
-      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+      'января',
+      'февраля',
+      'марта',
+      'апреля',
+      'мая',
+      'июня',
+      'июля',
+      'августа',
+      'сентября',
+      'октября',
+      'ноября',
+      'декабря',
     ];
     if (iso == null) {
       return '—';
@@ -128,8 +137,11 @@ class ClubClock {
 
   /// Интервал недели: `[00:00 понедельника, 00:00 следующего понедельника)`.
   static ({String from, String to}) weekRange(DateTime date) {
-    final monday = DateTime(date.year, date.month, date.day)
-        .subtract(Duration(days: date.weekday - 1));
+    final monday = DateTime(
+      date.year,
+      date.month,
+      date.day,
+    ).subtract(Duration(days: date.weekday - 1));
     final nextMonday = DateTime(monday.year, monday.month, monday.day + 7);
     return (from: isoAtClubMidnight(monday), to: isoAtClubMidnight(nextMonday));
   }

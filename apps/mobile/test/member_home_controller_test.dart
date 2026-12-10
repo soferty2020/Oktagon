@@ -114,10 +114,7 @@ void main() {
           athlete(id: 'athlete-2', firstName: 'Дамир'),
         ],
       };
-      client.responses['GET /groups/by-athlete/athlete-1'] = {
-        'id': 'group-1',
-        'name': 'Дети 7-9',
-      };
+      client.responses['GET /groups/by-athlete/athlete-1'] = {'id': 'group-1', 'name': 'Дети 7-9'};
       client.responses['GET /groups/by-athlete/athlete-2'] = {
         'id': 'group-2',
         'name': 'Дети 10-12',
@@ -152,10 +149,7 @@ void main() {
       client.responses['GET /me/athletes'] = {
         'data': [athlete(id: 'athlete-1', firstName: 'Алия', isPrimary: true)],
       };
-      client.responses['GET /groups/by-athlete/athlete-1'] = {
-        'id': 'group-1',
-        'name': 'Дети 7-9',
-      };
+      client.responses['GET /groups/by-athlete/athlete-1'] = {'id': 'group-1', 'name': 'Дети 7-9'};
       client.responses['GET /training-sessions'] = {
         'data': [
           // Занятие в прошлом не должно считаться ближайшим.
@@ -183,10 +177,7 @@ void main() {
       client.responses['GET /me/athletes'] = {
         'data': [athlete(id: 'athlete-1', firstName: 'Алия', isPrimary: true)],
       };
-      client.responses['GET /groups/by-athlete/athlete-1'] = {
-        'id': 'group-1',
-        'name': 'Дети 7-9',
-      };
+      client.responses['GET /groups/by-athlete/athlete-1'] = {'id': 'group-1', 'name': 'Дети 7-9'};
       client.responses['GET /training-sessions'] = {'data': <Map<String, dynamic>>[]};
       client.responses['GET /attendance/summary'] = {'data': <Map<String, dynamic>>[]};
       client.responses['GET /news'] = {'data': <Map<String, dynamic>>[]};
@@ -229,10 +220,7 @@ void main() {
       client.responses['GET /me/athletes'] = {
         'data': [athlete(id: 'athlete-1', firstName: 'Алия', isPrimary: true)],
       };
-      client.responses['GET /groups/by-athlete/athlete-1'] = {
-        'id': 'group-1',
-        'name': 'Дети 7-9',
-      };
+      client.responses['GET /groups/by-athlete/athlete-1'] = {'id': 'group-1', 'name': 'Дети 7-9'};
       client.responses['GET /training-sessions'] = {'data': <Map<String, dynamic>>[]};
       client.responses['GET /attendance/summary'] = {
         'data': [
@@ -268,10 +256,7 @@ void main() {
       client.responses['GET /me/athletes'] = {
         'data': [athlete(id: 'athlete-1', firstName: 'Алия', isPrimary: true)],
       };
-      client.responses['GET /groups/by-athlete/athlete-1'] = {
-        'id': 'group-1',
-        'name': 'Дети 7-9',
-      };
+      client.responses['GET /groups/by-athlete/athlete-1'] = {'id': 'group-1', 'name': 'Дети 7-9'};
       client.responses['GET /training-sessions'] = {'data': <Map<String, dynamic>>[]};
       client.responses['GET /attendance/summary'] = {
         'data': [
@@ -300,10 +285,7 @@ void main() {
       client.responses['GET /me/athletes'] = {
         'data': [athlete(id: 'athlete-1', firstName: 'Алия', isPrimary: true)],
       };
-      client.responses['GET /groups/by-athlete/athlete-1'] = {
-        'id': 'group-1',
-        'name': 'Дети 7-9',
-      };
+      client.responses['GET /groups/by-athlete/athlete-1'] = {'id': 'group-1', 'name': 'Дети 7-9'};
       client.responses['GET /training-sessions'] = {'data': <Map<String, dynamic>>[]};
       client.responses['GET /attendance/summary'] = {'data': <Map<String, dynamic>>[]};
       client.responses['GET /news'] = {
@@ -347,10 +329,7 @@ void main() {
   });
 
   test('ошибка сети показывается понятным текстом', () async {
-    client.errors['GET /me/athletes'] = const ApiException(
-      code: 'NETWORK',
-      message: 'Нет связи',
-    );
+    client.errors['GET /me/athletes'] = const ApiException(code: 'NETWORK', message: 'Нет связи');
 
     final controller = buildController(client);
     await controller.load('token');

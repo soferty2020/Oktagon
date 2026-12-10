@@ -23,9 +23,9 @@ class RefreshingApiClient implements ApiClient {
     required ApiClient inner,
     required Future<String?> Function() onRefresh,
     String? Function()? currentToken,
-  })  : _inner = inner,
-        _onRefresh = onRefresh,
-        _currentToken = currentToken ?? _none;
+  }) : _inner = inner,
+       _onRefresh = onRefresh,
+       _currentToken = currentToken ?? _none;
 
   final ApiClient _inner;
   final Future<String?> Function() _onRefresh;
@@ -84,51 +84,23 @@ class RefreshingApiClient implements ApiClient {
   }
 
   @override
-  Future<Map<String, dynamic>> getJson(
-    String path, {
-    String? token,
-    Map<String, String>? query,
-  }) {
-    return _run(
-      (value) => _inner.getJson(path, token: value, query: query),
-      token,
-    );
+  Future<Map<String, dynamic>> getJson(String path, {String? token, Map<String, String>? query}) {
+    return _run((value) => _inner.getJson(path, token: value, query: query), token);
   }
 
   @override
-  Future<Map<String, dynamic>> postJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  }) {
-    return _run(
-      (value) => _inner.postJson(path, body: body, token: value),
-      token,
-    );
+  Future<Map<String, dynamic>> postJson(String path, {Map<String, dynamic>? body, String? token}) {
+    return _run((value) => _inner.postJson(path, body: body, token: value), token);
   }
 
   @override
-  Future<Map<String, dynamic>> putJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  }) {
-    return _run(
-      (value) => _inner.putJson(path, body: body, token: value),
-      token,
-    );
+  Future<Map<String, dynamic>> putJson(String path, {Map<String, dynamic>? body, String? token}) {
+    return _run((value) => _inner.putJson(path, body: body, token: value), token);
   }
 
   @override
-  Future<Map<String, dynamic>> patchJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  }) {
-    return _run(
-      (value) => _inner.patchJson(path, body: body, token: value),
-      token,
-    );
+  Future<Map<String, dynamic>> patchJson(String path, {Map<String, dynamic>? body, String? token}) {
+    return _run((value) => _inner.patchJson(path, body: body, token: value), token);
   }
 
   @visibleForTesting

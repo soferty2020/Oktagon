@@ -73,11 +73,8 @@ class _ChatsScreenState extends State<ChatsScreen> {
 
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) => ChatScreen(
-          auth: widget.auth,
-          controller: chat,
-          title: conversation.title,
-        ),
+        builder: (context) =>
+            ChatScreen(auth: widget.auth, controller: chat, title: conversation.title),
       ),
     );
 
@@ -92,10 +89,8 @@ class _ChatsScreenState extends State<ChatsScreen> {
   Future<void> _startDirect() async {
     final conversation = await Navigator.of(context).push<ChatConversation>(
       MaterialPageRoute(
-        builder: (context) => NewDirectChatScreen(
-          auth: widget.auth,
-          repository: widget.controller.repository,
-        ),
+        builder: (context) =>
+            NewDirectChatScreen(auth: widget.auth, repository: widget.controller.repository),
       ),
     );
     if (conversation == null || !mounted) {
@@ -148,10 +143,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          'Чат',
-                          style: Theme.of(context).textTheme.headlineMedium,
-                        ),
+                        child: Text('Чат', style: Theme.of(context).textTheme.headlineMedium),
                       ),
                       if (widget.canStartDirect)
                         FilledButton.tonalIcon(
@@ -203,10 +195,10 @@ class _ConversationTile extends StatelessWidget {
     final preview = last == null
         ? 'Сообщений пока нет'
         : last.isDeleted
-            ? 'Сообщение удалено'
-            : conversation.isGroup
-                ? '${last.sender.firstName}: ${last.body}'
-                : last.body;
+        ? 'Сообщение удалено'
+        : conversation.isGroup
+        ? '${last.sender.firstName}: ${last.body}'
+        : last.body;
 
     return Material(
       color: AppColors.background,
@@ -249,19 +241,13 @@ class _ConversationTile extends StatelessWidget {
                             conversation.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
-                            ),
+                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
                           ),
                         ),
                         if (conversation.lastMessageAt != null)
                           Text(
                             _shortTime(conversation.lastMessageAt!, now: now()),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textTertiary,
-                            ),
+                            style: const TextStyle(fontSize: 11, color: AppColors.textTertiary),
                           ),
                       ],
                     ),
@@ -273,10 +259,7 @@ class _ConversationTile extends StatelessWidget {
                             preview,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
+                            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                           ),
                         ),
                         if (conversation.unreadCount > 0) ...[

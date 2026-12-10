@@ -46,11 +46,8 @@ void main() {
   ChatController buildController() =>
       ChatController(repository: ChatRepository(client: FakeApiClient()));
 
-  Future<Widget> buildChat() async => ChatScreen(
-        auth: buildAuth(),
-        controller: buildController(),
-        title: 'Чат',
-      );
+  Future<Widget> buildChat() async =>
+      ChatScreen(auth: buildAuth(), controller: buildController(), title: 'Чат');
 
   Future<({Rect field, Rect send, double imeTop, double navTop})> pumpChat(
     WidgetTester tester, {
@@ -68,10 +65,7 @@ void main() {
           viewPadding: EdgeInsets.only(bottom: bottomPadding),
           viewInsets: EdgeInsets.only(bottom: keyboardInset),
         ),
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: await buildChat(),
-        ),
+        child: MaterialApp(theme: AppTheme.light(), home: await buildChat()),
       ),
     );
     await tester.pumpAndSettle();
@@ -89,20 +83,24 @@ void main() {
     );
   }
 
-  testWidgets('клавиатура открыта — поле и кнопка целиком над клавиатурой',
-      (tester) async {
+  testWidgets('клавиатура открыта — поле и кнопка целиком над клавиатурой', (tester) async {
     final result = await pumpChat(tester, bottomPadding: 0, keyboardInset: 300);
 
     expect(result.imeTop, 544);
-    expect(result.field.bottom, lessThanOrEqualTo(result.imeTop),
-        reason: 'поле ввода не должно уходить под клавиатуру');
-    expect(result.send.bottom, lessThanOrEqualTo(result.imeTop),
-        reason: 'кнопка отправки не должна уходить под клавиатуру');
+    expect(
+      result.field.bottom,
+      lessThanOrEqualTo(result.imeTop),
+      reason: 'поле ввода не должно уходить под клавиатуру',
+    );
+    expect(
+      result.send.bottom,
+      lessThanOrEqualTo(result.imeTop),
+      reason: 'кнопка отправки не должна уходить под клавиатуру',
+    );
     expect(result.field.top, greaterThan(0));
   });
 
-  testWidgets('клавиатура открыта поверх трёхкнопочной навигации',
-      (tester) async {
+  testWidgets('клавиатура открыта поверх трёхкнопочной навигации', (tester) async {
     final result = await pumpChat(tester, bottomPadding: 48, keyboardInset: 280);
 
     expect(result.field.bottom, lessThanOrEqualTo(result.imeTop));
@@ -113,8 +111,11 @@ void main() {
     final result = await pumpChat(tester, bottomPadding: 48, keyboardInset: 0);
 
     expect(result.navTop, 796);
-    expect(result.field.bottom, lessThanOrEqualTo(result.navTop),
-        reason: 'поле не должно уходить под трёхкнопочную панель');
+    expect(
+      result.field.bottom,
+      lessThanOrEqualTo(result.navTop),
+      reason: 'поле не должно уходить под трёхкнопочную панель',
+    );
     expect(result.send.bottom, lessThanOrEqualTo(result.navTop));
   });
 
@@ -131,23 +132,14 @@ void main() {
 
     await tester.pumpWidget(
       MediaQuery(
-        data: const MediaQueryData(
-          size: screen,
-          viewInsets: EdgeInsets.only(bottom: 300),
-        ),
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: await buildChat(),
-        ),
+        data: const MediaQueryData(size: screen, viewInsets: EdgeInsets.only(bottom: 300)),
+        child: MaterialApp(theme: AppTheme.light(), home: await buildChat()),
       ),
     );
     await tester.pumpAndSettle();
 
     final field = find.byType(TextField);
-    await tester.enterText(
-      field,
-      'Длинное сообщение в несколько строк, чтобы проверить рост поля',
-    );
+    await tester.enterText(field, 'Длинное сообщение в несколько строк, чтобы проверить рост поля');
     await tester.pumpAndSettle();
 
     final rect = tester.getRect(field);

@@ -91,9 +91,8 @@ class _OwnerShellState extends State<OwnerShell> {
         client: widget.client,
         onOpen: (screen, {bool needsChrome = false, String? title}) =>
             _openNested(screen, needsChrome: needsChrome, title: title),
-        onOpenTrialRequests: () => _openNested(
-          TrialRequestsScreen(auth: widget.auth, controller: widget.trialRequests),
-        ),
+        onOpenTrialRequests: () =>
+            _openNested(TrialRequestsScreen(auth: widget.auth, controller: widget.trialRequests)),
         onOpenTab: (index) => setState(() => _index = index),
       ),
       OwnerAthletesScreen(auth: widget.auth, client: widget.client),

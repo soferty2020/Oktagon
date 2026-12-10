@@ -26,42 +26,26 @@ class FakeApiClient implements ApiClient {
   final List<Map<String, String>?> queries = [];
 
   @override
-  Future<Map<String, dynamic>> getJson(
-    String path, {
-    String? token,
-    Map<String, String>? query,
-  }) {
+  Future<Map<String, dynamic>> getJson(String path, {String? token, Map<String, String>? query}) {
     queries.add(query);
     return _respond('GET $path', token);
   }
 
   @override
-  Future<Map<String, dynamic>> postJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  }) {
+  Future<Map<String, dynamic>> postJson(String path, {Map<String, dynamic>? body, String? token}) {
     queries.add(null);
     postBodies.add(body);
     return _respond('POST $path', token);
   }
 
   @override
-  Future<Map<String, dynamic>> putJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  }) {
+  Future<Map<String, dynamic>> putJson(String path, {Map<String, dynamic>? body, String? token}) {
     queries.add(null);
     return _respond('PUT $path', token);
   }
 
   @override
-  Future<Map<String, dynamic>> patchJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  }) {
+  Future<Map<String, dynamic>> patchJson(String path, {Map<String, dynamic>? body, String? token}) {
     queries.add(null);
     return _respond('PATCH $path', token);
   }

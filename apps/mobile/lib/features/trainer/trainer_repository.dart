@@ -20,10 +20,7 @@ class TrainerRepository {
       return const [];
     }
 
-    return raw
-        .whereType<Map<String, dynamic>>()
-        .map(TrainerGroup.fromJson)
-        .toList(growable: false);
+    return raw.whereType<Map<String, dynamic>>().map(TrainerGroup.fromJson).toList(growable: false);
   }
 
   /// Занятия по всем группам за период.
@@ -53,15 +50,12 @@ class TrainerRepository {
               },
             )
             .then((response) {
-          final raw = response['data'] ?? response;
-          if (raw is! List) {
-            return <TrainingSession>[];
-          }
-          return raw
-              .whereType<Map<String, dynamic>>()
-              .map(TrainingSession.fromJson)
-              .toList();
-        }),
+              final raw = response['data'] ?? response;
+              if (raw is! List) {
+                return <TrainingSession>[];
+              }
+              return raw.whereType<Map<String, dynamic>>().map(TrainingSession.fromJson).toList();
+            }),
       ),
     );
 
@@ -74,10 +68,7 @@ class TrainerRepository {
   ///
   /// Отдельный запрос на группу: отдельного «списка учеников тренера» в контракте
   /// нет, а состав нужен для экрана «Ученики» и для сводки.
-  Future<List<RosterEntry>> groupMembers({
-    required String token,
-    required String groupId,
-  }) async {
+  Future<List<RosterEntry>> groupMembers({required String token, required String groupId}) async {
     final response = await _client.getJson('/groups/$groupId', token: token);
 
     final raw = response['members'];
@@ -100,10 +91,7 @@ class TrainerRepository {
   }
 
   /// Журнал занятия: состав и уже подтвержденные отметки.
-  Future<SessionJournal> journal({
-    required String token,
-    required String sessionId,
-  }) async {
+  Future<SessionJournal> journal({required String token, required String sessionId}) async {
     final response = await _client.getJson(
       '/training-sessions/$sessionId/attendance',
       token: token,

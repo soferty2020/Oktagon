@@ -151,10 +151,7 @@ class AttendanceRepository {
     final response = await _client.getJson(
       '/attendance/athletes/$athleteId',
       token: token,
-      query: {
-        'from': from.toUtc().toIso8601String(),
-        'to': to.toUtc().toIso8601String(),
-      },
+      query: {'from': from.toUtc().toIso8601String(), 'to': to.toUtc().toIso8601String()},
     );
 
     final raw = response['data'] ?? response;

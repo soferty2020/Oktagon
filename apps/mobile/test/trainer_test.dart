@@ -108,11 +108,7 @@ void main() {
             startsAt: now.add(const Duration(hours: 1)),
             status: 'CANCELLED',
           ),
-          session(
-            id: 'active',
-            groupName: 'Дети 7-9',
-            startsAt: now.add(const Duration(hours: 3)),
-          ),
+          session(id: 'active', groupName: 'Дети 7-9', startsAt: now.add(const Duration(hours: 3))),
         ],
       };
 
@@ -128,10 +124,7 @@ void main() {
 
     test('ошибка сети показывается понятным текстом', () async {
       final client = FakeApiClient();
-      client.errors['GET /groups'] = const ApiException(
-        code: 'NETWORK',
-        message: 'Нет связи',
-      );
+      client.errors['GET /groups'] = const ApiException(code: 'NETWORK', message: 'Нет связи');
 
       final controller = TrainerDayController(
         repository: TrainerRepository(client: client),
@@ -148,9 +141,7 @@ void main() {
       final client = FakeApiClient();
       client.responses['GET /training-sessions/session-1/attendance'] = journal();
 
-      final controller = AttendanceController(
-        repository: TrainerRepository(client: client),
-      );
+      final controller = AttendanceController(repository: TrainerRepository(client: client));
       await controller.load(token: 'token', sessionId: 'session-1');
 
       expect(controller.journal?.roster, hasLength(2));
@@ -163,9 +154,7 @@ void main() {
       client.responses['GET /training-sessions/session-1/attendance'] = journal();
       client.responses['PUT /training-sessions/session-1/attendance'] = journal(markedCount: 1);
 
-      final controller = AttendanceController(
-        repository: TrainerRepository(client: client),
-      );
+      final controller = AttendanceController(repository: TrainerRepository(client: client));
       await controller.load(token: 'token', sessionId: 'session-1');
 
       controller.setState('athlete-1', AttendanceState.present);
@@ -184,9 +173,7 @@ void main() {
       final client = FakeApiClient();
       client.responses['GET /training-sessions/session-1/attendance'] = journal();
 
-      final controller = AttendanceController(
-        repository: TrainerRepository(client: client),
-      );
+      final controller = AttendanceController(repository: TrainerRepository(client: client));
       await controller.load(token: 'token', sessionId: 'session-1');
 
       controller.setState('athlete-1', AttendanceState.present);
@@ -203,9 +190,7 @@ void main() {
         message: 'Нет связи',
       );
 
-      final controller = AttendanceController(
-        repository: TrainerRepository(client: client),
-      );
+      final controller = AttendanceController(repository: TrainerRepository(client: client));
       await controller.load(token: 'token', sessionId: 'session-1');
       controller.setState('athlete-1', AttendanceState.absent);
 
@@ -244,15 +229,11 @@ void main() {
         ],
       };
 
-      final controller = TrainerStudentsController(
-        repository: TrainerRepository(client: client),
-      );
+      final controller = TrainerStudentsController(repository: TrainerRepository(client: client));
       await controller.load('token');
 
       expect(controller.totalCount, 2);
-      final damir = controller.students.firstWhere(
-        (student) => student.athleteId == 'athlete-1',
-      );
+      final damir = controller.students.firstWhere((student) => student.athleteId == 'athlete-1');
       expect(damir.groupNames, hasLength(2));
     });
 
@@ -272,9 +253,7 @@ void main() {
         ],
       };
 
-      final controller = TrainerStudentsController(
-        repository: TrainerRepository(client: client),
-      );
+      final controller = TrainerStudentsController(repository: TrainerRepository(client: client));
       await controller.load('token');
 
       controller.search('алия');

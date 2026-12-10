@@ -48,8 +48,7 @@ void main() {
         },
       ],
     };
-    final monday = DateTime(now.year, now.month, now.day)
-        .subtract(Duration(days: now.weekday - 1));
+    final monday = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
     final monthStart = DateTime(now.year, now.month, 1);
     final monthEnd = DateTime(now.year, now.month + 1, 0);
     for (final range in [
@@ -114,51 +113,38 @@ void main() {
   }
 
   Widget wrap(Widget child) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        home: Scaffold(body: child),
-      );
-
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: обзор с переходами',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      final client = buildClient();
-      final auth = buildAuth(['athletes.view']);
-      await tester.pumpWidget(wrap(OwnerOverviewScreen(
-        auth: auth,
-        client: client,
-        onOpen: (_) {},
-        onOpenTab: (_) {},
-      )));
-      await tester.pumpAndSettle();
-      await expectLater(
-        find.byType(OwnerOverviewScreen),
-        matchesGoldenFile('goldens/owner_overview_v2.png'),
-      );
-    },
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light(),
+    home: Scaffold(body: child),
   );
 
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: расписание — месяц',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      final client = buildClient();
-      final auth = buildAuth(['schedule.view']);
-      await tester.pumpWidget(wrap(OwnerScheduleScreen(auth: auth, client: client)));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Месяц'));
-      await tester.pumpAndSettle();
-      await expectLater(
-        find.byType(OwnerScheduleScreen),
-        matchesGoldenFile('goldens/owner_schedule_month.png'),
-      );
-    },
-  );
+  testWidgets(skip: !Platform.isWindows, 'скриншот: обзор с переходами', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final client = buildClient();
+    final auth = buildAuth(['athletes.view']);
+    await tester.pumpWidget(
+      wrap(OwnerOverviewScreen(auth: auth, client: client, onOpen: (_) {}, onOpenTab: (_) {})),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(OwnerOverviewScreen),
+      matchesGoldenFile('goldens/owner_overview_v2.png'),
+    );
+  });
 
-
+  testWidgets(skip: !Platform.isWindows, 'скриншот: расписание — месяц', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final client = buildClient();
+    final auth = buildAuth(['schedule.view']);
+    await tester.pumpWidget(wrap(OwnerScheduleScreen(auth: auth, client: client)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Месяц'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(OwnerScheduleScreen),
+      matchesGoldenFile('goldens/owner_schedule_month.png'),
+    );
+  });
 }

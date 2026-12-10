@@ -90,9 +90,6 @@ class OnboardingRepository {
       return const [];
     }
 
-    return raw
-        .whereType<Map<String, dynamic>>()
-        .map(LinkRequest.fromJson)
-        .toList(growable: false);
+    return raw.whereType<Map<String, dynamic>>().map(LinkRequest.fromJson).toList(growable: false);
   }
 }

@@ -85,8 +85,18 @@ class _OwnerFinanceScreenState extends State<OwnerFinanceScreen> {
   Widget build(BuildContext context) {
     final now = ClubClock.todayInClub();
     const months = [
-      'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
-      'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь',
+      'январь',
+      'февраль',
+      'март',
+      'апрель',
+      'май',
+      'июнь',
+      'июль',
+      'август',
+      'сентябрь',
+      'октябрь',
+      'ноябрь',
+      'декабрь',
     ];
 
     return RefreshIndicator(
@@ -96,8 +106,10 @@ class _OwnerFinanceScreenState extends State<OwnerFinanceScreen> {
         children: [
           Text('Финансы', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 4),
-          Text('${months[now.month - 1]} ${now.year}',
-              style: const TextStyle(color: AppColors.textSecondary)),
+          Text(
+            '${months[now.month - 1]} ${now.year}',
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
           const SizedBox(height: 16),
           if (_loading)
             ...List.generate(
@@ -142,8 +154,7 @@ class _OwnerFinanceScreenState extends State<OwnerFinanceScreen> {
             ),
             const SizedBox(height: 16),
             _TariffNotice(
-              withoutExpected:
-                  (_summary!['debtorsWithoutExpected'] as num?)?.toInt() ?? 0,
+              withoutExpected: (_summary!['debtorsWithoutExpected'] as num?)?.toInt() ?? 0,
               activeAthletes: (_summary!['activeAthletes'] as num?)?.toInt() ?? 0,
             ),
           ],
@@ -246,25 +257,22 @@ class _BigMoney extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(label,
-                        style: const TextStyle(color: AppColors.textSecondary)),
+                    child: Text(label, style: const TextStyle(color: AppColors.textSecondary)),
                   ),
-                  const Icon(Icons.chevron_right,
-                      size: 18, color: AppColors.textTertiary),
+                  const Icon(Icons.chevron_right, size: 18, color: AppColors.textTertiary),
                 ],
               ),
               const SizedBox(height: 4),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(value,
-                    style:
-                        const TextStyle(fontSize: 32, fontWeight: FontWeight.w700)),
+                child: Text(
+                  value,
+                  style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
+                ),
               ),
               const SizedBox(height: 4),
-              Text(hint,
-                  style: const TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary)),
+              Text(hint, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             ],
           ),
         ),
@@ -306,12 +314,12 @@ class _SmallMoney extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(label,
-                        style: const TextStyle(
-                            fontSize: 12, color: AppColors.textSecondary)),
+                    child: Text(
+                      label,
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    ),
                   ),
-                  const Icon(Icons.chevron_right,
-                      size: 16, color: AppColors.textTertiary),
+                  const Icon(Icons.chevron_right, size: 16, color: AppColors.textTertiary),
                 ],
               ),
               const SizedBox(height: 4),

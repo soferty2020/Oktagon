@@ -61,11 +61,7 @@ class OwnerMoreScreen extends StatelessWidget {
         const SizedBox(height: 16),
         for (final section in ownerSections)
           if (section.isVisible(permissions))
-            _MenuTile(
-              icon: section.icon,
-              label: section.label,
-              onTap: () => _open(section.id),
-            ),
+            _MenuTile(icon: section.icon, label: section.label, onTap: () => _open(section.id)),
       ],
     );
   }
@@ -75,26 +71,37 @@ class OwnerMoreScreen extends StatelessWidget {
       case 'trial_requests':
         onOpen(TrialRequestsScreen(auth: auth, controller: trialRequests));
       case 'attestations':
-        onOpen(AttestationsScreen(
-          auth: auth,
-          controller: attestations,
-          onOpenAthlete: (String athleteId) => onOpen(
-            OwnerAthleteCardScreen(auth: auth, client: client, athleteId: athleteId),
-            needsChrome: true,
-            title: 'Спортсмен',
+        onOpen(
+          AttestationsScreen(
+            auth: auth,
+            controller: attestations,
+            onOpenAthlete: (String athleteId) => onOpen(
+              OwnerAthleteCardScreen(auth: auth, client: client, athleteId: athleteId),
+              needsChrome: true,
+              title: 'Спортсмен',
+            ),
           ),
-        ));
+        );
       case 'competitions':
-        onOpen(OwnerCompetitionsScreen(auth: auth, client: client),
-            needsChrome: true, title: 'Соревнования');
+        onOpen(
+          OwnerCompetitionsScreen(auth: auth, client: client),
+          needsChrome: true,
+          title: 'Соревнования',
+        );
       case 'reports':
         onOpen(ReportsScreen(auth: auth, client: client));
       case 'news':
-        onOpen(NewsScreen(auth: auth, controller: news),
-            needsChrome: true, title: 'Новости');
+        onOpen(
+          NewsScreen(auth: auth, controller: news),
+          needsChrome: true,
+          title: 'Новости',
+        );
       case 'chats':
-        onOpen(ChatsScreen(auth: auth, controller: chats, chatFactory: chatFactory),
-            needsChrome: true, title: 'Чаты');
+        onOpen(
+          ChatsScreen(auth: auth, controller: chats, chatFactory: chatFactory),
+          needsChrome: true,
+          title: 'Чаты',
+        );
       case 'profile':
         onOpen(ProfileScreen(auth: auth), needsChrome: true, title: 'Профиль');
     }
@@ -142,8 +149,8 @@ class _MenuTile extends StatelessWidget {
 }
 
 String _roleLabel(String? role) => switch (role) {
-      'SUPERADMIN' => 'Владелец клуба',
-      'STAFF' => 'Сотрудник',
-      'MEMBER' => 'Спортсмен',
-      _ => 'Пользователь',
-    };
+  'SUPERADMIN' => 'Владелец клуба',
+  'STAFF' => 'Сотрудник',
+  'MEMBER' => 'Спортсмен',
+  _ => 'Пользователь',
+};

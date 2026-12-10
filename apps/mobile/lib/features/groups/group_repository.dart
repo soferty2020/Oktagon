@@ -9,12 +9,7 @@ import '../../core/api_exception.dart';
 /// отсутствием группы — расписание и посещаемость у родителя оставались
 /// пустыми (#152).
 class GroupSummary {
-  const GroupSummary({
-    required this.id,
-    required this.name,
-    this.membershipId,
-    this.joinedAt,
-  });
+  const GroupSummary({required this.id, required this.name, this.membershipId, this.joinedAt});
 
   /// `groupId` из ответа API.
   final String id;

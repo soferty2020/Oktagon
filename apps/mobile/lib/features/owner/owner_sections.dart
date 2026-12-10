@@ -34,7 +34,7 @@ const List<OwnerSection> ownerSections = [
     label: 'Заявки',
     icon: Icons.inbox_outlined,
     // Код в контракте — через дефис: 	rial-requests.view.
-      anyOfPermissions: ['trial-requests.view', 'trial-requests.manage'],
+    anyOfPermissions: ['trial-requests.view', 'trial-requests.manage'],
   ),
   OwnerSection(
     id: 'attestations',
@@ -53,14 +53,14 @@ const List<OwnerSection> ownerSections = [
     label: 'Отчёты',
     icon: Icons.bar_chart_outlined,
     // Отчёты строятся на /finance/summary с guard payments.view.
-      anyOfPermissions: ['payments.view'],
+    anyOfPermissions: ['payments.view'],
   ),
   OwnerSection(
     id: 'news',
     label: 'Новости',
     icon: Icons.newspaper_outlined,
     // Новости читаются без отдельного права: @Get() открыт авторизованным.
-      anyOfPermissions: [],
+    anyOfPermissions: [],
   ),
   OwnerSection(
     id: 'chats',
@@ -69,9 +69,5 @@ const List<OwnerSection> ownerSections = [
     // Переписка доступна по праву `chat.use` — оно есть в контракте.
     anyOfPermissions: ['chat.use'],
   ),
-  OwnerSection(
-    id: 'profile',
-    label: 'Профиль',
-    icon: Icons.person_outline,
-  ),
+  OwnerSection(id: 'profile', label: 'Профиль', icon: Icons.person_outline),
 ];

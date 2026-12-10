@@ -9,11 +9,7 @@ import '../auth/auth_controller.dart';
 /// Только просмотр: заявки на турниры, категории и результаты ведутся в
 /// веб-админке. Экран отвечает на вопрос «что у нас в календаре».
 class OwnerCompetitionsScreen extends StatefulWidget {
-  const OwnerCompetitionsScreen({
-    super.key,
-    required this.auth,
-    required this.client,
-  });
+  const OwnerCompetitionsScreen({super.key, required this.auth, required this.client});
 
   final AuthController auth;
   final ApiClient client;
@@ -49,9 +45,7 @@ class _OwnerCompetitionsScreenState extends State<OwnerCompetitionsScreen> {
         return;
       }
       setState(() {
-        _items = raw is List
-            ? raw.whereType<Map<String, dynamic>>().toList()
-            : const [];
+        _items = raw is List ? raw.whereType<Map<String, dynamic>>().toList() : const [];
       });
     } catch (_) {
       if (mounted) {
@@ -90,12 +84,13 @@ class _OwnerCompetitionsScreenState extends State<OwnerCompetitionsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Соревнований нет',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+              Text('Соревнований нет', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
               SizedBox(height: 6),
-              Text('Турниры и заявки создаются в веб-админке',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary)),
+              Text(
+                'Турниры и заявки создаются в веб-админке',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
             ],
           ),
         ),
@@ -145,8 +140,7 @@ class _CompetitionCard extends StatelessWidget {
           ],
           if (place != null && place.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text(place,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(place, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ],
         ],
       ),

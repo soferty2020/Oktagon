@@ -52,10 +52,7 @@ class ApiAttestationRepository implements AttestationRepository {
       return const [];
     }
 
-    return raw
-        .whereType<Map<String, dynamic>>()
-        .map(AttestationParticipant.fromJson)
-        .toList();
+    return raw.whereType<Map<String, dynamic>>().map(AttestationParticipant.fromJson).toList();
   }
 
   @override

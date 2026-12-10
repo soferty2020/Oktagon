@@ -68,10 +68,7 @@ class _OwnerAthleteCardScreenState extends State<OwnerAthleteCardScreen> {
     );
 
     try {
-      final athlete = await widget.client.getJson(
-        '/athletes/${widget.athleteId}',
-        token: token,
-      );
+      final athlete = await widget.client.getJson('/athletes/${widget.athleteId}', token: token);
       // Отдельного финансового профиля спортсмена в API нет: блок не
       // запрашивается, чтобы не показывать пустое место вместо данных.
       if (!mounted) {
@@ -101,8 +98,10 @@ class _OwnerAthleteCardScreenState extends State<OwnerAthleteCardScreen> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _attestationsError =
-            'Не удалось загрузить аттестации. Потяните вниз, чтобы повторить.');
+        setState(
+          () => _attestationsError =
+              'Не удалось загрузить аттестации. Потяните вниз, чтобы повторить.',
+        );
       }
     } finally {
       if (mounted) {
@@ -117,10 +116,11 @@ class _OwnerAthleteCardScreenState extends State<OwnerAthleteCardScreen> {
     final firstName = athlete['firstName'] as String? ?? '';
     final lastName = athlete['lastName'] as String? ?? '';
     final middleName = athlete['middleName'] as String?;
-    final title = [lastName, firstName, middleName]
-        .whereType<String>()
-        .where((part) => part.isNotEmpty)
-        .join(' ');
+    final title = [
+      lastName,
+      firstName,
+      middleName,
+    ].whereType<String>().where((part) => part.isNotEmpty).join(' ');
 
     return Scaffold(
       appBar: AppBar(title: const Text('Спортсмен')),
@@ -141,10 +141,7 @@ class _OwnerAthleteCardScreenState extends State<OwnerAthleteCardScreen> {
                       foregroundColor: AppColors.accentDark,
                       child: Text(
                         _initials(firstName, lastName),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 18,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -168,20 +165,21 @@ class _OwnerAthleteCardScreenState extends State<OwnerAthleteCardScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                _InfoCard(rows: [
-                  ('Группа', _groupName(athlete)),
-                  if ((athlete['trainer'] as Map?)?['name'] != null)
-                    ('Тренер', (athlete['trainer'] as Map)['name'] as String),
-                  if (_hallName(athlete) != null) ('Зал', _hallName(athlete)!),
-                  if (athlete['rankLabel'] != null)
-                    ('Пояс', athlete['rankLabel'] as String),
-                  if (athlete['birthDate'] != null)
-                    ('Дата рождения', ClubClock.formatShortDate(athlete['birthDate'] as String)),
-                  if ((athlete['phone'] as String?)?.isNotEmpty ?? false)
-                    ('Телефон', athlete['phone'] as String),
-                  if ((athlete['email'] as String?)?.isNotEmpty ?? false)
-                    ('Email', athlete['email'] as String),
-                ]),
+                _InfoCard(
+                  rows: [
+                    ('Группа', _groupName(athlete)),
+                    if ((athlete['trainer'] as Map?)?['name'] != null)
+                      ('Тренер', (athlete['trainer'] as Map)['name'] as String),
+                    if (_hallName(athlete) != null) ('Зал', _hallName(athlete)!),
+                    if (athlete['rankLabel'] != null) ('Пояс', athlete['rankLabel'] as String),
+                    if (athlete['birthDate'] != null)
+                      ('Дата рождения', ClubClock.formatShortDate(athlete['birthDate'] as String)),
+                    if ((athlete['phone'] as String?)?.isNotEmpty ?? false)
+                      ('Телефон', athlete['phone'] as String),
+                    if ((athlete['email'] as String?)?.isNotEmpty ?? false)
+                      ('Email', athlete['email'] as String),
+                  ],
+                ),
                 const SizedBox(height: 20),
                 const _SectionTitle('Аттестации'),
                 const SizedBox(height: 8),
@@ -230,8 +228,6 @@ class _OwnerAthleteCardScreenState extends State<OwnerAthleteCardScreen> {
     final hall = athlete['hall'] as Map?;
     return hall?['name'] as String?;
   }
-
-
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -268,14 +264,15 @@ class _InfoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(rows[i].$1,
-                      style: const TextStyle(color: AppColors.textSecondary)),
+                  child: Text(rows[i].$1, style: const TextStyle(color: AppColors.textSecondary)),
                 ),
                 const SizedBox(width: 12),
                 Flexible(
-                  child: Text(rows[i].$2,
-                      textAlign: TextAlign.right,
-                      style: const TextStyle(fontWeight: FontWeight.w500)),
+                  child: Text(
+                    rows[i].$2,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
                 ),
               ],
             ),
@@ -347,12 +344,11 @@ class _StatusPill extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
       ),
-      child: Text(label,
-          style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600)),
     );
   }
 }

@@ -40,9 +40,7 @@ class UserProfile {
       permissions = rawPermissions.whereType<String>().toList(growable: false);
     } else if (rawPermissions is Map) {
       final codes = rawPermissions['codes'];
-      permissions = codes is List
-          ? codes.whereType<String>().toList(growable: false)
-          : const [];
+      permissions = codes is List ? codes.whereType<String>().toList(growable: false) : const [];
     } else {
       permissions = const [];
     }
@@ -92,9 +90,9 @@ class AuthSession {
 
   /// Сессия, восстановленная из хранилища, где профиля нет.
   AuthSession withUser(UserProfile profile) => AuthSession(
-        accessToken: accessToken,
-        refreshToken: refreshToken,
-        accessExpiresAt: accessExpiresAt,
-        user: profile,
-      );
+    accessToken: accessToken,
+    refreshToken: refreshToken,
+    accessExpiresAt: accessExpiresAt,
+    user: profile,
+  );
 }

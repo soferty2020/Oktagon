@@ -26,6 +26,7 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.10:3000/api/v1
 ## Проверки
 
 ```bash
+dart format lib test integration_test   # формат (ширина 100, проверяется в CI)
 flutter analyze          # статический анализ
 flutter test             # unit- и widget-тесты
 flutter build web        # проверка компиляции (не требует Android SDK)

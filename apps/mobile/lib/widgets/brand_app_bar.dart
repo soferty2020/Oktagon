@@ -48,11 +48,7 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
                 filterQuality: FilterQuality.high,
                 errorBuilder: (context, error, stackTrace) => const Text(
                   'OCTAGON',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
                 ),
               ),
             ),

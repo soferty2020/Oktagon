@@ -148,10 +148,7 @@ class AttendanceScreen extends StatelessWidget {
           if (message != null)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text(
-                message,
-                style: const TextStyle(color: AppColors.success, fontSize: 13),
-              ),
+              child: Text(message, style: const TextStyle(color: AppColors.success, fontSize: 13)),
             ),
           FilledButton(
             onPressed: hasChanges && !controller.saving ? _save : null,
@@ -177,11 +174,7 @@ class AttendanceScreen extends StatelessWidget {
 }
 
 class _RosterTile extends StatelessWidget {
-  const _RosterTile({
-    required this.entry,
-    required this.state,
-    required this.onChanged,
-  });
+  const _RosterTile({required this.entry, required this.state, required this.onChanged});
 
   final RosterEntry entry;
   final AttendanceState state;
@@ -202,10 +195,7 @@ class _RosterTile extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  entry.displayName,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
+                child: Text(entry.displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
               ),
               _MarkButton(
                 icon: Icons.check,
@@ -275,11 +265,7 @@ class _MarkButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.control),
             border: Border.all(color: selected ? color : AppColors.divider),
           ),
-          child: Icon(
-            icon,
-            size: 18,
-            color: selected ? Colors.white : AppColors.textSecondary,
-          ),
+          child: Icon(icon, size: 18, color: selected ? Colors.white : AppColors.textSecondary),
         ),
       ),
     );

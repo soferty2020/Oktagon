@@ -31,10 +31,7 @@ void main() {
   test('успешный вход переводит в состояние авторизации', () async {
     client.responses['POST /auth/login'] = sessionResponse();
 
-    final success = await controller.login(
-      email: 'parent@octagon.local',
-      password: 'secret-123',
-    );
+    final success = await controller.login(email: 'parent@octagon.local', password: 'secret-123');
 
     expect(success, isTrue);
     expect(controller.status, AuthStatus.authenticated);

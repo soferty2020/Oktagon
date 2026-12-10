@@ -75,10 +75,12 @@ class _SportsScreenState extends State<SportsScreen> {
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
             if (athletes.length > 1) _AthleteSwitcher(controller: controller, athletes: athletes),
-            if (controller.loading) const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-              child: Center(child: CircularProgressIndicator()),
-            ) else if (controller.error != null)
+            if (controller.loading)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (controller.error != null)
               _Message(text: controller.error!, icon: Icons.error_outline)
             else if (controller.attestations.isEmpty && controller.competitions.isEmpty)
               const _Message(
@@ -181,10 +183,7 @@ class _AttestationCard extends StatelessWidget {
             if (item.resultsPublished && item.resultLabel != null)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Text(
-                  item.resultLabel!,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
+                child: Text(item.resultLabel!, style: const TextStyle(fontWeight: FontWeight.w600)),
               )
             else
               const Padding(

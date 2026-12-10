@@ -138,19 +138,12 @@ FakeApiClient buildClient() {
 }
 
 Widget wrap(Widget child) {
-  return MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: AppTheme.light(),
-    home: child,
-  );
+  return MaterialApp(debugShowCheckedModeBanner: false, theme: AppTheme.light(), home: child);
 }
 
 Future<AuthController> buildAuth(FakeApiClient client) async {
   final controller = AuthController(
-    repository: AuthRepository(
-      client: client,
-      storage: InMemoryTokenStorage(),
-    ),
+    repository: AuthRepository(client: client, storage: InMemoryTokenStorage()),
   );
   client.responses['POST /auth/login'] = sessionResponse(role: 'SUPERADMIN');
   await controller.login(email: 'owner@octagon.local', password: 'secret-123');
@@ -162,133 +155,114 @@ void main() {
     await loadGoldenFonts();
   });
 
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: обзор владельца',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets(skip: !Platform.isWindows, 'скриншот: обзор владельца', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      final client = buildClient();
-      final auth = await buildAuth(client);
+    final client = buildClient();
+    final auth = await buildAuth(client);
 
-      await tester.pumpWidget(
-        wrap(
-          OwnerOverviewScreen(
-            auth: auth,
-            client: client,
-            onOpen: (_) {},
-          ),
+    await tester.pumpWidget(wrap(OwnerOverviewScreen(auth: auth, client: client, onOpen: (_) {})));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(OwnerOverviewScreen),
+      matchesGoldenFile('goldens/owner_overview.png'),
+    );
+  });
+
+  testWidgets(skip: !Platform.isWindows, 'скриншот: спортсмены владельца', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final client = buildClient();
+    final auth = await buildAuth(client);
+
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: OwnerAthletesScreen(auth: auth, client: client),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      await expectLater(
-        find.byType(OwnerOverviewScreen),
-        matchesGoldenFile('goldens/owner_overview.png'),
-      );
-    },
-  );
+    await expectLater(
+      find.byType(OwnerAthletesScreen),
+      matchesGoldenFile('goldens/owner_athletes.png'),
+    );
+  });
 
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: спортсмены владельца',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets(skip: !Platform.isWindows, 'скриншот: финансы владельца', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      final client = buildClient();
-      final auth = await buildAuth(client);
+    final client = buildClient();
+    final auth = await buildAuth(client);
 
-      await tester.pumpWidget(
-        wrap(Scaffold(body: OwnerAthletesScreen(auth: auth, client: client))),
-      );
-      await tester.pumpAndSettle();
-
-      await expectLater(
-        find.byType(OwnerAthletesScreen),
-        matchesGoldenFile('goldens/owner_athletes.png'),
-      );
-    },
-  );
-
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: финансы владельца',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      final client = buildClient();
-      final auth = await buildAuth(client);
-
-      await tester.pumpWidget(
-        wrap(Scaffold(body: OwnerFinanceScreen(auth: auth, client: client))),
-      );
-      await tester.pumpAndSettle();
-
-      await expectLater(
-        find.byType(OwnerFinanceScreen),
-        matchesGoldenFile('goldens/owner_finance.png'),
-      );
-    },
-  );
-
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: расписание владельца',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      final client = buildClient();
-      final auth = await buildAuth(client);
-
-      await tester.pumpWidget(
-        wrap(Scaffold(body: OwnerScheduleScreen(auth: auth, client: client))),
-      );
-      await tester.pumpAndSettle();
-
-      await expectLater(
-        find.byType(OwnerScheduleScreen),
-        matchesGoldenFile('goldens/owner_schedule.png'),
-      );
-    },
-  );
-
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: оболочка владельца с логотипом',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      final client = buildClient();
-      final auth = await buildAuth(client);
-
-      await tester.pumpWidget(
-        wrap(
-          OwnerShell(
-            auth: auth,
-            attestations: AttestationController(
-              repository: ApiAttestationRepository(client: client),
-            ),
-            trialRequests: TrialRequestsController(
-              repository: TrialRequestsRepository(client: client),
-            ),
-            news: NewsController(repository: NewsRepository(client: client)),
-            chats: ChatsController(repository: ChatRepository(client: client)),
-            chatFactory: () => ChatController(repository: ChatRepository(client: client)),
-            client: client,
-          ),
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: OwnerFinanceScreen(auth: auth, client: client),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      await expectLater(
-        find.byType(OwnerShell),
-        matchesGoldenFile('goldens/owner_shell.png'),
-      );
-    },
-  );
+    await expectLater(
+      find.byType(OwnerFinanceScreen),
+      matchesGoldenFile('goldens/owner_finance.png'),
+    );
+  });
+
+  testWidgets(skip: !Platform.isWindows, 'скриншот: расписание владельца', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final client = buildClient();
+    final auth = await buildAuth(client);
+
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: OwnerScheduleScreen(auth: auth, client: client),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(OwnerScheduleScreen),
+      matchesGoldenFile('goldens/owner_schedule.png'),
+    );
+  });
+
+  testWidgets(skip: !Platform.isWindows, 'скриншот: оболочка владельца с логотипом', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final client = buildClient();
+    final auth = await buildAuth(client);
+
+    await tester.pumpWidget(
+      wrap(
+        OwnerShell(
+          auth: auth,
+          attestations: AttestationController(repository: ApiAttestationRepository(client: client)),
+          trialRequests: TrialRequestsController(
+            repository: TrialRequestsRepository(client: client),
+          ),
+          news: NewsController(repository: NewsRepository(client: client)),
+          chats: ChatsController(repository: ChatRepository(client: client)),
+          chatFactory: () => ChatController(repository: ChatRepository(client: client)),
+          client: client,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await expectLater(find.byType(OwnerShell), matchesGoldenFile('goldens/owner_shell.png'));
+  });
 }

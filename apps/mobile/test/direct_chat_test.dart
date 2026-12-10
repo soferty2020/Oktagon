@@ -60,14 +60,14 @@ void main() {
 
     test('личный диалог создаётся с одним собеседником', () async {
       final client = FakeApiClient();
-      client.responses['POST /conversations'] =
-          conversation(id: 'dm-1', type: 'DIRECT', title: 'Иван Тренеров');
-
-      final created = await ChatRepository(client: client).startDirect(
-        token: 'token',
-        userId: 'trainer-1',
-        currentUserId: currentUserId,
+      client.responses['POST /conversations'] = conversation(
+        id: 'dm-1',
+        type: 'DIRECT',
+        title: 'Иван Тренеров',
       );
+
+      final created = await ChatRepository(client: client)
+          .startDirect(token: 'token', userId: 'trainer-1', currentUserId: currentUserId);
 
       expect(created.id, 'dm-1');
       expect(client.postBodies.single, {
@@ -80,8 +80,11 @@ void main() {
     final client = FakeApiClient();
     client.responses['GET /conversations'] = {'data': <Object>[]};
     client.responses['GET /conversations/contacts'] = _contacts;
-    client.responses['POST /conversations'] =
-        conversation(id: 'dm-1', type: 'DIRECT', title: 'Иван Тренеров');
+    client.responses['POST /conversations'] = conversation(
+      id: 'dm-1',
+      type: 'DIRECT',
+      title: 'Иван Тренеров',
+    );
     client.responses['GET /conversations/dm-1'] = {
       ...conversation(id: 'dm-1', type: 'DIRECT', title: 'Иван Тренеров'),
       'messages': <Object>[],

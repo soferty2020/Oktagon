@@ -121,10 +121,7 @@ FakeApiClient buildClient() {
 
 Future<AuthController> buildAuth(FakeApiClient client) async {
   final controller = AuthController(
-    repository: AuthRepository(
-      client: client,
-      storage: InMemoryTokenStorage(),
-    ),
+    repository: AuthRepository(client: client, storage: InMemoryTokenStorage()),
   );
   client.responses['POST /auth/login'] = sessionResponse(role: 'STAFF');
   await controller.login(email: 'trainer@octagon.local', password: 'secret-123');
@@ -132,11 +129,7 @@ Future<AuthController> buildAuth(FakeApiClient client) async {
 }
 
 Widget wrap(Widget child) {
-  return MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: AppTheme.light(),
-    home: child,
-  );
+  return MaterialApp(debugShowCheckedModeBanner: false, theme: AppTheme.light(), home: child);
 }
 
 void main() {
@@ -144,119 +137,96 @@ void main() {
     await loadGoldenFonts();
   });
 
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: оболочка тренера (тёмная шапка)',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets(skip: !Platform.isWindows, 'скриншот: оболочка тренера (тёмная шапка)', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      final client = buildClient();
-      client.responses['GET /news'] = {'data': <Map<String, dynamic>>[]};
-      client.responses['GET /conversations'] = {'data': <Map<String, dynamic>>[]};
-      final auth = await buildAuth(client);
-      final chatRepository = ChatRepository(client: client);
+    final client = buildClient();
+    client.responses['GET /news'] = {'data': <Map<String, dynamic>>[]};
+    client.responses['GET /conversations'] = {'data': <Map<String, dynamic>>[]};
+    final auth = await buildAuth(client);
+    final chatRepository = ChatRepository(client: client);
 
-      final repository = TrainerRepository(client: client);
-      final day = TrainerDayController(repository: repository, clock: () => now);
-      await day.load('token');
+    final repository = TrainerRepository(client: client);
+    final day = TrainerDayController(repository: repository, clock: () => now);
+    await day.load('token');
 
-      await tester.pumpWidget(
-        wrap(
-          TrainerShell(
-            auth: auth,
-            day: day,
-            calendar: TrainerCalendarController(repository: repository, clock: () => now),
-            students: TrainerStudentsController(repository: repository),
-      attestations: AttestationController(repository: ApiAttestationRepository(client: client)),
-            news: NewsController(repository: NewsRepository(client: client)),
-            attendanceFactory: () => AttendanceController(repository: repository),
-            chats: ChatsController(repository: chatRepository),
-            chatFactory: () => ChatController(repository: chatRepository),
+    await tester.pumpWidget(
+      wrap(
+        TrainerShell(
+          auth: auth,
+          day: day,
+          calendar: TrainerCalendarController(repository: repository, clock: () => now),
+          students: TrainerStudentsController(repository: repository),
+          attestations: AttestationController(repository: ApiAttestationRepository(client: client)),
+          news: NewsController(repository: NewsRepository(client: client)),
+          attendanceFactory: () => AttendanceController(repository: repository),
+          chats: ChatsController(repository: chatRepository),
+          chatFactory: () => ChatController(repository: chatRepository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await expectLater(find.byType(TrainerShell), matchesGoldenFile('goldens/trainer_shell.png'));
+  });
+
+  testWidgets(skip: !Platform.isWindows, 'скриншот: ученики тренера', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final client = buildClient();
+    final auth = await buildAuth(client);
+    final students = TrainerStudentsController(repository: TrainerRepository(client: client));
+    await students.load('token');
+
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: SafeArea(
+            child: TrainerStudentsScreen(auth: auth, controller: students),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      await expectLater(
-        find.byType(TrainerShell),
-        matchesGoldenFile('goldens/trainer_shell.png'),
-      );
-    },
-  );
+    await expectLater(
+      find.byType(TrainerStudentsScreen),
+      matchesGoldenFile('goldens/trainer_students.png'),
+    );
+  });
 
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: ученики тренера',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets(skip: !Platform.isWindows, 'скриншот: журнал посещаемости', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      final client = buildClient();
-      final auth = await buildAuth(client);
-      final students = TrainerStudentsController(
-        repository: TrainerRepository(client: client),
-      );
-      await students.load('token');
+    final client = buildClient();
+    final auth = await buildAuth(client);
+    final attendance = AttendanceController(repository: TrainerRepository(client: client));
+    await attendance.load(token: 'token', sessionId: 'session-1');
 
-      await tester.pumpWidget(
-        wrap(
-          Scaffold(
-            body: SafeArea(
-              child: TrainerStudentsScreen(auth: auth, controller: students),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+    final session = TrainingSession(
+      id: 'session-1',
+      groupId: 'group-1',
+      groupName: 'Дети 7-9, новички',
+      hallName: 'Зал 1',
+      trainerName: 'Серик Тренеров',
+      startsAt: now.add(const Duration(hours: 6)),
+      endsAt: now.add(const Duration(hours: 7, minutes: 30)),
+      status: 'SCHEDULED',
+    );
 
-      await expectLater(
-        find.byType(TrainerStudentsScreen),
-        matchesGoldenFile('goldens/trainer_students.png'),
-      );
-    },
-  );
+    await tester.pumpWidget(
+      wrap(AttendanceScreen(auth: auth, controller: attendance, session: session)),
+    );
+    await tester.pumpAndSettle();
 
-  testWidgets(
-    skip: !Platform.isWindows,
-    'скриншот: журнал посещаемости',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      final client = buildClient();
-      final auth = await buildAuth(client);
-      final attendance = AttendanceController(
-        repository: TrainerRepository(client: client),
-      );
-      await attendance.load(token: 'token', sessionId: 'session-1');
-
-      final session = TrainingSession(
-        id: 'session-1',
-        groupId: 'group-1',
-        groupName: 'Дети 7-9, новички',
-        hallName: 'Зал 1',
-        trainerName: 'Серик Тренеров',
-        startsAt: now.add(const Duration(hours: 6)),
-        endsAt: now.add(const Duration(hours: 7, minutes: 30)),
-        status: 'SCHEDULED',
-      );
-
-      await tester.pumpWidget(
-        wrap(
-          AttendanceScreen(
-            auth: auth,
-            controller: attendance,
-            session: session,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await expectLater(
-        find.byType(AttendanceScreen),
-        matchesGoldenFile('goldens/trainer_attendance.png'),
-      );
-    },
-  );
+    await expectLater(
+      find.byType(AttendanceScreen),
+      matchesGoldenFile('goldens/trainer_attendance.png'),
+    );
+  });
 }

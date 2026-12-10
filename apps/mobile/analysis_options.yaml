@@ -5,6 +5,12 @@
 # глобальные коллекции, неявные приведения типов.
 include: package:flutter_lints/flutter.yaml
 
+# Ширина строки для `dart format` (#196): 100, а не 80 по умолчанию — код
+# написан под эту ширину, и 80 переносил бы почти каждый вызов с параметрами.
+# CI проверяет формат: `dart format --set-exit-if-changed`.
+formatter:
+  page_width: 100
+
 analyzer:
   # Платформенные каталоги генерируются Flutter и не пишутся руками.
   exclude:

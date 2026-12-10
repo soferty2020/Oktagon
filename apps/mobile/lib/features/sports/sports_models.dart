@@ -124,9 +124,9 @@ class MeCompetition {
       resultsPublished: json['resultsPublished'] == true,
       entries: entries is List
           ? entries
-              .whereType<Map<String, dynamic>>()
-              .map(MeCompetitionEntry.fromJson)
-              .toList(growable: false)
+                .whereType<Map<String, dynamic>>()
+                .map(MeCompetitionEntry.fromJson)
+                .toList(growable: false)
           : const [],
     );
   }
@@ -148,15 +148,15 @@ class MeSportsOverview {
     return MeSportsOverview(
       attestations: attestations is List
           ? attestations
-              .whereType<Map<String, dynamic>>()
-              .map(MeAttestation.fromJson)
-              .toList(growable: false)
+                .whereType<Map<String, dynamic>>()
+                .map(MeAttestation.fromJson)
+                .toList(growable: false)
           : const [],
       competitions: competitions is List
           ? competitions
-              .whereType<Map<String, dynamic>>()
-              .map(MeCompetition.fromJson)
-              .toList(growable: false)
+                .whereType<Map<String, dynamic>>()
+                .map(MeCompetition.fromJson)
+                .toList(growable: false)
           : const [],
     );
   }

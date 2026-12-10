@@ -12,33 +12,17 @@ import 'api_exception.dart';
 /// тестироваться без сети: тест на «неверный пароль» не должен зависеть от
 /// запущенного backend.
 abstract class ApiClient {
-  Future<Map<String, dynamic>> getJson(
-    String path, {
-    String? token,
-    Map<String, String>? query,
-  });
+  Future<Map<String, dynamic>> getJson(String path, {String? token, Map<String, String>? query});
 
-  Future<Map<String, dynamic>> postJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  });
+  Future<Map<String, dynamic>> postJson(String path, {Map<String, dynamic>? body, String? token});
 
   /// PUT нужен для сохранения посещаемости: отметки заменяют состояние журнала,
   /// а не дополняют его, поэтому POST здесь семантически неверен.
-  Future<Map<String, dynamic>> putJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  });
+  Future<Map<String, dynamic>> putJson(String path, {Map<String, dynamic>? body, String? token});
 
   /// PATCH нужен для частичных изменений: допуск к экзамену и смена статуса
   /// меняют одно поле и не должны требовать полного тела записи.
-  Future<Map<String, dynamic>> patchJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  });
+  Future<Map<String, dynamic>> patchJson(String path, {Map<String, dynamic>? body, String? token});
 }
 
 /// HTTP-клиент поверх пакета `http`.
@@ -57,38 +41,22 @@ class HttpApiClient implements ApiClient {
   final Duration timeout;
 
   @override
-  Future<Map<String, dynamic>> getJson(
-    String path, {
-    String? token,
-    Map<String, String>? query,
-  }) {
+  Future<Map<String, dynamic>> getJson(String path, {String? token, Map<String, String>? query}) {
     return _send(path, method: 'GET', token: token, query: query);
   }
 
   @override
-  Future<Map<String, dynamic>> postJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  }) {
+  Future<Map<String, dynamic>> postJson(String path, {Map<String, dynamic>? body, String? token}) {
     return _send(path, method: 'POST', body: body, token: token);
   }
 
   @override
-  Future<Map<String, dynamic>> putJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  }) {
+  Future<Map<String, dynamic>> putJson(String path, {Map<String, dynamic>? body, String? token}) {
     return _send(path, method: 'PUT', body: body, token: token);
   }
 
   @override
-  Future<Map<String, dynamic>> patchJson(
-    String path, {
-    Map<String, dynamic>? body,
-    String? token,
-  }) {
+  Future<Map<String, dynamic>> patchJson(String path, {Map<String, dynamic>? body, String? token}) {
     return _send(path, method: 'PATCH', body: body, token: token);
   }
 
@@ -112,8 +80,7 @@ class HttpApiClient implements ApiClient {
         'PATCH' => _client.patch(uri, headers: headers, body: jsonEncode(body ?? const {})),
         'PUT' => _client.put(uri, headers: headers, body: jsonEncode(body ?? const {})),
         _ => _client.post(uri, headers: headers, body: jsonEncode(body ?? const {})),
-      }
-          .timeout(timeout);
+      }.timeout(timeout);
 
       return _decode(response);
     } on TimeoutException {

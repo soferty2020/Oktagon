@@ -10,8 +10,8 @@ import 'auth_models.dart';
 /// поэтому логику можно тестировать без виджетов.
 class AuthRepository {
   AuthRepository({required ApiClient client, required TokenStorage storage})
-      : _client = client,
-        _storage = storage;
+    : _client = client,
+      _storage = storage;
 
   final ApiClient _client;
   final TokenStorage _storage;
@@ -186,10 +186,10 @@ class AuthRepository {
   }
 
   StoredTokens _toStored(AuthSession session) => StoredTokens(
-        accessToken: session.accessToken,
-        refreshToken: session.refreshToken,
-        accessExpiresAt: session.accessExpiresAt,
-      );
+    accessToken: session.accessToken,
+    refreshToken: session.refreshToken,
+    accessExpiresAt: session.accessExpiresAt,
+  );
 
   /// Активация приглашения по коду (ADR-0022).
   ///
@@ -218,9 +218,9 @@ class AuthRepository {
   }
 
   AuthSession _sessionFromStored(StoredTokens stored, UserProfile profile) => AuthSession(
-        accessToken: stored.accessToken,
-        refreshToken: stored.refreshToken,
-        accessExpiresAt: stored.accessExpiresAt,
-        user: profile,
-      );
+    accessToken: stored.accessToken,
+    refreshToken: stored.refreshToken,
+    accessExpiresAt: stored.accessExpiresAt,
+    user: profile,
+  );
 }

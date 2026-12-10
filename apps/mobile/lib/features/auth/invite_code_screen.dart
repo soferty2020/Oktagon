@@ -69,17 +69,12 @@ class _InviteCodeScreenState extends State<InviteCodeScreen> {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.lg),
               children: [
-                const Text(
-                  'Введите код, который выдал администратор клуба, и заполните профиль.',
-                ),
+                const Text('Введите код, который выдал администратор клуба, и заполните профиль.'),
                 const SizedBox(height: AppSpacing.lg),
                 TextFormField(
                   controller: _code,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: 'Код',
-                    hintText: 'K7M2P4QX',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Код', hintText: 'K7M2P4QX'),
                   validator: (value) =>
                       (value ?? '').trim().length < 6 ? 'Код слишком короткий' : null,
                 ),
@@ -103,8 +98,7 @@ class _InviteCodeScreenState extends State<InviteCodeScreen> {
                 TextFormField(
                   controller: _lastName,
                   decoration: const InputDecoration(labelText: 'Фамилия'),
-                  validator: (value) =>
-                      (value ?? '').trim().isEmpty ? 'Укажите фамилию' : null,
+                  validator: (value) => (value ?? '').trim().isEmpty ? 'Укажите фамилию' : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(

@@ -93,10 +93,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 child: Text('Данных пока нет.', textAlign: TextAlign.center),
               )
             else ...[
-              Text(
-                'Прошлый месяц',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text('Прошлый месяц', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: AppSpacing.sm),
               _Kpi(label: 'Поступления', value: _money(totals['received'])),
               _Kpi(label: 'Ожидалось', value: _money(summary?['expected'])),

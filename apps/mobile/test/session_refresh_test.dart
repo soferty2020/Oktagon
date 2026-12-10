@@ -15,34 +15,29 @@ class _ScriptedClient implements ApiClient {
     calls++;
     tokens.add(token);
     if (token == rejectToken) {
-      throw const ApiException(
-        code: 'UNAUTHORIZED',
-        message: 'Сессия истекла',
-        statusCode: 401,
-      );
+      throw const ApiException(code: 'UNAUTHORIZED', message: 'Сессия истекла', statusCode: 401);
     }
     return {'ok': true, 'token': token};
   }
 
   @override
-  Future<Map<String, dynamic>> getJson(String path,
-          {String? token, Map<String, String>? query}) =>
+  Future<Map<String, dynamic>> getJson(String path, {String? token, Map<String, String>? query}) =>
       _answer(token);
 
   @override
-  Future<Map<String, dynamic>> postJson(String path,
-          {Map<String, dynamic>? body, String? token}) =>
+  Future<Map<String, dynamic>> postJson(String path, {Map<String, dynamic>? body, String? token}) =>
       _answer(token);
 
   @override
-  Future<Map<String, dynamic>> putJson(String path,
-          {Map<String, dynamic>? body, String? token}) =>
+  Future<Map<String, dynamic>> putJson(String path, {Map<String, dynamic>? body, String? token}) =>
       _answer(token);
 
   @override
-  Future<Map<String, dynamic>> patchJson(String path,
-          {Map<String, dynamic>? body, String? token}) =>
-      _answer(token);
+  Future<Map<String, dynamic>> patchJson(
+    String path, {
+    Map<String, dynamic>? body,
+    String? token,
+  }) => _answer(token);
 }
 
 void main() {
@@ -77,24 +72,15 @@ void main() {
         return 'fresh';
       },
     );
-    await expectLater(
-      publicClient.getJson('/health'),
-      throwsA(isA<ApiException>()),
-    );
+    await expectLater(publicClient.getJson('/health'), throwsA(isA<ApiException>()));
     expect(refreshes, 0);
   });
 
   test('если refresh не удался, ошибка уходит вызывающему коду', () async {
     final inner = _ScriptedClient();
-    final client = RefreshingApiClient(
-      inner: inner,
-      onRefresh: () async => null,
-    );
+    final client = RefreshingApiClient(inner: inner, onRefresh: () async => null);
 
-    await expectLater(
-      client.getJson('/athletes', token: 'stale'),
-      throwsA(isA<ApiException>()),
-    );
+    await expectLater(client.getJson('/athletes', token: 'stale'), throwsA(isA<ApiException>()));
   });
 
   test('несколько параллельных 401 дают одно обновление', () async {
@@ -134,31 +120,28 @@ void main() {
     expect(refreshes, 0);
   });
 }
+
 /// Клиент, который всегда отвечает 401 — как просроченная сессия.
 class _AnonymousClient implements ApiClient {
-  Future<Map<String, dynamic>> _deny() async => throw const ApiException(
-        code: 'UNAUTHORIZED',
-        message: 'Сессия истекла',
-        statusCode: 401,
-      );
+  Future<Map<String, dynamic>> _deny() async =>
+      throw const ApiException(code: 'UNAUTHORIZED', message: 'Сессия истекла', statusCode: 401);
 
   @override
-  Future<Map<String, dynamic>> getJson(String path,
-          {String? token, Map<String, String>? query}) =>
+  Future<Map<String, dynamic>> getJson(String path, {String? token, Map<String, String>? query}) =>
       _deny();
 
   @override
-  Future<Map<String, dynamic>> postJson(String path,
-          {Map<String, dynamic>? body, String? token}) =>
+  Future<Map<String, dynamic>> postJson(String path, {Map<String, dynamic>? body, String? token}) =>
       _deny();
 
   @override
-  Future<Map<String, dynamic>> putJson(String path,
-          {Map<String, dynamic>? body, String? token}) =>
+  Future<Map<String, dynamic>> putJson(String path, {Map<String, dynamic>? body, String? token}) =>
       _deny();
 
   @override
-  Future<Map<String, dynamic>> patchJson(String path,
-          {Map<String, dynamic>? body, String? token}) =>
-      _deny();
+  Future<Map<String, dynamic>> patchJson(
+    String path, {
+    Map<String, dynamic>? body,
+    String? token,
+  }) => _deny();
 }

@@ -39,8 +39,8 @@ class NewsPost {
 /// Новости клуба.
 class NewsRepository {
   NewsRepository({required ApiClient client, String? mediaBase})
-      : _client = client,
-        _mediaBase = mediaBase;
+    : _client = client,
+      _mediaBase = mediaBase;
 
   final ApiClient _client;
 

@@ -17,11 +17,9 @@ class ScheduleDay {
 
 /// Расписание группы выбранного спортсмена (H4).
 class ScheduleController extends ChangeNotifier {
-  ScheduleController({
-    required ScheduleRepository repository,
-    DateTime Function()? clock,
-  })  : _repository = repository,
-        _clock = clock ?? DateTime.now;
+  ScheduleController({required ScheduleRepository repository, DateTime Function()? clock})
+    : _repository = repository,
+      _clock = clock ?? DateTime.now;
 
   final ScheduleRepository _repository;
   final DateTime Function() _clock;
@@ -43,10 +41,7 @@ class ScheduleController extends ChangeNotifier {
   ///
   /// Период — месяц: неделя слишком коротка (бывают пропуски из-за каникул), а
   /// квартал на телефоне не нужен.
-  Future<void> load({
-    required String token,
-    required String? groupId,
-  }) async {
+  Future<void> load({required String token, required String? groupId}) async {
     _loading = true;
     _error = null;
     notifyListeners();
@@ -88,23 +83,21 @@ class ScheduleController extends ChangeNotifier {
       if (session.isCancelled) {
         continue;
       }
-      final date = DateTime(
-        session.startsAt.year,
-        session.startsAt.month,
-        session.startsAt.day,
-      );
+      final date = DateTime(session.startsAt.year, session.startsAt.month, session.startsAt.day);
       byDate.putIfAbsent(date, () => []).add(session);
     }
 
-    final days = byDate.entries
-        .map((entry) => ScheduleDay(
-              date: entry.key,
-              sessions: entry.value..sort(
-                  (left, right) => left.startsAt.compareTo(right.startsAt),
-                ),
-            ))
-        .toList()
-      ..sort((left, right) => left.date.compareTo(right.date));
+    final days =
+        byDate.entries
+            .map(
+              (entry) => ScheduleDay(
+                date: entry.key,
+                sessions: entry.value
+                  ..sort((left, right) => left.startsAt.compareTo(right.startsAt)),
+              ),
+            )
+            .toList()
+          ..sort((left, right) => left.date.compareTo(right.date));
 
     return days;
   }
