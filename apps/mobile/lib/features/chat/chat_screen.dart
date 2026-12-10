@@ -127,7 +127,7 @@ class _ChatScreenState extends State<ChatScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
+              Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
               const SizedBox(height: AppSpacing.md),
               Text(error, textAlign: TextAlign.center),
             ],
@@ -137,9 +137,9 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     if (messages.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: Text(
             'Сообщений пока нет. Напишите первым — это увидят участники диалога.',
             textAlign: TextAlign.center,
@@ -202,7 +202,7 @@ class _ChatScreenState extends State<ChatScreen> {
         AppSpacing.lg,
         AppSpacing.sm,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.background,
         border: Border(top: BorderSide(color: AppColors.divider)),
       ),
@@ -212,7 +212,7 @@ class _ChatScreenState extends State<ChatScreen> {
           if (error != null && widget.controller.messages.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text(error, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
+              child: Text(error, style: TextStyle(color: AppColors.dangerText, fontSize: 12)),
             ),
           Row(
             children: [
@@ -284,7 +284,7 @@ class _MessageBubble extends StatelessWidget {
                 children: [
                   Text(
                     message.sender.displayName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -298,7 +298,7 @@ class _MessageBubble extends StatelessWidget {
                         color: AppColors.accentSoft,
                         borderRadius: BorderRadius.circular(AppRadius.chip),
                       ),
-                      child: const Text(
+                      child: Text(
                         'тренер',
                         style: TextStyle(
                           fontSize: 10,
@@ -338,7 +338,7 @@ class _MessageBubble extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2, left: AppSpacing.sm, right: AppSpacing.sm),
               child: Text(
                 _time(message.createdAt),
-                style: const TextStyle(fontSize: 10, color: AppColors.textTertiary),
+                style: TextStyle(fontSize: 10, color: AppColors.textTertiary),
               ),
             ),
         ],

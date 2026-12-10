@@ -103,12 +103,12 @@ class _AdminMoreScreen extends StatelessWidget {
         const SizedBox(height: 16),
         if (user != null) ...[
           Text(user.displayName, style: Theme.of(context).textTheme.titleMedium),
-          Text(user.email, style: const TextStyle(color: Colors.black54)),
+          Text(user.email, style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 24),
         ],
-        const Text(
+        Text(
           'Соревнования, справочник категорий и заявки на турниры — в веб-админке.',
-          style: TextStyle(color: Colors.black54),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 24),
         OutlinedButton(onPressed: () => auth.logout(), child: const Text('Выйти')),

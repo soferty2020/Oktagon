@@ -222,13 +222,10 @@ class _ConversationTile extends StatelessWidget {
                     ? AppColors.surfaceMuted
                     : AppColors.accentSoft,
                 child: conversation.isGroup
-                    ? const Icon(Icons.groups, size: 20, color: AppColors.textSecondary)
+                    ? Icon(Icons.groups, size: 20, color: AppColors.textSecondary)
                     : Text(
                         initial,
-                        style: const TextStyle(
-                          color: AppColors.accent,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
                       ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -249,7 +246,7 @@ class _ConversationTile extends StatelessWidget {
                         if (conversation.lastMessageAt != null)
                           Text(
                             _shortTime(conversation.lastMessageAt!, now: now()),
-                            style: const TextStyle(fontSize: 11, color: AppColors.textTertiary),
+                            style: TextStyle(fontSize: 11, color: AppColors.textTertiary),
                           ),
                       ],
                     ),
@@ -261,7 +258,7 @@ class _ConversationTile extends StatelessWidget {
                             preview,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                           ),
                         ),
                         if (conversation.unreadCount > 0) ...[
@@ -312,11 +309,11 @@ class _EmptyView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.forum_outlined, size: 40, color: AppColors.textSecondary),
+            Icon(Icons.forum_outlined, size: 40, color: AppColors.textSecondary),
             const SizedBox(height: AppSpacing.md),
             Text('Диалогов пока нет', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
-            const Text(
+            Text(
               'Здесь появятся чат группы и личные переписки с тренером.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary),
@@ -350,7 +347,7 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
+            Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
             const SizedBox(height: AppSpacing.md),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.lg),

@@ -128,7 +128,7 @@ class _OwnerShellState extends State<OwnerShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         indicatorColor: AppColors.accentSoft,
         destinations: const [
           NavigationDestination(

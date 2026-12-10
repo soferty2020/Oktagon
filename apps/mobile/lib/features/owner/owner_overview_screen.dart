@@ -122,7 +122,7 @@ class _OwnerOverviewScreenState extends State<OwnerOverviewScreen> {
         children: [
           Text('Обзор клуба', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 4),
-          Text(_todayLabel(), style: const TextStyle(color: AppColors.textSecondary)),
+          Text(_todayLabel(), style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 16),
           if (_loading) const _OverviewSkeleton(),
           if (_error != null) _ErrorCard(message: _error!, onRetry: _load),
@@ -292,7 +292,7 @@ class _Kpi extends StatelessWidget {
     final content = Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
@@ -300,7 +300,7 @@ class _Kpi extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -308,7 +308,7 @@ class _Kpi extends StatelessWidget {
             child: Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
           ),
           const SizedBox(height: 2),
-          Text(hint, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          Text(hint, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -345,7 +345,7 @@ class _AttentionCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
@@ -367,10 +367,7 @@ class _AttentionCard extends StatelessWidget {
               children: [
                 Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                ),
+                Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -409,9 +406,9 @@ class _SessionCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.card),
-          border: const Border(left: BorderSide(color: AppColors.accent, width: 3)),
+          border: Border(left: BorderSide(color: AppColors.accent, width: 3)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,7 +418,7 @@ class _SessionCard extends StatelessWidget {
             Text(group, style: const TextStyle(fontWeight: FontWeight.w600)),
             if (hall != null) ...[
               const SizedBox(height: 2),
-              Text(hall, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text(hall, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             ],
           ],
         ),
@@ -443,7 +440,7 @@ class _EmptyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
@@ -454,7 +451,7 @@ class _EmptyCard extends StatelessWidget {
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -474,13 +471,13 @@ class _ErrorCard extends StatelessWidget {
       margin: const EdgeInsets.only(top: 24),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         children: [
-          const Icon(Icons.error_outline, color: AppColors.danger, size: 32),
+          Icon(Icons.error_outline, color: AppColors.danger, size: 32),
           const SizedBox(height: 12),
           Text(message, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 16),

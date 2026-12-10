@@ -168,7 +168,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
             children: [
               Text('Расписание', style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 4),
-              Text(_periodLabel(), style: const TextStyle(color: AppColors.textSecondary)),
+              Text(_periodLabel(), style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: 12),
               SegmentedButton<_Range>(
                 segments: const [
@@ -232,7 +232,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off, color: AppColors.danger, size: 40),
+            Icon(Icons.cloud_off, color: AppColors.danger, size: 40),
             const SizedBox(height: 12),
             Text(_error!, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 16),
@@ -252,7 +252,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
             ),
             const SizedBox(height: 6),
-            const Text('Выберите другой период', style: TextStyle(color: AppColors.textSecondary)),
+            Text('Выберите другой период', style: TextStyle(color: AppColors.textSecondary)),
           ],
         ),
       );
@@ -372,8 +372,8 @@ class _WeekView extends StatelessWidget {
             count: _sessionsOf(day).length,
           ),
           if (_sessionsOf(day).isEmpty)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
               child: Text(
                 'Занятий нет',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
@@ -424,11 +424,11 @@ class _DayHeader extends StatelessWidget {
             ),
           ),
           if (isToday)
-            const Padding(
-              padding: EdgeInsets.only(right: 6),
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
               child: Text('сегодня', style: TextStyle(fontSize: 11, color: AppColors.accentDark)),
             ),
-          Text('$count', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text('$count', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -475,7 +475,7 @@ class _MonthView extends StatelessWidget {
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                   ),
                 ),
               ),
@@ -509,8 +509,8 @@ class _MonthView extends StatelessWidget {
           },
         ),
         if (counts.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(top: 16),
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
             child: Text(
               'В этом месяце занятий нет',
               textAlign: TextAlign.center,
@@ -543,7 +543,7 @@ class _MonthCell extends StatelessWidget {
       borderRadius: BorderRadius.circular(10),
       child: Container(
         decoration: BoxDecoration(
-          color: hasSessions ? AppColors.accentSoft : Colors.white,
+          color: hasSessions ? AppColors.accentSoft : AppColors.surface,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isToday ? AppColors.accent : AppColors.divider,
@@ -562,7 +562,7 @@ class _MonthCell extends StatelessWidget {
               ),
             ),
             if (hasSessions)
-              Text('$count зан.', style: const TextStyle(fontSize: 9, color: AppColors.accentDark)),
+              Text('$count зан.', style: TextStyle(fontSize: 9, color: AppColors.accentDark)),
           ],
         ),
       ),
@@ -589,7 +589,7 @@ class _SessionTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -613,24 +613,18 @@ class _SessionTile extends StatelessWidget {
                     ),
                     const Spacer(),
                     if (cancelled)
-                      const Text(
-                        'отменено',
-                        style: TextStyle(fontSize: 11, color: AppColors.danger),
-                      ),
+                      Text('отменено', style: TextStyle(fontSize: 11, color: AppColors.dangerText)),
                   ],
                 ),
                 const SizedBox(height: 2),
                 Text(group, style: const TextStyle(fontWeight: FontWeight.w600)),
                 if (hall != null && hall.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(hall, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(hall, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ],
                 if (trainer != null && trainer.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(
-                    trainer,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                  ),
+                  Text(trainer, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ],
             ),

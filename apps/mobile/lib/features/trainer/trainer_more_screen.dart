@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../design/tokens.dart';
+import '../settings/theme_selector.dart';
 import '../auth/auth_controller.dart';
 import '../chat/chats_controller.dart';
 
@@ -44,7 +45,7 @@ class TrainerMoreScreen extends StatelessWidget {
               backgroundColor: AppColors.accentSoft,
               child: Text(
                 (user?.firstName.isNotEmpty ?? false) ? user!.firstName.characters.first : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: AppColors.accent,
@@ -58,7 +59,7 @@ class TrainerMoreScreen extends StatelessWidget {
                 children: [
                   Text(user?.displayName ?? '', style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 2),
-                  Text(user?.email ?? '', style: const TextStyle(color: AppColors.textSecondary)),
+                  Text(user?.email ?? '', style: TextStyle(color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -76,7 +77,7 @@ class TrainerMoreScreen extends StatelessWidget {
               color: AppColors.background,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.card),
-                side: const BorderSide(color: AppColors.divider),
+                side: BorderSide(color: AppColors.divider),
               ),
               clipBehavior: Clip.antiAlias,
               child: ListTile(
@@ -113,6 +114,8 @@ class TrainerMoreScreen extends StatelessWidget {
           ),
         ),
 
+        const SizedBox(height: 20),
+        const ThemeSelector(),
         const SizedBox(height: AppSpacing.xxl),
 
         OutlinedButton.icon(
@@ -120,8 +123,8 @@ class TrainerMoreScreen extends StatelessWidget {
           icon: const Icon(Icons.logout, size: 18),
           label: const Text('Выйти'),
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.danger,
-            side: const BorderSide(color: AppColors.divider),
+            foregroundColor: AppColors.dangerText,
+            side: BorderSide(color: AppColors.divider),
           ),
         ),
       ],
@@ -154,7 +157,7 @@ class _Row extends StatelessWidget {
           Icon(icon, size: 20, color: AppColors.textSecondary),
           const SizedBox(width: AppSpacing.md),
           Expanded(
-            child: Text(label, style: const TextStyle(color: AppColors.textSecondary)),
+            child: Text(label, style: TextStyle(color: AppColors.textSecondary)),
           ),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],

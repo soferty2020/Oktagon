@@ -118,7 +118,7 @@ class _OwnerFinanceDynamicsScreenState extends State<OwnerFinanceDynamicsScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off, color: AppColors.danger, size: 40),
+            Icon(Icons.cloud_off, color: AppColors.danger, size: 40),
             const SizedBox(height: 12),
             Text(_error!, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 16),
@@ -128,7 +128,7 @@ class _OwnerFinanceDynamicsScreenState extends State<OwnerFinanceDynamicsScreen>
       );
     }
     if (_points.isEmpty) {
-      return const Center(
+      return Center(
         child: Text('Данных за период нет', style: TextStyle(color: AppColors.textSecondary)),
       );
     }
@@ -213,7 +213,7 @@ class _MonthRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: highlight ? AppColors.accentSoft : Colors.white,
+        color: highlight ? AppColors.accentSoft : AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: highlight ? AppColors.accent : AppColors.divider),
       ),
@@ -225,10 +225,7 @@ class _MonthRow extends StatelessWidget {
               children: [
                 Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(
-                  secondary,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                ),
+                Text(secondary, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -254,14 +251,14 @@ class _ExpectedNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Ожидаемые начисления', style: TextStyle(color: AppColors.textSecondary)),
+          Text('Ожидаемые начисления', style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 4),
           if (hasValue)
             Text(
@@ -274,7 +271,7 @@ class _ExpectedNotice extends StatelessWidget {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'API отдаёт ожидаемую сумму только целиком за месяц — разбивки по '
             'спортсменам и дням нет. Здесь не показываются поступления: это '
             'другие деньги, и подменять ими ожидания нельзя.',

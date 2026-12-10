@@ -50,7 +50,7 @@ class _TrainerCalendarScreenState extends State<TrainerCalendarScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
+                  Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
                   const SizedBox(height: AppSpacing.md),
                   Text(error, textAlign: TextAlign.center),
                   const SizedBox(height: AppSpacing.lg),
@@ -73,21 +73,21 @@ class _TrainerCalendarScreenState extends State<TrainerCalendarScreen> {
             children: [
               Text('Календарь', style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: AppSpacing.xs),
-              const Text('Две недели вперёд', style: TextStyle(color: AppColors.textSecondary)),
+              Text('Две недели вперёд', style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: AppSpacing.lg),
 
               if (controller.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
                   child: Column(
                     children: [
                       Icon(Icons.event_busy, size: 36, color: AppColors.textSecondary),
-                      SizedBox(height: AppSpacing.md),
-                      Text(
+                      const SizedBox(height: AppSpacing.md),
+                      const Text(
                         'Занятий нет',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                       ),
-                      SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
                         'На ближайшие две недели занятий не запланировано.',
                         textAlign: TextAlign.center,
@@ -133,11 +133,7 @@ class _DayHeader extends StatelessWidget {
 
     return Text(
       '${weekdays[date.weekday - 1]}, ${date.day}.${date.month.toString().padLeft(2, '0')}',
-      style: const TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textSecondary,
-      ),
+      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
     );
   }
 }
@@ -172,7 +168,7 @@ class _CalendarTile extends StatelessWidget {
               ),
               Text(
                 _time(session.endsAt),
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
           ),

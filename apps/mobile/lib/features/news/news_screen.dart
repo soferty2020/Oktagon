@@ -63,7 +63,7 @@ class _NewsScreenState extends State<NewsScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
+                        Icon(Icons.cloud_off, size: 40, color: AppColors.textSecondary),
                         const SizedBox(height: AppSpacing.md),
                         Text(error, textAlign: TextAlign.center),
                         const SizedBox(height: AppSpacing.lg),
@@ -78,24 +78,24 @@ class _NewsScreenState extends State<NewsScreen> {
         }
 
         if (controller.posts.isEmpty) {
-          return const Column(
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Header(),
+              const _Header(),
               Expanded(
                 child: Center(
                   child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
+                    padding: const EdgeInsets.all(AppSpacing.xl),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.campaign_outlined, size: 40, color: AppColors.textSecondary),
-                        SizedBox(height: AppSpacing.md),
-                        Text(
+                        const SizedBox(height: AppSpacing.md),
+                        const Text(
                           'Объявлений пока нет',
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                         ),
-                        SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.sm),
                         Text(
                           'Когда клуб опубликует новость, она появится здесь.',
                           textAlign: TextAlign.center,
@@ -167,13 +167,13 @@ class _NewsCard extends StatelessWidget {
           Row(
             children: [
               if (post.isPinned) ...[
-                const Icon(Icons.push_pin, size: 14, color: AppColors.accent),
+                Icon(Icons.push_pin, size: 14, color: AppColors.accent),
                 const SizedBox(width: AppSpacing.xs),
               ],
               Expanded(
                 child: Text(
                   post.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -186,7 +186,7 @@ class _NewsCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               _formatDate(post.publishedAt!),
-              style: const TextStyle(fontSize: 12, color: AppColors.textTertiary),
+              style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
             ),
           ],
           // Обложка (#70): первая фотография новости. Список показывает её
@@ -207,7 +207,7 @@ class _NewsCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             post.body,
-            style: const TextStyle(color: AppColors.textSecondary, height: 1.45, fontSize: 14),
+            style: TextStyle(color: AppColors.textSecondary, height: 1.45, fontSize: 14),
           ),
         ],
       ),

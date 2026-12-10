@@ -34,7 +34,7 @@ class OwnerSessionDetailsScreen extends StatelessWidget {
           Text(
             '${ClubClock.formatDate(startsAt)}, ${ClubClock.formatTime(startsAt)}'
             '${endsAt != null ? ' — ${ClubClock.formatTime(endsAt)}' : ''}',
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 16),
           _InfoCard(
@@ -56,7 +56,7 @@ class OwnerSessionDetailsScreen extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline, color: AppColors.accentDark, size: 20),
+                  Icon(Icons.info_outline, color: AppColors.accentDark, size: 20),
                   const SizedBox(width: 10),
                   Expanded(child: Text(changeReason, style: const TextStyle(fontSize: 13))),
                 ],
@@ -91,7 +91,7 @@ class _InfoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.divider),
       ),
@@ -103,7 +103,7 @@ class _InfoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(rows[i].$1, style: const TextStyle(color: AppColors.textSecondary)),
+                  child: Text(rows[i].$1, style: TextStyle(color: AppColors.textSecondary)),
                 ),
                 const SizedBox(width: 12),
                 Flexible(

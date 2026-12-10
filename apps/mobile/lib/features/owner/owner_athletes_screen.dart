@@ -142,7 +142,7 @@ class _OwnerAthletesScreenState extends State<OwnerAthletesScreen> {
               const SizedBox(height: 4),
               Text(
                 _total == 0 ? 'Загрузка…' : '$_total в клубе',
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -192,7 +192,7 @@ class _OwnerAthletesScreenState extends State<OwnerAthletesScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.cloud_off, color: AppColors.danger, size: 40),
+              Icon(Icons.cloud_off, color: AppColors.danger, size: 40),
               const SizedBox(height: 12),
               Text(_error!, style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 16),
@@ -220,7 +220,7 @@ class _OwnerAthletesScreenState extends State<OwnerAthletesScreen> {
                     ? 'Добавьте первого спортсмена в веб-админке'
                     : 'По запросу «$_query» нет совпадений',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -316,9 +316,9 @@ class _StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color, background) = switch (status) {
-      'FROZEN' => ('заморожен', AppColors.warning, const Color(0xFFFFF3E0)),
+      'FROZEN' => ('заморожен', AppColors.warningText, AppColors.warningSoft),
       'ARCHIVED' => ('архив', AppColors.textSecondary, AppColors.surfaceMuted),
-      _ => ('активен', AppColors.success, const Color(0xFFE8F5EE)),
+      _ => ('активен', AppColors.successText, AppColors.successSoft),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

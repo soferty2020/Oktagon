@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_theme.dart';
 import 'core/api_client.dart';
+import 'core/theme_controller.dart';
 import 'features/attendance/attendance_repository.dart';
 import 'features/home/onboarding_repository.dart';
 import 'features/auth/auth_controller.dart';
@@ -36,6 +37,7 @@ class OctagonApp extends StatefulWidget {
     required this.apiClient,
     required this.attendanceFactory,
     required this.chatFactory,
+    this.themeController,
   });
 
   final AuthController authController;
@@ -58,6 +60,9 @@ class OctagonApp extends StatefulWidget {
 
   /// Фабрика переписок: у каждого диалога свое состояние.
   final ChatController Function() chatFactory;
+
+  /// Выбор темы (ADR-0023). Без него — тема как в системе, без переключателя.
+  final ThemeController? themeController;
 
   @override
   State<OctagonApp> createState() => _OctagonAppState();
@@ -88,12 +93,30 @@ class _OctagonAppState extends State<OctagonApp> {
     _ownerId = null;
   }
 
+  /// Создаётся один раз: иначе каждый build без внешнего контроллера сбрасывал
+  /// бы выбор темы.
+  late final ThemeController _themeController = widget.themeController ?? ThemeController();
+
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(listenable: _themeController, builder: (context, _) => _app());
+  }
+
+  Widget _app() {
     return MaterialApp(
       title: 'OCTAGON',
       debugShowCheckedModeBanner: false,
+      // Тёмная тема (ADR-0023): по умолчанию как в системе, выбор — в профиле.
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: _themeController.mode,
+      // Палитра AppColors переключается в момент смены яркости, а не на
+      // середине анимации темы: иначе экран полкадра в смешанных цветах.
+      themeAnimationDuration: Duration.zero,
+      builder: (context, child) => ThemeScope(
+        controller: _themeController,
+        child: AppPaletteScope(child: child ?? const SizedBox.shrink()),
+      ),
       // Русская локаль: без неё DatePicker показывал «November 2026» и
       // неделю с воскресенья, а кнопки оставались английскими.
       locale: const Locale('ru', 'RU'),
