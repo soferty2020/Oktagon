@@ -261,7 +261,17 @@ String describeAuthError(ApiException error) {
       return 'Учетная запись заблокирована. Обратитесь к администратору клуба.';
     case 'INVITE_INVALID':
       return 'Приглашение недействительно: попросите новое у администратора.';
-    case 'TOO_MANY_REQUESTS':
+    case 'INVITE_EXPIRED':
+      return 'Срок приглашения истёк: попросите новое у администратора.';
+    case 'INVITE_ALREADY_USED':
+      return 'Приглашение уже использовано. Войдите с почтой и паролем, указанными при активации.';
+    case 'INVITE_EMAIL_MISMATCH':
+      return 'Приглашение выдано на другую почту: укажите адрес, на который оно пришло.';
+    case 'EMAIL_ALREADY_EXISTS':
+      return 'Аккаунт с этой почтой уже есть. Войдите или восстановите пароль у администратора.';
+    // Коды — из packages/contracts/src/errors.ts (#196): раньше здесь ждали
+    // TOO_MANY_REQUESTS, которого API не отдаёт.
+    case 'RATE_LIMITED':
       return 'Слишком много попыток входа. Подождите минуту и попробуйте снова.';
     case 'NETWORK':
       return error.message;

@@ -73,7 +73,7 @@ void main() {
 
   test('перебор паролей подсказывает подождать', () async {
     client.errors['POST /auth/login'] = const ApiException(
-      code: 'TOO_MANY_REQUESTS',
+      code: 'RATE_LIMITED',
       message: 'too many',
       statusCode: 429,
     );
@@ -106,6 +106,16 @@ void main() {
     expect(notifications, greaterThanOrEqualTo(2));
   });
 
+  test('коды ошибок API получают свои тексты (#196)', () {
+    String text(String code) =>
+        describeAuthError(ApiException(code: code, message: 'server', statusCode: 400));
+
+    expect(text('RATE_LIMITED'), contains('Слишком много попыток'));
+    expect(text('INVITE_EXPIRED'), contains('Срок приглашения'));
+    expect(text('INVITE_ALREADY_USED'), contains('уже использовано'));
+    expect(text('INVITE_EMAIL_MISMATCH'), contains('другую почту'));
+    expect(text('EMAIL_ALREADY_EXISTS'), contains('уже есть'));
+  });
   group('запуск без сети (#192)', () {
     late InMemoryTokenStorage storage;
 

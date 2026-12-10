@@ -32,7 +32,24 @@ class ApiConfig {
       );
     }
 
+    // Release-сборка ходит только по https (#196): Android в release блокирует
+    // cleartext, и http-сборка молча не подключалась бы к серверу.
+    checkReleaseUrl(configured, isRelease: kReleaseMode);
+
     return ApiConfig(baseUrl: configured.isEmpty ? _defaultBaseUrl : configured);
+  }
+
+  /// Проверка адреса release-сборки. Вынесена отдельно, чтобы её можно было
+  /// проверить тестом: тесты идут не в release-режиме.
+  @visibleForTesting
+  static void checkReleaseUrl(String url, {required bool isRelease}) {
+    if (isRelease && !url.startsWith('https://')) {
+      throw StateError(
+        'Release-сборка требует https: передайте '
+        '--dart-define=API_BASE_URL=https://<host>/api/v1 (сейчас: $url). '
+        'Для проверки на телефоне по http соберите debug-APK.',
+      );
+    }
   }
 
   /// Полный адрес метода API.

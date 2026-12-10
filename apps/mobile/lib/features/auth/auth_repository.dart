@@ -156,9 +156,12 @@ class AuthRepository {
     if (status == 401 || status == 403 || status == 400) {
       return true;
     }
-    return error.code == 'INVALID_REFRESH_TOKEN' ||
-        error.code == 'REFRESH_TOKEN_REUSED' ||
-        error.code == 'UNAUTHORIZED';
+    // Коды из packages/contracts/src/errors.ts (#196) — на случай, если отказ
+    // придёт с другим статусом.
+    return error.code == 'UNAUTHENTICATED' ||
+        error.code == 'TOKEN_EXPIRED' ||
+        error.code == 'TOKEN_INVALID' ||
+        error.code == 'USER_BLOCKED';
   }
 
   /// Выход: отзывает refresh-токен на сервере и очищает хранилище.
