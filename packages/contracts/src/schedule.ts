@@ -86,6 +86,7 @@ export interface TrainingSessionView {
   hallId: string | null;
   hallName: string | null;
   trainerId: string | null;
+  /** Тренер занятия, а без него — основной тренер группы; `trainerId` тогда `null` (#219). */
   trainerName: string | null;
   /** UTC-время начала в ISO-8601. */
   startsAt: string;
