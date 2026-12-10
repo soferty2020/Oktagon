@@ -195,8 +195,14 @@ export default async function SchedulePage({
     }
   }
 
-  const weekStart = startOfWeek(todayInClub());
-  const weekEvents = expandTemplateSlots(visibleTemplates, weekStart, addDays(weekStart, 6));
+  // KPI считаются по тому же набору, что сетка: шаблонные слоты и разовые
+  // занятия (#219). Раньше учитывались только шаблоны, и при занятиях без
+  // квартального расписания карточки показывали «0», а сетка — 14 занятий.
+  // Неделя — та, что открыта в недельном режиме (неделя якоря).
+  const weekStart = startOfWeek(anchor);
+  const weekEnd = addDays(weekStart, 6);
+  const weekEvents = events.filter((event) => event.date >= weekStart && event.date <= weekEnd);
+  const weekGroups = new Set(weekEvents.map((event) => event.groupId)).size;
 
   return (
     <AppShell user={user}>
@@ -217,12 +223,8 @@ export default async function SchedulePage({
       {/* KPI только на десктопе: на телефоне первым идёт календарь (#UAT п.3). */}
       <div className="hidden gap-4 md:grid md:grid-cols-3">
         <KpiCard icon="halls" label="Залы" value={hallList.length} />
-        <KpiCard
-          icon="groups"
-          label="Групп в расписании"
-          value={new Set(visibleTemplates.map((template) => template.groupId)).size}
-        />
-        <KpiCard icon="calendar" label="Занятий на этой неделе" value={weekEvents.length} />
+        <KpiCard icon="groups" label="Групп с занятиями на неделе" value={weekGroups} />
+        <KpiCard icon="calendar" label="Занятий на неделе" value={weekEvents.length} />
       </div>
 
       {!canEdit ? (

@@ -13,7 +13,11 @@
  * По макету посещаемость показана именно так, а не столбцами: значение читается
  * сразу, а сравнивать строки удобнее по длине заливки.
  */
-export function ProgressList({ items }: { items: readonly { label: string; value: number }[] }) {
+export function ProgressList({
+  items,
+}: {
+  items: readonly { label: string; value: number | null }[];
+}) {
   if (items.length === 0) {
     return <p className="text-sm text-muted">Нет данных за период.</p>;
   }
@@ -26,10 +30,12 @@ export function ProgressList({ items }: { items: readonly { label: string; value
           <span className="h-2 flex-1 overflow-hidden rounded-full bg-canvas">
             <span
               className="block h-full rounded-full bg-accent"
-              style={{ width: `${Math.min(Math.max(item.value, 0), 100)}%` }}
+              style={{ width: `${Math.min(Math.max(item.value ?? 0, 0), 100)}%` }}
             />
           </span>
-          <span className="w-10 shrink-0 text-right text-xs text-muted">{item.value}%</span>
+          <span className="w-20 shrink-0 whitespace-nowrap text-right text-xs text-muted">
+            {item.value === null ? 'нет отметок' : `${item.value}%`}
+          </span>
         </li>
       ))}
     </ul>

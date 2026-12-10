@@ -600,6 +600,30 @@ async deleteTemplateWithFutureSessions(templateId: string, now: Date): Promise<n
     const hallNames = new Map(halls.map((hall) => [hall.id, hall.name]));
     const trainerNames = new Map(trainers.map((trainer) => [trainer.id, trainer.displayName]));
 
+    // Тренер группы для занятий без собственного тренера (#219). Разовое занятие
+    // обычно создается без тренера, и экраны писали «тренер не назначен», хотя
+    // группу ведет основной тренер. `trainerId` остается пустым: это подпись, а
+    // не назначение — фильтр по тренеру и права от нее не зависят.
+    const withoutTrainer = [
+      ...new Set(
+        sessions.filter((session) => !session.trainerProfileId).map((session) => session.groupId),
+      ),
+    ];
+    const groupTrainers =
+      withoutTrainer.length > 0
+        ? await this.prisma.db.groupTrainer.findMany({
+            where: { groupId: { in: withoutTrainer }, unassignedAt: null },
+            orderBy: [{ isPrimary: 'desc' }, { assignedAt: 'asc' }],
+            select: { groupId: true, trainerProfile: { select: { displayName: true } } },
+          })
+        : [];
+    const groupTrainerNames = new Map<string, string>();
+    for (const assignment of groupTrainers) {
+      if (!groupTrainerNames.has(assignment.groupId)) {
+        groupTrainerNames.set(assignment.groupId, assignment.trainerProfile.displayName);
+      }
+    }
+
     return sessions.map((session) => ({
       id: session.id,
       groupId: session.groupId,
@@ -609,7 +633,7 @@ async deleteTemplateWithFutureSessions(templateId: string, now: Date): Promise<n
       trainerId: session.trainerProfileId,
       trainerName: session.trainerProfileId
         ? (trainerNames.get(session.trainerProfileId) ?? null)
-        : null,
+        : (groupTrainerNames.get(session.groupId) ?? null),
       startsAt: session.startsAt,
       endsAt: session.endsAt,
       status: session.status,
