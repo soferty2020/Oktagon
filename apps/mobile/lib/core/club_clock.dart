@@ -73,6 +73,19 @@ class ClubClock {
     return parsed.toUtc().add(Duration(hours: _offsetHours));
   }
 
+  /// Момент времени по часам клуба (#218).
+  ///
+  /// Модели занятий хранят настоящие моменты (`toLocal()`), а показывать их
+  /// нужно во времени клуба: иначе у родителя с телефоном в другом поясе
+  /// тренировка в 17:00 по Алматы выглядела как 12:00 или 15:00.
+  static DateTime inClub(DateTime instant) => instant.toUtc().add(Duration(hours: _offsetHours));
+
+  /// `ЧЧ:ММ` момента по часам клуба.
+  static String hhmm(DateTime instant) {
+    final club = inClub(instant);
+    return '${club.hour.toString().padLeft(2, '0')}:${club.minute.toString().padLeft(2, '0')}';
+  }
+
   /// `ЧЧ:ММ` по часам клуба.
   static String formatTime(String? iso) {
     if (iso == null) {

@@ -154,4 +154,13 @@ void main() {
       expect(localizations.formatMonthYear(DateTime(2026, 11)).toLowerCase(), contains('ноябр'));
     });
   });
+
+  test('время занятия показывается по часам клуба, а не телефона (#218)', () {
+    // 12:00 UTC — 17:00 в Алматы (пояс клуба по умолчанию, UTC+5) в любом поясе телефона.
+    final instant = DateTime.utc(2026, 12, 10, 12).toLocal();
+
+    expect(ClubClock.hhmm(instant), '17:00');
+    expect(ClubClock.inClub(instant).day, 10);
+    expect(ClubClock.inClub(DateTime.utc(2026, 12, 10, 20)).day, 11);
+  });
 }

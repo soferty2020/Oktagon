@@ -167,14 +167,15 @@ class MemberHomeController extends ChangeNotifier {
 
       // Посещаемость считается за текущий календарный месяц: это период, за
       // который родитель платит и о котором спрашивает.
+      // Конец периода — «сейчас», а не конец месяца (#218): будущие занятия ещё
+      // нельзя отметить, и «был 0 из 10, без отметки 5» сбивало с толку.
       final monthStart = DateTime(now.year, now.month);
-      final monthEnd = DateTime(now.year, now.month + 1);
       _attendanceSummary = await _attendance.forAthlete(
         token: token,
         groupId: group.id,
         athleteId: athlete.id,
         from: monthStart,
-        to: monthEnd,
+        to: now,
       );
     }
 
