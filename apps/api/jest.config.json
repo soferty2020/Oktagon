@@ -9,8 +9,21 @@
     "^@octagon/contracts$": "<rootDir>/../../packages/contracts/src/index.ts",
     "^@octagon/config$": "<rootDir>/../../packages/config/src/index.ts"
   },
-  "collectCoverageFrom": ["src/**/*.ts"],
+  "collectCoverageFrom": [
+    "src/**/*.ts"
+  ],
   "coverageDirectory": "./coverage",
-  "coveragePathIgnorePatterns": ["\\.module\\.ts$", "\\.spec\\.ts$"],
-  "clearMocks": true
+  "coveragePathIgnorePatterns": [
+    "\\.module\\.ts$",
+    "\\.spec\\.ts$"
+  ],
+  "clearMocks": true,
+  "coverageThreshold": {
+    "global": {
+      "statements": 66,
+      "branches": 46,
+      "functions": 37,
+      "lines": 66
+    }
+  }
 }

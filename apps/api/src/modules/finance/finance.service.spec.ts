@@ -754,4 +754,116 @@ describe('FinanceService', () => {
       });
     });
   });
+  describe('изменение периода и оплаты (#179)', () => {
+    it('отрицательная ожидаемая сумма отклоняется без записи', async () => {
+      await expect(
+        service.updatePeriod('admin-1', 'period-1', { expectedAmount: -1 }),
+      ).rejects.toMatchObject({ code: 'PAYMENT_AMOUNT_INVALID' });
+      expect(repository.updatePeriod).not.toHaveBeenCalled();
+    });
+
+    it('новая ожидаемая сумма пересчитывает статус и пишет аудит до/после', async () => {
+      repository.updatePeriod.mockResolvedValue({ ...period, expectedAmount: 20000 });
+      repository.sumPayments.mockResolvedValue(20000);
+
+      const view = await service.updatePeriod('admin-1', 'period-1', { expectedAmount: 20000 });
+
+      expect(repository.lockPeriod).toHaveBeenCalledWith('period-1');
+      expect(view.status).toBe('PAID');
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'finance.period_updated',
+          before: { expectedAmount: 25000, note: null },
+          after: { expectedAmount: 20000, note: null },
+        }),
+      );
+    });
+
+    it('годовой список отдаёт только заведённые месяцы', async () => {
+      repository.findPeriod.mockImplementation(async (_athlete, _year, month) =>
+        month === 3 || month === 10 ? { ...period, month } : null,
+      );
+
+      const periods = await service.listPeriods('admin-1', 'athlete-1', 2026);
+
+      expect(periods.map((item) => item.month)).toEqual([3, 10]);
+      expect(scope.assertAthleteAccess).toHaveBeenCalledWith('admin-1', 'athlete-1');
+    });
+
+    it('возврат нельзя «изменить»: только отменить и оформить заново', async () => {
+      repository.findPayment.mockResolvedValue(refund);
+
+      await expect(
+        service.updatePayment('admin-1', 'refund-1', { amount: 5000 }),
+      ).rejects.toMatchObject({ code: 'REFUND_PAYMENT_MISMATCH' });
+      expect(repository.updatePayment).not.toHaveBeenCalled();
+    });
+
+    it('нулевая сумма при изменении оплаты отклоняется', async () => {
+      repository.findPayment.mockResolvedValue(payment);
+
+      await expect(
+        service.updatePayment('admin-1', 'payment-1', { amount: 0 }),
+      ).rejects.toMatchObject({ code: 'PAYMENT_AMOUNT_INVALID' });
+      expect(repository.updatePayment).not.toHaveBeenCalled();
+    });
+
+    it('изменение суммы оплаты пересчитывает период под блокировкой', async () => {
+      repository.findPayment.mockResolvedValue(payment);
+      repository.sumPayments.mockResolvedValue(10000);
+
+      const view = await service.updatePayment('admin-1', 'payment-1', {
+        amount: 10000,
+        paidAt: '2026-10-07',
+      });
+
+      expect(repository.lockPeriod).toHaveBeenCalledWith('period-1');
+      expect(repository.updatePayment).toHaveBeenCalledWith(
+        'payment-1',
+        expect.objectContaining({ amount: 10000, paidAt: new Date('2026-10-07') }),
+      );
+      expect(view.paidAmount).toBe(10000);
+      expect(view.status).toBe('PARTIALLY_PAID');
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'finance.payment_updated',
+          before: { amount: 25000, method: 'CASH' },
+          after: { amount: 10000 },
+        }),
+      );
+    });
+  });
+
+  describe('предпросмотр правила долга (#179)', () => {
+    it('неверный месяц отклоняется', async () => {
+      await expect(service.previewDebtRules('2026-13', DEFAULT_DEBT_RULES)).rejects.toMatchObject({
+        code: 'VALIDATION_FAILED',
+      });
+    });
+
+    it('показывает, кто перестанет быть должником при допуске', async () => {
+      repository.listPeriodsForMonth.mockResolvedValue([
+        { ...period, paidAmount: 24000, status: 'PARTIALLY_PAID' },
+      ]);
+
+      const preview = await service.previewDebtRules('2026-10', {
+        ...DEFAULT_DEBT_RULES,
+        partialTolerance: { kind: 'FIXED', amount: 1000 },
+      });
+
+      expect(preview.effectiveFrom).toBe('2026-10');
+      expect(preview.debtorsBefore).toBe(1);
+      expect(preview.debtorsAfter).toBe(0);
+      expect(preview.debtBefore).toBe(1000);
+      expect(preview.debtAfter).toBe(0);
+      expect(preview.changed).toEqual([
+        expect.objectContaining({
+          athleteId: 'athlete-1',
+          wasDebtor: true,
+          willBeDebtor: false,
+          outstanding: 1000,
+        }),
+      ]);
+    });
+  });
 });
