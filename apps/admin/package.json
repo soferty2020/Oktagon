@@ -9,7 +9,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "biome lint .",
-    "api:types": "openapi-typescript ../../openapi.yaml -o src/lib/api/schema.d.ts"
+    "api:types": "openapi-typescript ../../openapi.yaml -o src/lib/api/schema.d.ts",
+    "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@octagon/contracts": "workspace:*",
