@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app_theme.dart';
 import '../../design/tokens.dart';
 import '../auth/auth_controller.dart';
 import 'chat_controller.dart';
@@ -147,6 +148,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
                       ),
                       if (widget.canStartDirect)
                         FilledButton.tonalIcon(
+                          style: AppTheme.compactButton,
                           onPressed: _startDirect,
                           icon: const Icon(Icons.edit_outlined, size: 18),
                           label: const Text('Написать тренеру'),
