@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
 import { AppShell, Notice, PageHeader } from '@/components/app-shell';
+import { formatClubDateTime, formatClubTime } from '@/lib/datetime';
 import { apiFetch, describeError } from '@/lib/api/client';
 import { getCurrentUser, readTokens } from '@/lib/server/session';
 import { cancelAbsenceAction } from './actions';
@@ -207,12 +208,5 @@ export default async function SessionAttendancePage({
 }
 
 function formatLocal(iso: string, timeOnly = false): string {
-  const date = new Date(iso);
-  const pad = (value: number) => String(value).padStart(2, '0');
-  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-
-  if (timeOnly) {
-    return time;
-  }
-  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${time}`;
+  return timeOnly ? formatClubTime(iso) : formatClubDateTime(iso);
 }

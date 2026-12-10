@@ -1,5 +1,6 @@
 'use client';
 
+import { formatClubDateTime } from '@/lib/datetime';
 import { fieldClass } from '@/components/ui';
 
 import { useActionState, useEffect, useState } from 'react';
@@ -154,13 +155,5 @@ function CopyLinkButton({ link }: { link: string }) {
  * «трое суток» текстом нельзя: администратор увидит фактическую дату.
  */
 function formatExpiry(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
-    return iso;
-  }
-
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${pad(
-    date.getHours(),
-  )}:${pad(date.getMinutes())}`;
+  return formatClubDateTime(iso);
 }

@@ -6,6 +6,7 @@ import { beltGradeLabel } from '@octagon/contracts';
 import { AppShell, Notice } from '@/components/app-shell';
 import { BeltBadge } from '@/components/belt-badge';
 import { secondaryButtonClass } from '@/components/ui';
+import { formatClubDate, formatClubLong } from '@/lib/datetime';
 import { apiFetch, describeError } from '@/lib/api/client';
 import { resolveAthleteTab, visibleAthleteTabs } from '@/lib/athlete-tabs';
 import { describePermission } from '@/lib/permissions';
@@ -77,17 +78,12 @@ function formatDate(value: string | null): string {
     return '—';
   }
 
-  return new Date(value).toLocaleDateString('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+  return formatClubDate(value);
 }
 
 /** «с мая 2025» — в строке статуса месяц и год читаются легче полной даты. */
 function monthYear(value: string): string {
-  const date = new Date(value);
-  return `${date.toLocaleDateString('ru-RU', { month: 'long' })} ${date.getFullYear()}`;
+  return `${formatClubLong(value, { month: 'long' })} ${formatClubLong(value, { year: 'numeric' })}`;
 }
 
 function statusLabel(status: string): string {
@@ -547,11 +543,7 @@ function SportsHistoryCard({ entries }: { entries: AthleteDetails['sportsHistory
                   {entry.competitionTitle}
                 </Link>
                 <p className="mt-0.5 text-xs text-muted">
-                  {new Date(entry.startsAt).toLocaleDateString('ru-RU', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}{' '}
+                  {formatClubLong(entry.startsAt, { day: 'numeric', month: 'long', year: 'numeric' })}{' '}
                   · {entry.discipline === 'KUMITE' ? 'Кумитэ' : 'Ката'} · {entry.category}
                 </p>
               </div>

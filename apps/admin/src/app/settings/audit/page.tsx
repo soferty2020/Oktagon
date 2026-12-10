@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { AppShell, Notice, PageHeader } from '@/components/app-shell';
 import { Icon } from '@/components/icons';
+import { CLUB_TIMEZONE } from '@/lib/schedule/calendar';
 import { apiFetch, describeError } from '@/lib/api/client';
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from '@octagon/contracts';
 
@@ -272,7 +273,7 @@ function formatDateTime(value: string): string {
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'Asia/Almaty',
+    timeZone: CLUB_TIMEZONE,
   });
 }
 
