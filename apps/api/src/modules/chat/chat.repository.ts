@@ -401,9 +401,7 @@ export class PrismaChatRepository extends ChatRepository {
       role: user.role,
       status: user.status,
       isActiveTrainer:
-        user.trainerProfile !== null &&
-        user.trainerProfile.isActive &&
-        user.trainerProfile.archivedAt === null,
+        user.trainerProfile?.isActive === true && user.trainerProfile.archivedAt === null,
     };
   }
 
