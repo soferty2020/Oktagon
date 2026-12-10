@@ -411,14 +411,28 @@ async deleteTemplateWithFutureSessions(templateId: string, now: Date): Promise<n
       return [];
     }
 
+    // Фильтр по группе и область видимости — одно поле `groupId`. Раньше второй
+    // спред перезаписывал первый, и у всех, кроме администратора, `?groupId=`
+    // молча игнорировался: приложение тренера, которое спрашивает занятия по
+    // каждой группе, показывало каждое занятие столько раз, сколько у него групп
+    // (#214). Группа вне области видимости дает пустой список, а не ошибку.
+    let groupCondition: string | { in: string[] } | undefined;
+    if (filter.groupId) {
+      if (visible && !visible.includes(filter.groupId)) {
+        return [];
+      }
+      groupCondition = filter.groupId;
+    } else if (visible) {
+      groupCondition = { in: visible };
+    }
+
     const sessions = await this.prisma.db.trainingSession.findMany({
       where: {
         startsAt: { gte: filter.from, lt: filter.to },
-        ...(filter.groupId ? { groupId: filter.groupId } : {}),
+        ...(groupCondition ? { groupId: groupCondition } : {}),
         ...(filter.trainerId ? { trainerProfileId: filter.trainerId } : {}),
         ...(filter.hallId ? { hallId: filter.hallId } : {}),
         ...(filter.status ? { status: filter.status } : {}),
-        ...(visible ? { groupId: { in: visible } } : {}),
       },
       orderBy: { startsAt: 'asc' },
       select: SESSION_SELECT,

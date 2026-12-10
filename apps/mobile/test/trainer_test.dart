@@ -90,7 +90,10 @@ void main() {
 
       expect(controller.groupsCount, 2);
       expect(controller.studentsCount, 20);
-      expect(controller.sessionsCount, greaterThan(0));
+      // Сервер отдает занятие на запрос по каждой группе (так было до #214):
+      // одно занятие не должно превращаться в два.
+      expect(controller.sessionsCount, 1);
+      expect(controller.todaySessions.map((item) => item.id), ['session-1']);
     });
 
     test('отмененные занятия не попадают в список', () async {
