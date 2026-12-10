@@ -219,62 +219,64 @@ export default async function FinancePage({
             не по чему.
           </p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-xs font-medium text-muted">
-              <tr>
-                <th className="px-4 py-3">Зал</th>
-                <th className="px-4 py-3">Выручка</th>
-                <th className="px-4 py-3">Поступления</th>
-                <th className="px-4 py-3">Возвраты</th>
-                <th className="px-4 py-3">Должников</th>
-                <th className="px-4 py-3">Задолженность</th>
-              </tr>
-            </thead>
-            <tbody>
-              {branchRows.map((branch) => (
-                <tr
-                  key={branch.hallId ?? 'no-branch'}
-                  className="border-b border-line last:border-0"
-                >
-                  <td className="px-4 py-3">
-                    <span className="font-medium text-ink">{branch.hallName}</span>
-                    {branch.hallId === null ? (
-                      <span className="mt-1 block text-xs text-muted">
-                        филиал не назначен — суммы не отнесены к филиалам
-                      </span>
-                    ) : null}
-                  </td>
-                  <td className="px-4 py-3 font-medium text-ink">
-                    {formatAmount(branch.revenue)}
-                    <ScaleBar
-                      value={branch.revenue}
-                      max={maxBranchRevenue}
-                      color={branch.revenue < 0 ? 'bg-red-400' : 'bg-emerald-500'}
-                    />
-                  </td>
-                  <td className="px-4 py-3 text-muted">{formatAmount(branch.received)}</td>
-                  <td className="px-4 py-3 text-muted">
-                    {branch.refunded > 0 ? (
-                      <span className="text-amber-700">{formatAmount(branch.refunded)}</span>
-                    ) : (
-                      '—'
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-muted">{branch.debtors}</td>
-                  <td className="px-4 py-3">
-                    {branch.debt > 0 ? (
-                      <>
-                        <span className="text-red-700">{formatAmount(branch.debt)}</span>
-                        <ScaleBar value={branch.debt} max={maxBranchDebt} color="bg-red-400" />
-                      </>
-                    ) : (
-                      '—'
-                    )}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-line text-xs font-medium text-muted">
+                <tr>
+                  <th className="px-4 py-3">Зал</th>
+                  <th className="px-4 py-3">Выручка</th>
+                  <th className="px-4 py-3">Поступления</th>
+                  <th className="px-4 py-3">Возвраты</th>
+                  <th className="px-4 py-3">Должников</th>
+                  <th className="px-4 py-3">Задолженность</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {branchRows.map((branch) => (
+                  <tr
+                    key={branch.hallId ?? 'no-branch'}
+                    className="border-b border-line last:border-0"
+                  >
+                    <td className="px-4 py-3">
+                      <span className="font-medium text-ink">{branch.hallName}</span>
+                      {branch.hallId === null ? (
+                        <span className="mt-1 block text-xs text-muted">
+                          филиал не назначен — суммы не отнесены к филиалам
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-ink">
+                      {formatAmount(branch.revenue)}
+                      <ScaleBar
+                        value={branch.revenue}
+                        max={maxBranchRevenue}
+                        color={branch.revenue < 0 ? 'bg-red-400' : 'bg-emerald-500'}
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-muted">{formatAmount(branch.received)}</td>
+                    <td className="px-4 py-3 text-muted">
+                      {branch.refunded > 0 ? (
+                        <span className="text-amber-700">{formatAmount(branch.refunded)}</span>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-muted">{branch.debtors}</td>
+                    <td className="px-4 py-3">
+                      {branch.debt > 0 ? (
+                        <>
+                          <span className="text-red-700">{formatAmount(branch.debt)}</span>
+                          <ScaleBar value={branch.debt} max={maxBranchDebt} color="bg-red-400" />
+                        </>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
 
@@ -292,74 +294,76 @@ export default async function FinancePage({
           )}
         </div>
 
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-line text-xs font-medium text-muted">
-            <tr>
-              <th className="px-4 py-3">Спортсмен</th>
-              <th className="px-4 py-3">Ожидается</th>
-              <th className="px-4 py-3">Зачтено</th>
-              <th className="px-4 py-3">Возвращено</th>
-              <th className="px-4 py-3">Состояние</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {debtors.length === 0 ? (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-line text-xs font-medium text-muted">
               <tr>
-                <td colSpan={6} className="px-4 py-6">
-                  <Notice>
-                    Должников за {formatMonth(year, month)} нет. Это может означать, что оплаты
-                    внесены, месяцы отмечены оплаченными, спортсмены в заморозке или занятий в
-                    месяце еще не было — причины видны в списке должников.
-                  </Notice>
-                </td>
+                <th className="px-4 py-3">Спортсмен</th>
+                <th className="px-4 py-3">Ожидается</th>
+                <th className="px-4 py-3">Зачтено</th>
+                <th className="px-4 py-3">Возвращено</th>
+                <th className="px-4 py-3">Состояние</th>
+                <th className="px-4 py-3" />
               </tr>
-            ) : (
-              debtors.map((row) => (
-                <tr key={row.athleteId} className="border-b border-line last:border-0">
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/finance/athletes/${row.athleteId}?${monthQuery(year, month)}`}
-                      className="font-medium text-ink underline decoration-line hover:decoration-accent"
-                    >
-                      {row.lastName} {row.firstName}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3 text-muted">
-                    {row.expectedAmount === null ? (
-                      <span className="text-amber-700">не задана</span>
-                    ) : (
-                      formatAmount(row.expectedAmount)
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-muted">{formatAmount(row.paidAmount)}</td>
-                  <td className="px-4 py-3 text-muted">
-                    {row.refundedAmount > 0 ? (
-                      <span className="text-amber-700">{formatAmount(row.refundedAmount)}</span>
-                    ) : (
-                      '—'
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    {row.paidAmount > 0 ? (
-                      <PeriodStatusBadge status="PARTIALLY_PAID" />
-                    ) : (
-                      <PeriodStatusBadge status="UNPAID" />
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-right text-xs">
-                    <Link
-                      href={`/finance/athletes/${row.athleteId}?${monthQuery(year, month)}`}
-                      className="text-muted underline hover:text-ink"
-                    >
-                      Открыть период
-                    </Link>
+            </thead>
+            <tbody>
+              {debtors.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-6">
+                    <Notice>
+                      Должников за {formatMonth(year, month)} нет. Это может означать, что оплаты
+                      внесены, месяцы отмечены оплаченными, спортсмены в заморозке или занятий в
+                      месяце еще не было — причины видны в списке должников.
+                    </Notice>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                debtors.map((row) => (
+                  <tr key={row.athleteId} className="border-b border-line last:border-0">
+                    <td className="px-4 py-3">
+                      <Link
+                        href={`/finance/athletes/${row.athleteId}?${monthQuery(year, month)}`}
+                        className="font-medium text-ink underline decoration-line hover:decoration-accent"
+                      >
+                        {row.lastName} {row.firstName}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 text-muted">
+                      {row.expectedAmount === null ? (
+                        <span className="text-amber-700">не задана</span>
+                      ) : (
+                        formatAmount(row.expectedAmount)
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-muted">{formatAmount(row.paidAmount)}</td>
+                    <td className="px-4 py-3 text-muted">
+                      {row.refundedAmount > 0 ? (
+                        <span className="text-amber-700">{formatAmount(row.refundedAmount)}</span>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      {row.paidAmount > 0 ? (
+                        <PeriodStatusBadge status="PARTIALLY_PAID" />
+                      ) : (
+                        <PeriodStatusBadge status="UNPAID" />
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-right text-xs">
+                      <Link
+                        href={`/finance/athletes/${row.athleteId}?${monthQuery(year, month)}`}
+                        className="text-muted underline hover:text-ink"
+                      >
+                        Открыть период
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="mt-6 rounded-card border border-line bg-white p-5">
