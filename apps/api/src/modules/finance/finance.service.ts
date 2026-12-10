@@ -32,6 +32,7 @@ import {
   PaymentMethod as PrismaPaymentMethod,
 } from '../../../generated/prisma';
 import { ApiException } from '../../shared/api-exception';
+import { addMoney, compareMoney, roundMoney, subtractMoney, sumMoney } from '../../shared/money';
 import { AuditService } from '../audit/audit.service';
 // Обычные импорты, не `import type`: репозитории — DI-токены, их значения
 // должны попасть в метаданные конструктора (emitDecoratorMetadata).
@@ -407,11 +408,11 @@ export class FinanceService {
           );
         }
 
-        const alreadyRefunded = (await this.finance.findRefundsByPayment(source.id)).reduce(
-          (sum, refund) => sum + refund.amount,
-          0,
+        // Сравнение в целых копейках (#172): 0.10 + 0.20 должно быть ровно 0.30.
+        const alreadyRefunded = sumMoney(
+          (await this.finance.findRefundsByPayment(source.id)).map((refund) => refund.amount),
         );
-        if (alreadyRefunded + input.amount > source.amount) {
+        if (compareMoney(addMoney(alreadyRefunded, input.amount), source.amount) > 0) {
           throw new ApiException(
             'REFUND_EXCEEDS_PAYMENT' satisfies ApiErrorCode,
             'По этой оплате возвращено больше, чем получено',
@@ -428,7 +429,7 @@ export class FinanceService {
         this.finance.sumRefunds(periodId),
       ]);
 
-      if (refundedTotal + input.amount > paidTotal) {
+      if (compareMoney(addMoney(refundedTotal, input.amount), paidTotal) > 0) {
         throw new ApiException(
           'REFUND_EXCEEDS_PAYMENT' satisfies ApiErrorCode,
           'Возврат больше, чем поступило по этому периоду',
@@ -819,9 +820,9 @@ export class FinanceService {
       let refunded = 0;
       for (const movement of movements) {
         if (movement.kind === PaymentKind.REFUND) {
-          refunded += movement.amount;
+          refunded = addMoney(refunded, movement.amount);
         } else {
-          received += movement.amount;
+          received = addMoney(received, movement.amount);
         }
       }
 
@@ -830,9 +831,8 @@ export class FinanceService {
       // такие спортсмены не входят, иначе цифра была бы выдуманной.
       const withoutExpected = debtors.filter((row) => row.expectedAmount === null).length;
 
-      const debt = debtorRows.reduce(
-        (sum, row) => sum + (Number(row.expectedAmount ?? 0) - row.paidAmount),
-        0,
+      const debt = sumMoney(
+        debtorRows.map((row) => subtractMoney(row.expectedAmount ?? 0, row.paidAmount)),
       );
 
       points.push({
@@ -840,10 +840,10 @@ export class FinanceService {
         month: pointMonth,
         received,
         refunded,
-        revenue: received - refunded,
+        revenue: subtractMoney(received, refunded),
         debtors: debtorRows.length,
         debtorsWithoutExpected: withoutExpected,
-        debt: debt === null ? null : Math.round(debt * 100) / 100,
+        debt,
       });
     }
 
@@ -870,7 +870,9 @@ export class FinanceService {
     for (const row of debtors) {
       const expected = row.expectedAmount === null ? '' : String(row.expectedAmount);
       const outstanding =
-        row.expectedAmount === null ? '' : String(Number(row.expectedAmount) - row.paidAmount);
+        row.expectedAmount === null
+          ? ''
+          : String(subtractMoney(row.expectedAmount, row.paidAmount));
 
       rows.push([
         `${row.lastName} ${row.firstName}`.trim(),
@@ -994,11 +996,11 @@ export class FinanceService {
     const totals = movements.reduce<FinanceTotals>(
       (acc, movement) => {
         if (movement.kind === PaymentKind.REFUND) {
-          acc.refunded += movement.amount;
+          acc.refunded = addMoney(acc.refunded, movement.amount);
         } else {
-          acc.received += movement.amount;
+          acc.received = addMoney(acc.received, movement.amount);
         }
-        acc.revenue = acc.received - acc.refunded;
+        acc.revenue = subtractMoney(acc.received, acc.refunded);
         return acc;
       },
       { received: 0, refunded: 0, revenue: 0 },
@@ -1047,24 +1049,26 @@ export class FinanceService {
         hallId ? (hallNameById.get(hallId) ?? 'Зал удалён') : NO_HALL_NAME,
       );
       if (movement.kind === PaymentKind.REFUND) {
-        row.refunded += movement.amount;
+        row.refunded = addMoney(row.refunded, movement.amount);
       } else {
-        row.received += movement.amount;
+        row.received = addMoney(row.received, movement.amount);
       }
-      row.revenue = row.received - row.refunded;
+      row.revenue = subtractMoney(row.received, row.refunded);
     }
 
     for (const debtor of debtorsOnly) {
       const branch = hallByAthlete.get(debtor.athleteId) ?? null;
       const row = ensureHall(branch?.hallId ?? null, branch?.hallName ?? NO_HALL_NAME);
       row.debtors += 1;
-      row.debt += Math.max((debtor.expectedAmount ?? 0) - debtor.paidAmount, 0);
+      row.debt = addMoney(
+        row.debt,
+        Math.max(subtractMoney(debtor.expectedAmount ?? 0, debtor.paidAmount), 0),
+      );
     }
 
-    const expected = debtorsOnly.reduce((sum, row) => sum + (row.expectedAmount ?? 0), 0);
-    const debt = debtorsOnly.reduce(
-      (sum, row) => sum + Math.max((row.expectedAmount ?? 0) - row.paidAmount, 0),
-      0,
+    const expected = sumMoney(debtorsOnly.map((row) => row.expectedAmount ?? 0));
+    const debt = sumMoney(
+      debtorsOnly.map((row) => Math.max(subtractMoney(row.expectedAmount ?? 0, row.paidAmount), 0)),
     );
 
     return {
@@ -1125,7 +1129,7 @@ export class FinanceService {
       this.finance.sumRefunds(period.id),
     ]);
 
-    const paidAmount = payments - refunds;
+    const paidAmount = subtractMoney(payments, refunds);
     const status = deriveStatus({
       fullyPaidMarked: period.fullyPaidMarkedAt !== null,
       paidAmount,
@@ -1133,8 +1137,8 @@ export class FinanceService {
     });
 
     if (
-      paidAmount === period.paidAmount &&
-      refunds === period.refundedAmount &&
+      compareMoney(paidAmount, period.paidAmount) === 0 &&
+      compareMoney(refunds, period.refundedAmount) === 0 &&
       status === period.status
     ) {
       return period;
@@ -1249,14 +1253,14 @@ function deriveStatus(input: {
   if (input.fullyPaidMarked) {
     return PrismaPeriodStatus.FULLY_PAID_MARKED;
   }
-  if (input.paidAmount <= 0) {
+  if (compareMoney(input.paidAmount, 0) <= 0) {
     return PrismaPeriodStatus.UNPAID;
   }
   // Без заданной ожидаемой суммы нельзя судить о полноте: считаем, что оплачено.
   if (input.expectedAmount === null) {
     return PrismaPeriodStatus.PAID;
   }
-  return input.paidAmount >= input.expectedAmount
+  return compareMoney(input.paidAmount, input.expectedAmount) >= 0
     ? PrismaPeriodStatus.PAID
     : PrismaPeriodStatus.PARTIALLY_PAID;
 }
@@ -1315,10 +1319,10 @@ function sumOutstanding(
     if (entry.decision.outstanding === null) {
       return null;
     }
-    total += entry.decision.outstanding;
+    total = addMoney(total, entry.decision.outstanding);
   }
 
-  return Math.round(total * 100) / 100;
+  return roundMoney(total);
 }
 /**
  * CSV для Excel: точка с запятой как разделитель и BOM.
