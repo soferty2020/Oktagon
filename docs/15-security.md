@@ -29,7 +29,7 @@ Security review проведен на коммите `6521694` (эпик J). Н�
 | Refresh token rotation | ротация + отзыв всех токенов при повторном использовании; повтор ротированного токена в течение 30 с (`REFRESH_REUSE_GRACE_MS`) выдаёт новую пару без отзыва — параллельные обновления одного клиента (#169) | `auth.service.spec.ts`, `auth-refresh.db-e2e-spec.ts` |
 | RBAC + permissions + scope | `PermissionsGuard`, `ResourceScopeService`; у каждого маршрута право или явная пометка `@AuthenticatedOnly`/`@Public` (ADR-0018); статус пользователя проверяет `AuthGuard` | `permissions.guard.spec.ts`, `identity.test.ts`, `route-access.spec.ts`, `route-access.db-e2e-spec.ts` |
 | Swagger не публикуется в production | `API_DOCS_ENABLED` (по умолчанию `false` в production), `main.ts` | `environment.test.ts` |
-| Rate limiting auth | вход (IP и email), приглашение, обновление сессии | `auth.service.spec.ts` |
+| Rate limiting auth | вход (IP и email), приглашение, обновление сессии, регистрация (IP; отказы «адрес занят» — 5 в сутки с IP, ADR-0019) | `auth.service.spec.ts` |
 | Audit log | `AuditService`, контекст запроса с автором | `audit-context.interceptor.spec.ts` |
 | No secrets in repository | только `.env.example`; секреты не коммитятся | `git ls-files` |
 | Input validation on boundaries | `ValidationPipe` c `whitelist` и `forbidNonWhitelisted` | e2e |
