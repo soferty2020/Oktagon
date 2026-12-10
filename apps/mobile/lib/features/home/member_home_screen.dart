@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/club_clock.dart';
 import '../../design/tokens.dart';
 import '../athletes/athlete_models.dart';
 import '../athletes/belt_grades.dart';
@@ -476,8 +477,6 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final percent = attendance?.percent;
-
     return Row(
       children: [
         _QuickAction(
@@ -489,7 +488,7 @@ class _QuickActions extends StatelessWidget {
         _QuickAction(
           icon: Icons.check_circle_outline,
           label: 'Посещаемость',
-          badge: percent == null ? null : '$percent%',
+          // Процента на плитке нет (#218): он дублировал блок «Посещаемость» ниже.
           // Ведет в историю посещений: процент без дат не отвечает на вопрос
           // «был ли ребенок 12 ноября».
           onTap: onOpenAttendance,
@@ -502,11 +501,10 @@ class _QuickActions extends StatelessWidget {
 }
 
 class _QuickAction extends StatelessWidget {
-  const _QuickAction({required this.icon, required this.label, this.badge, this.onTap});
+  const _QuickAction({required this.icon, required this.label, this.onTap});
 
   final IconData icon;
   final String label;
-  final String? badge;
   final VoidCallback? onTap;
 
   @override
@@ -522,39 +520,20 @@ class _QuickAction extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.sm),
             child: Column(
               children: [
-                SizedBox(
-                  height: 20,
-                  child: badge == null
-                      ? null
-                      : Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.accent,
-                            borderRadius: BorderRadius.circular(AppRadius.chip),
-                          ),
-                          child: Text(
-                            badge!,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
                 Icon(icon, size: 24, color: AppColors.textPrimary),
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textPrimary,
+                // Одна строка: на 360 px «Посещаемость» переносилась по букве (#218).
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
               ],
@@ -786,8 +765,10 @@ class _ErrorState extends StatelessWidget {
 }
 
 /// «Сегодня», «Завтра» или дата с днем недели.
-String _relativeDay(DateTime value, {DateTime? now}) {
-  final current = now ?? DateTime.now();
+String _relativeDay(DateTime instant, {DateTime? now}) {
+  // День считается по часам клуба, как и время (#218).
+  final value = ClubClock.inClub(instant);
+  final current = ClubClock.inClub(now ?? DateTime.now());
   final today = DateTime(current.year, current.month, current.day);
   final day = DateTime(value.year, value.month, value.day);
   final difference = day.difference(today).inDays;
@@ -804,10 +785,8 @@ String _relativeDay(DateTime value, {DateTime? now}) {
       '${weekdays[value.weekday - 1]}';
 }
 
-String _time(DateTime value) {
-  return '${value.hour.toString().padLeft(2, '0')}:'
-      '${value.minute.toString().padLeft(2, '0')}';
-}
+/// Время занятия по часам клуба, а не телефона (#218).
+String _time(DateTime value) => ClubClock.hhmm(value);
 
 String _shortDate(DateTime value) {
   return '${value.day}.${value.month.toString().padLeft(2, '0')}.${value.year}';
