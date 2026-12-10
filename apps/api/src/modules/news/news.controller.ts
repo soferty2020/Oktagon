@@ -41,6 +41,7 @@ import {
 } from './news.dto';
 import { MAX_IMAGE_BYTES, NewsImagesService, type UploadedImage } from './news-images.service';
 import { NewsService } from './news.service';
+import { AuthenticatedOnly } from '../../shared/route-access';
 
 /**
  * Новости клуба и комментарии (BR-011, ADR-0011).
@@ -72,6 +73,9 @@ export class NewsController {
     private readonly images: NewsImagesService,
   ) {}
 
+  @AuthenticatedOnly(
+    'лента доступна любому вошедшему (BR-011, ADR-0011); черновики фильтрует NewsService',
+  )
   @Get()
   @ApiOperation({ summary: 'Список новостей клуба' })
   @ApiOkResponse({ description: 'Опубликованные всем; черновики — автору и модератору' })
@@ -102,6 +106,9 @@ export class NewsController {
     });
   }
 
+  @AuthenticatedOnly(
+    'чтение новости (BR-011); черновик виден автору и редакторам — NewsService.requireVisible',
+  )
   @Get(':id')
   @ApiOperation({ summary: 'Новость с комментариями' })
   @ApiOkResponse({ description: 'Карточка новости; чужой черновик отдает 404' })
@@ -109,6 +116,7 @@ export class NewsController {
     return this.news.get(user.id, id);
   }
 
+  @AuthenticatedOnly('автор или news.edit/news.moderate — NewsService.canEdit')
   @Patch(':id')
   @ApiOperation({ summary: 'Изменить новость' })
   @ApiOkResponse({ description: 'Новость обновлена' })
@@ -124,6 +132,7 @@ export class NewsController {
     });
   }
 
+  @AuthenticatedOnly('автор или news.edit/news.moderate — NewsService.canEdit')
   @Post(':id/publish')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Опубликовать новость' })
@@ -148,6 +157,7 @@ export class NewsController {
    * пределы, за которыми карточка перестаёт быть читаемой. Проверка MIME — в
    * сервисе, по содержимому запроса, а не по расширению.
    */
+  @AuthenticatedOnly('автор или news.edit/news.moderate — NewsImagesService.assertCanEdit')
   @Post(':id/images')
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_IMAGE_BYTES } }))
   @ApiOperation({ summary: 'Загрузить фотографию новости' })
@@ -167,6 +177,7 @@ export class NewsController {
     return this.images.addImage(user.id, id, file);
   }
 
+  @AuthenticatedOnly('автор или news.edit/news.moderate — NewsImagesService.assertCanEdit')
   @Delete(':id/images/:imageId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Удалить фотографию новости' })
@@ -179,6 +190,7 @@ export class NewsController {
     return this.images.removeImage(user.id, id, imageId);
   }
 
+  @AuthenticatedOnly('комментарий к опубликованной новости (BR-011) — NewsService.requireVisible')
   @Post(':id/comments')
   @ApiOperation({ summary: 'Прокомментировать новость' })
   @ApiCreatedResponse({ description: 'Комментарий добавлен; комментировать можно опубликованное' })
@@ -202,6 +214,7 @@ export class NewsController {
 @ApiTags('news')
 @ApiBearerAuth()
 @UseGuards(AuthGuard, PermissionsGuard)
+@AuthenticatedOnly('удаление комментария: автор или news.moderate проверяется в NewsService')
 @Controller('news-comments')
 export class NewsCommentsController {
   constructor(private readonly news: NewsService) {}
