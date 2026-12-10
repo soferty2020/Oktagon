@@ -34,7 +34,7 @@ async function withSession<T>(
   return { success: successMessage };
 }
 
-/** Смена статуса заявки (ADR-0013). */
+/** Смена статуса заявки (ADR-0021). */
 export async function updateRequestStatusAction(
   id: string,
   status: string,

@@ -14,7 +14,7 @@ export class CreateCertificationDto {
   certifiedOn!: string;
 
   /**
-   * Ступень из каталога (ADR-0012): `kyu-0`…`kyu-10`, `dan-1`…`dan-10`.
+   * Ступень из каталога (ADR-0020): `kyu-0`…`kyu-10`, `dan-1`…`dan-10`.
    *
    * Предпочтительный способ. Если не задана, ступень выводится из
    * `stageKind`/`stageNumber` — для клиентов, не обновившихся вместе с API.

@@ -40,7 +40,7 @@ export interface AthleteRecord {
   status: AthleteStatus;
   /** Текущий пояс (K3); белый — значение по умолчанию. */
   beltGrade: BeltGrade;
-  /** Ступень из каталога (ADR-0012); null — не выведена миграцией. */
+  /** Ступень из каталога (ADR-0020); null — не выведена миграцией. */
   rank: string | null;
   beltAwardedAt: Date | null;
   phone: string | null;
@@ -89,7 +89,7 @@ export interface UpdateAthleteInput {
   birthDate?: Date | null;
   gender?: Gender;
   beltGrade?: BeltGrade;
-  /** Ступень из каталога (ADR-0012); пишется вместе с поясом. */
+  /** Ступень из каталога (ADR-0020); пишется вместе с поясом. */
   rank?: string;
   beltAwardedAt?: Date | null;
   phone?: string | null;

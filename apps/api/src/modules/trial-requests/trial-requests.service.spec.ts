@@ -3,7 +3,7 @@ import type { TrialRequestsRepository } from './trial-requests.repository';
 import { TrialRequestsService } from './trial-requests.service';
 
 /**
- * Заявки на пробную тренировку (ADR-0013).
+ * Заявки на пробную тренировку (ADR-0021).
  *
  * Проверяем защиту публичной формы и необратимость финальных статусов — то, что
  * нельзя увидеть в интерфейсе, но что ломает воронку, если сломается.

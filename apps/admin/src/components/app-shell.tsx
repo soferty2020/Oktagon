@@ -25,7 +25,7 @@ const NAVIGATION: readonly {
 }[] = [
   { href: '/', label: 'Обзор', icon: 'home' },
   { href: '/athletes', label: 'Спортсмены', icon: 'athletes' },
-  // Заявки — работа администратора: тренер их не видит (ADR-0013).
+  // Заявки — работа администратора: тренер их не видит (ADR-0021).
   {
     href: '/trial-requests',
     label: 'Заявки',
