@@ -155,7 +155,7 @@ export default async function ScheduleTemplatePage({
         <h2 className="text-sm font-semibold text-ink">Слоты расписания</h2>
 
         <table className="mt-3 w-full text-left text-sm">
-          <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+          <thead className="border-b border-line text-xs font-medium text-muted">
             <tr>
               <th className="py-2">День</th>
               <th className="py-2">Время</th>
@@ -227,7 +227,7 @@ export default async function ScheduleTemplatePage({
           <div className="mt-5 border-t border-line pt-4">
             <Notice>
               Расписание опубликовано. Слоты можно менять — уже созданные занятия при этом не
-              перепишутся (BR-009). Чтобы применить новое время к занятиям, запустите
+              перепишутся. Чтобы применить новое время к занятиям, запустите
               «Создать занятия из расписания» с пересозданием.
             </Notice>
           </div>

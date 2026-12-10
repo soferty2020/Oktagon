@@ -174,7 +174,7 @@ cp apps/api/.env.example apps/api/.env
 
 - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` — минимум 32 символа;
 - `DATABASE_URL` — под ваш PostgreSQL;
-- `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD`, `SUPERADMIN_NAME` — для `db:seed`.
+- `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD`, `SUPERADMIN_NAME` (имя и фамилия через пробел) — для `db:seed`.
 
 Файл `.env` исключен из git. Приложение валидирует окружение на старте и
 отказывается подниматься при неполной конфигурации.

@@ -107,7 +107,7 @@ export default async function PeriodsPage({
 
       {!canView ? (
         <Notice tone="error">
-          Список доступен только с правом: {describePermission('payments.view')} (BR-010).
+          Список доступен только с правом: {describePermission('payments.view')}.
         </Notice>
       ) : (
         <>
@@ -186,7 +186,7 @@ export default async function PeriodsPage({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[820px] text-left text-sm">
-                  <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+                  <thead className="border-b border-line text-xs font-medium text-muted">
                     <tr>
                       <th className="px-4 py-3">Спортсмен</th>
                       <th className="px-4 py-3">Ожидается</th>

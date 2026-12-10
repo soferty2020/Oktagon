@@ -69,7 +69,7 @@ export default async function UsersPage() {
 
       <div className="overflow-x-auto rounded-card border border-line bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
+          <thead className="border-b border-line text-xs font-medium text-muted">
             <tr>
               <th className="px-4 py-3">Пользователь</th>
               <th className="px-4 py-3">Роль</th>

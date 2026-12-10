@@ -111,7 +111,7 @@ export default async function ChatsPage({
     <AppShell user={user}>
       <PageHeader
         title="Чаты"
-        description="Групповые чаты своих групп и личные переписки (BR-012)."
+        description="Групповые чаты своих групп и личные переписки."
       />
 
       {params.error ? (
@@ -215,7 +215,7 @@ export default async function ChatsPage({
             <section className="rounded-card border border-line bg-white p-4">
               <h2 className="text-sm font-semibold text-ink">Личный диалог</h2>
               <p className="mt-1 text-xs text-muted">
-                BR-012: диалог может начать и родитель, и тренер. Повторное открытие вернет ту же
+                Диалог может начать и родитель, и тренер. Повторное открытие вернет ту же
                 переписку.
               </p>
               <ul className="mt-3 flex max-h-80 flex-col gap-2 overflow-y-auto">
