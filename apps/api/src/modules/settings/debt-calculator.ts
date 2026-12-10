@@ -1,4 +1,5 @@
 import { DebtFreezePolicy, type DebtRulesConfig } from '@octagon/contracts';
+import { compareMoney, roundMoney, subtractMoney } from '../../shared/money';
 
 /** Почему спортсмен не считается должником. */
 export const DebtReason = {
@@ -59,7 +60,7 @@ export interface DebtDecision {
 export function evaluateDebt(config: DebtRulesConfig, facts: DebtFacts): DebtDecision {
   const reason = findExemption(config, facts);
   const outstanding =
-    facts.expectedAmount === null ? null : roundMoney(facts.expectedAmount - facts.paidAmount);
+    facts.expectedAmount === null ? null : subtractMoney(facts.expectedAmount, facts.paidAmount);
 
   if (reason !== null) {
     return { isDebtor: false, outstanding, reason, expectedMissing: outstanding === null };
@@ -73,7 +74,12 @@ export function evaluateDebt(config: DebtRulesConfig, facts: DebtFacts): DebtDec
   }
 
   const tolerance = resolveTolerance(config, facts.expectedAmount ?? 0);
-  return { isDebtor: outstanding > tolerance, outstanding, reason: null, expectedMissing: false };
+  return {
+    isDebtor: compareMoney(outstanding, tolerance) > 0,
+    outstanding,
+    reason: null,
+    expectedMissing: false,
+  };
 }
 
 /** Основание не считать должником; `null`, если оснований нет. */
@@ -102,9 +108,4 @@ function resolveTolerance(config: DebtRulesConfig, expectedAmount: number): numb
     return roundMoney((expectedAmount * tolerance.percent) / 100);
   }
   return 0;
-}
-
-/** Деньги хранятся в тенге без копеек: округление до целого. */
-function roundMoney(value: number): number {
-  return Math.round(value * 100) / 100;
 }

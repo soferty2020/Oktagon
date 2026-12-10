@@ -48,12 +48,10 @@ describe('AuthService', () => {
       verifyAccessToken: jest.fn(),
     };
     refreshTokens = {
-      issue: jest
-        .fn()
-        .mockResolvedValue({
-          token: 'refresh-token',
-          expiresAt: new Date('2026-03-01T00:00:00.000Z'),
-        }),
+      issue: jest.fn().mockResolvedValue({
+        token: 'refresh-token',
+        expiresAt: new Date('2026-03-01T00:00:00.000Z'),
+      }),
       rotate: jest.fn(),
       revoke: jest.fn().mockResolvedValue(undefined),
     };
@@ -223,6 +221,57 @@ describe('AuthService', () => {
 
     expect(repository.findUserById).toHaveBeenCalledWith('user-1');
     expect(repository.findUserForAuth).not.toHaveBeenCalled();
+  });
+
+  describe('регистрация: перебор занятых адресов (#177, ADR-0019)', () => {
+    const input = {
+      email: 'Taken@Example.com',
+      password: 'Correct-Horse-Battery',
+      firstName: 'Анна',
+      lastName: 'Иванова',
+      ip: '10.0.0.7',
+    };
+
+    it('занятый адрес расходует суточный лимит и даёт нейтральный отказ', async () => {
+      await expect(service.register(input)).rejects.toMatchObject({
+        code: 'EMAIL_ALREADY_EXISTS',
+        message: 'Не удалось создать аккаунт с этим адресом',
+      });
+      expect(rateLimiter.consume).toHaveBeenCalledWith(
+        'auth:register:taken:ip:10.0.0.7',
+        5,
+        24 * 60 * 60,
+      );
+    });
+
+    it('после лимита отказ одинаковый для свободного и занятого адреса', async () => {
+      rateLimiter.peek.mockResolvedValue({ allowed: false, remaining: 0, retryAfterSeconds: 3600 });
+
+      const taken = await service.register(input).catch((error: ApiException) => error);
+      repository.findUserForAuth.mockResolvedValue(null);
+      const free = await service
+        .register({ ...input, email: 'free@example.com' })
+        .catch((error: ApiException) => error);
+
+      expect(taken).toMatchObject({ code: 'RATE_LIMITED' });
+      expect(free).toMatchObject({ code: 'RATE_LIMITED' });
+      expect((taken as ApiException).message).toBe((free as ApiException).message);
+      // Лимит проверяется до поиска: время ответа не зависит от адреса.
+      expect(repository.findUserForAuth).not.toHaveBeenCalled();
+    });
+
+    it('свободный адрес не расходует лимит занятых', async () => {
+      repository.findUserForAuth.mockResolvedValue(null);
+      (repository as unknown as { register: jest.Mock }).register = jest
+        .fn()
+        .mockResolvedValue({ id: 'user-9', email: 'free@example.com', role: 'MEMBER' });
+
+      await service.register({ ...input, email: 'free@example.com' });
+
+      expect(rateLimiter.consume.mock.calls.map(([key]) => key)).not.toContain(
+        'auth:register:taken:ip:10.0.0.7',
+      );
+    });
   });
 
   it('ограничивает перебор refresh-токенов по IP', async () => {

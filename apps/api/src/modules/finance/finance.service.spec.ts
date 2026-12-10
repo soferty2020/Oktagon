@@ -135,7 +135,7 @@ describe('FinanceService', () => {
     // Срок оплаты по умолчанию не задан: сообщения без даты.
     settings = { getClubProfile: jest.fn().mockResolvedValue({ paymentDueDay: null }) };
 
-    service = new FinanceService(
+    service = FinanceService.compose(
       repository,
       freezes as unknown as FreezeRepository,
       scope as unknown as ResourceScopeService,
@@ -425,6 +425,29 @@ describe('FinanceService', () => {
 
       await expect(
         service.refundPayment('admin-1', 'period-1', { amount: 20000, paymentId: 'payment-1' }),
+      ).rejects.toMatchObject({ code: 'REFUND_EXCEEDS_PAYMENT' });
+      expect(repository.createRefund).not.toHaveBeenCalled();
+    });
+
+    it('возврат 0.10 + 0.20 по оплате 0.30 проходит: сравнение в копейках (#172)', async () => {
+      repository.findPayment.mockResolvedValue({ ...payment, amount: 0.3 });
+      repository.findRefundsByPayment.mockResolvedValue([{ ...refund, amount: 0.1 }]);
+      repository.sumPayments.mockResolvedValue(0.3);
+      repository.sumRefunds.mockResolvedValue(0.1);
+
+      await service.refundPayment('admin-1', 'period-1', { amount: 0.2, paymentId: 'payment-1' });
+
+      expect(repository.createRefund).toHaveBeenCalledWith(
+        expect.objectContaining({ amount: 0.2, refundedPaymentId: 'payment-1' }),
+      );
+    });
+
+    it('копейка сверх оплаты всё ещё отклоняется (#172)', async () => {
+      repository.findPayment.mockResolvedValue({ ...payment, amount: 0.3 });
+      repository.findRefundsByPayment.mockResolvedValue([{ ...refund, amount: 0.1 }]);
+
+      await expect(
+        service.refundPayment('admin-1', 'period-1', { amount: 0.21, paymentId: 'payment-1' }),
       ).rejects.toMatchObject({ code: 'REFUND_EXCEEDS_PAYMENT' });
       expect(repository.createRefund).not.toHaveBeenCalled();
     });

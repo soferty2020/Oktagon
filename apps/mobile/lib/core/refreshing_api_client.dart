@@ -12,15 +12,26 @@ import 'api_exception.dart';
 /// Обёртка перехватывает 401, один раз обновляет сессию и повторяет запрос с
 /// новым токеном. Параллельные запросы ждут одно и то же обновление, чтобы не
 /// устроить шторм из `/auth/refresh`.
+///
+/// Токен запроса берётся из текущей сессии ([currentToken]), а токен от
+/// вызывающего кода означает только «запрос с авторизацией» (#193). Экраны и
+/// контроллеры запоминают токен при загрузке, и после продления они слали бы
+/// устаревший: каждый такой запрос получал 401 и запускал новое обновление,
+/// ротируя refresh-токен и расходуя лимит обновлений по IP.
 class RefreshingApiClient implements ApiClient {
   RefreshingApiClient({
     required ApiClient inner,
     required Future<String?> Function() onRefresh,
+    String? Function()? currentToken,
   })  : _inner = inner,
-        _onRefresh = onRefresh;
+        _onRefresh = onRefresh,
+        _currentToken = currentToken ?? _none;
 
   final ApiClient _inner;
   final Future<String?> Function() _onRefresh;
+  final String? Function() _currentToken;
+
+  static String? _none() => null;
 
   Future<String?>? _pendingRefresh;
 
@@ -39,13 +50,22 @@ class RefreshingApiClient implements ApiClient {
     Future<Map<String, dynamic>> Function(String? token) call,
     String? token,
   ) async {
+    // Публичный запрос остаётся публичным; авторизованный идёт с актуальным
+    // токеном сессии, а если сессии уже нет — с тем, что передали.
+    final used = token == null ? null : (_currentToken() ?? token);
     try {
-      return await call(token);
+      return await call(used);
     } on ApiException catch (error) {
       // Продлеваем только при явном 401 и только если запрос был с токеном:
       // на публичных маршрутах (вход, здоровье) продлевать нечего.
-      if (error.statusCode != 401 || token == null) {
+      if (error.statusCode != 401 || used == null) {
         rethrow;
+      }
+      // Пока запрос шёл, сессию уже продлил другой запрос: повторяем с новым
+      // токеном, не ротируя refresh ещё раз.
+      final current = _currentToken();
+      if (current != null && current != used) {
+        return call(current);
       }
       String? fresh;
       try {
@@ -55,7 +75,7 @@ class RefreshingApiClient implements ApiClient {
         // наружу уходит исходная 401 — следующий запрос попробует снова.
         throw error;
       }
-      if (fresh == null || fresh == token) {
+      if (fresh == null || fresh == used) {
         // Сервер подтвердил, что сессии нет: вызывающий код покажет вход.
         rethrow;
       }

@@ -7,6 +7,7 @@ import 'features/attendance/attendance_repository.dart';
 import 'features/home/onboarding_repository.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_screen.dart';
+import 'features/auth/offline_screen.dart';
 import 'features/chat/chat_controller.dart';
 import 'features/owner/owner_shell.dart';
 import 'features/shell/member_shell.dart';
@@ -118,6 +119,7 @@ class _OctagonAppState extends State<OctagonApp> {
               _controllersFor(user.id),
             ),
             AuthStatus.authenticated => LoginScreen(controller: authController),
+            AuthStatus.offline => OfflineScreen(controller: authController),
           };
         },
       ),
