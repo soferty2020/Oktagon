@@ -27,6 +27,11 @@
 
 ### Исправлено
 
+- **Мобильное приложение (#196)**: release-сборка с `http://`-адресом API падает при
+  запуске с понятной ошибкой, а не молча не подключается. Тексты ошибок входа и
+  приглашений соответствуют кодам API (`RATE_LIMITED`, `INVITE_EXPIRED`,
+  `INVITE_ALREADY_USED`, `INVITE_EMAIL_MISMATCH`, `EMAIL_ALREADY_EXISTS`). README и
+  инструкция по APK обновлены.
 - **Сборка API (#173)**: движок Prisma в Docker-образе по умолчанию скачивается с
   официального `binaries.prisma.sh`, а не со стороннего `registry.npmmirror.com`. Зеркало
   задаётся только явно: build-arg или `PRISMA_ENGINES_MIRROR` в `.env.<окружение>`.

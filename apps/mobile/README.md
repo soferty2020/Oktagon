@@ -55,21 +55,24 @@ $env:ANDROID_HOME     = "$PWD\.tools\android-sdk"
 $env:ANDROID_USER_HOME = "$PWD\.tools\android-home"
 $env:GRADLE_USER_HOME  = "$PWD\.tools\gradle-home"
 
-# Адрес API: для телефона — IP машины в локальной сети, для эмулятора 10.0.2.2
-flutter build apk --release --dart-define=API_BASE_URL=http://192.168.54.45:3000/api/v1
+# Release: только https-адрес, иначе приложение при запуске падает с ошибкой конфигурации
+flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com/api/v1
+
+# Проверка на телефоне с локальным API по http: debug-сборка, IP машины в локальной сети
+flutter build apk --debug --dart-define=API_BASE_URL=http://192.168.54.45:3000/api/v1
 ```
 
-Результат — `build/app/outputs/flutter-apk/app-release.apk`. Первая сборка
+Результат — `build/app/outputs/flutter-apk/app-release.apk` (или `app-debug.apk`). Первая сборка
 скачивает Gradle и зависимости (~30 минут), последующие занимают несколько минут.
 
 Без настроенного keystore APK подписывается debug-ключом: установить на телефон
 можно, опубликовать в Google Play — нельзя. Для публикации нужен свой keystore.
 В APK входят все архитектуры (49 МБ); `--split-per-abi` дает три файла по ~17 МБ.
 
-В release-манифесте (`android/app/src/main/AndroidManifest.xml`) добавлены
-`INTERNET` — в шаблоне Flutter оно есть только в debug — и
-`usesCleartextTraffic`, без которого Android блокирует http-запросы к локальному
-API. Для production cleartext нужно убрать и перейти на https.
+В основном манифесте (`android/app/src/main/AndroidManifest.xml`) добавлено
+`INTERNET` — в шаблоне Flutter оно есть только в debug. `usesCleartextTraffic`
+разрешён только в debug-манифесте (#55, M-2): release-сборка ходит только по https,
+и `ApiConfig` проверяет это при запуске (#196).
 
 ## Структура
 
