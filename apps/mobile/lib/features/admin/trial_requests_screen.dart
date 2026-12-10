@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../app_theme.dart';
 import '../../core/api_client.dart';
 import '../../design/tokens.dart';
 import '../auth/auth_controller.dart';
@@ -229,10 +230,12 @@ class _TrialRequestsScreenState extends State<TrialRequestsScreen> {
                   runSpacing: AppSpacing.sm,
                   children: [
                     OutlinedButton(
+                      style: AppTheme.compactButton,
                       onPressed: () => _setStatus(token, request, nextStatus(request.status)),
                       child: Text(nextLabel(request.status)),
                     ),
                     OutlinedButton(
+                      style: AppTheme.compactButton,
                       onPressed: () => _setStatus(token, request, 'REJECTED'),
                       child: const Text('Отказ'),
                     ),

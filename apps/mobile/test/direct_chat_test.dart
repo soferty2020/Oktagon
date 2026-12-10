@@ -119,6 +119,44 @@ void main() {
     expect(client.calls, contains('POST /conversations'));
   });
 
+  testWidgets('заголовок и кнопка «Написать тренеру» помещаются на узком экране (#213)', (
+    tester,
+  ) async {
+    // 360 px — самый узкий распространённый Android. Раньше кнопка с темой
+    // `Size.fromHeight` забирала всю строку: заголовок «Чат» сжимался до нуля и
+    // рисовался по букве в столбик, а сама кнопка уезжала за край экрана.
+    await tester.binding.setSurfaceSize(const Size(360, 740));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final client = FakeApiClient();
+    client.responses['GET /conversations'] = {
+      'data': [conversation(id: 'group-1', type: 'GROUP', title: 'Дети 5–7 лет')],
+    };
+    final repository = ChatRepository(client: client);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: ChatsScreen(
+            auth: _auth(client),
+            controller: ChatsController(repository: repository),
+            chatFactory: () => ChatController(repository: repository),
+            canStartDirect: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.widgetWithText(FilledButton, 'Написать тренеру'));
+    expect(button.left, greaterThanOrEqualTo(0));
+    expect(button.right, lessThanOrEqualTo(360));
+
+    final title = tester.getRect(find.text('Чат'));
+    expect(title.right, lessThanOrEqualTo(button.left));
+  });
+
   testWidgets('без флага кнопки «Написать тренеру» нет', (tester) async {
     final client = FakeApiClient();
     client.responses['GET /conversations'] = {'data': <Object>[]};
