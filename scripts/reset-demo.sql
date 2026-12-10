@@ -7,7 +7,11 @@
 -- Сохраняются:
 -- - `users` с ролью SUPERADMIN: без него некому войти и некому создать первое
 --   приглашение;
--- - `permissions`: справочник прав, он не демонстрационный.
+-- - `permissions`: справочник прав, он не демонстрационный;
+-- - `club_profile` и `debt_rules`: настройки клуба, а не демо-данные.
+--
+-- Список таблиц сверен со схемой после #221 (филиалы удалены, добавлены
+-- аттестации, турниры, заявки и коды привязки).
 --
 -- Запуск: node scripts/reset-demo.mjs
 
@@ -19,17 +23,29 @@ TRUNCATE TABLE
   schedule_templates,
   group_memberships,
   group_trainers,
-  group_branches,
   groups,
   trainer_profiles,
   halls,
-  branches,
+  athlete_link_codes,
+  link_requests,
   user_athletes,
+  certifications,
+  certification_result_revisions,
+  certification_participants,
+  certification_events,
+  competition_matches,
+  competition_entry_revisions,
+  competition_entries,
+  competition_participants,
+  competition_categories,
+  competitions,
   athletes,
   membership_periods,
   payment_transactions,
   freeze_periods,
+  trial_requests,
   news_comments,
+  news_images,
   news_posts,
   messages,
   conversation_members,
