@@ -158,6 +158,20 @@ describe('ChatService', () => {
       expect(chat.groupsForLinkedAthletes).toHaveBeenCalledWith('parent-1');
     });
 
+    it('диалог без доступа скрыт из списка, а не роняет его (#179)', async () => {
+      permissionsFor({ 'parent-1': CHAT_USE });
+      chat.listConversationsForUser.mockResolvedValue([groupConversation, directConversation]);
+      // В составе группы родителя уже нет: чат группы недоступен, личный — доступен.
+      chat.groupParticipants.mockResolvedValue([trainerMember]);
+      chat.findConversation.mockImplementation(async (id: string) =>
+        id === 'conv-group' ? groupConversation : directConversation,
+      );
+
+      const list = await service.list('parent-1');
+
+      expect(list.map((item) => item.id)).toEqual(['conv-direct']);
+    });
+
     it('название личного диалога — имя собеседника', async () => {
       permissionsFor({ 'parent-1': CHAT_USE });
       chat.listConversationsForUser.mockResolvedValue([directConversation]);

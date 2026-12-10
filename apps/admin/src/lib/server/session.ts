@@ -1,5 +1,16 @@
 import { cookies } from 'next/headers';
 
+import {
+  ACCESS_COOKIE,
+  ACCESS_MAX_AGE_SECONDS,
+  apiBaseUrl,
+  type AuthTokens,
+  REFRESH_COOKIE,
+  REFRESH_MAX_AGE_SECONDS,
+  requestRefresh,
+  sessionCookieOptions,
+} from './session-refresh';
+
 /**
  * Сессия админки.
  *
@@ -9,22 +20,8 @@ import { cookies } from 'next/headers';
  * (docs/15-security.md).
  */
 
-const ACCESS_COOKIE = 'octagon_access';
-const REFRESH_COOKIE = 'octagon_refresh';
-
-/** Время жизни access-токена: совпадает с JWT_ACCESS_TTL_SECONDS по умолчанию. */
-const ACCESS_MAX_AGE_SECONDS = 900;
-/** Время жизни refresh-токена: совпадает с JWT_REFRESH_TTL_SECONDS. */
-const REFRESH_MAX_AGE_SECONDS = 1_209_600;
-
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
-}
-
-export function apiBaseUrl(): string {
-  return process.env.API_BASE_URL ?? 'http://localhost:3000/api/v1';
-}
+export type { AuthTokens };
+export { apiBaseUrl };
 
 export async function readTokens(): Promise<Partial<AuthTokens>> {
   const store = await cookies();
@@ -39,24 +36,10 @@ export async function readTokens(): Promise<Partial<AuthTokens>> {
 
 export async function saveTokens(tokens: AuthTokens): Promise<void> {
   const store = await cookies();
-  const secure = process.env.NODE_ENV === 'production';
-
-  store.set(ACCESS_COOKIE, tokens.accessToken, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure,
-    path: '/',
-    maxAge: ACCESS_MAX_AGE_SECONDS,
-  });
+  store.set(ACCESS_COOKIE, tokens.accessToken, sessionCookieOptions(ACCESS_MAX_AGE_SECONDS));
   // Refresh-cookie живет дольше access-токена: иначе сессию нельзя продлить,
   // когда access истек.
-  store.set(REFRESH_COOKIE, tokens.refreshToken, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure,
-    path: '/',
-    maxAge: REFRESH_MAX_AGE_SECONDS,
-  });
+  store.set(REFRESH_COOKIE, tokens.refreshToken, sessionCookieOptions(REFRESH_MAX_AGE_SECONDS));
 }
 
 export async function clearTokens(): Promise<void> {
@@ -72,39 +55,20 @@ export async function refreshAccessToken(): Promise<string | null> {
     return null;
   }
 
-  let response: Response;
-  try {
-    response = await fetch(`${apiBaseUrl()}/auth/refresh`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
-      cache: 'no-store',
-    });
-  } catch {
-    // Backend недоступен: это не отозванная сессия, поэтому cookie не трогаем —
+  const outcome = await requestRefresh(refreshToken);
+  if (outcome.kind === 'unavailable') {
+    // Сеть или 5xx: это не отозванная сессия, поэтому cookie не трогаем —
     // иначе кратковременный сбой API разлогинивал бы пользователя.
     return null;
   }
-
-  if (!response.ok) {
-    // Токены трогаем только при подтверждённом отказе: 5xx — это сбой сервера,
-    // и стирать сессию из-за него значило бы разлогинивать на ровном месте.
-    if (response.status >= 500) {
-      return null;
-    }
+  if (outcome.kind === 'rejected') {
     // Refresh-токен истек или отозван: продлевать нечего, сессия завершена.
     await clearTokens();
     return null;
   }
 
-  const session = (await response.json()) as Partial<AuthTokens>;
-  if (!session.accessToken || !session.refreshToken) {
-    await clearTokens();
-    return null;
-  }
-
-  await saveTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken });
-  return session.accessToken;
+  await saveTokens(outcome.tokens);
+  return outcome.tokens.accessToken;
 }
 
 export interface CurrentUser {
