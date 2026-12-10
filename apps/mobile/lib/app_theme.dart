@@ -13,6 +13,18 @@ class AppTheme {
   /// Фирменный оранжевый (совпадает с `AppColors.accent`).
   static const Color brandOrange = AppColors.accent;
 
+  /// Кнопка по ширине содержимого для строки или `Wrap` (#213).
+  ///
+  /// Тема задает кнопкам `minimumSize: Size.fromHeight(52)`, то есть бесконечную
+  /// минимальную ширину: в колонке кнопка растягивается на всю ширину, как в
+  /// макете. Внутри `Row` такая кнопка забирает всю строку и уезжает за край, а
+  /// соседний `Expanded` сжимается до нуля. Там нужен этот стиль: высота 44 —
+  /// минимальная цель касания, ширина — по тексту.
+  static const ButtonStyle compactButton = ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size(0, 44)),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
+  );
+
   static ThemeData light() {
     final colorScheme =
         ColorScheme.fromSeed(seedColor: AppColors.accent, brightness: Brightness.light).copyWith(
