@@ -47,7 +47,7 @@ export function CreateHallForm({ inPanel = false }: { inPanel?: boolean } = {}) 
       </label>
 
       <button
-        className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent/90 disabled:opacity-60"
+        className="rounded-lg bg-accent-fill px-4 py-2 text-sm font-medium text-white hover:bg-accent-text disabled:opacity-60"
         disabled={pending}
         type="submit"
       >

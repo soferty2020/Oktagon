@@ -136,7 +136,7 @@ export function MobileNav({
                     aria-current={active ? 'page' : undefined}
                     className={
                       active
-                        ? 'mb-1 flex h-11 items-center gap-3 rounded-control bg-accent px-3 text-[13px] font-medium text-white'
+                        ? 'mb-1 flex h-11 items-center gap-3 rounded-control bg-accent-fill px-3 text-[13px] font-medium text-white'
                         : 'mb-1 flex h-11 items-center gap-3 rounded-control px-3 text-[13px] text-white/70 transition-colors hover:bg-white/5 hover:text-white'
                     }
                   >

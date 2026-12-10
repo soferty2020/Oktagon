@@ -10,9 +10,9 @@
  * скрыть новый статус, который появился в API.
  */
 const TONES = {
-  success: 'bg-success/10 text-success',
-  warning: 'bg-accent-soft text-accent',
-  danger: 'bg-danger/10 text-danger',
+  success: 'bg-success/10 text-success-text',
+  warning: 'bg-accent-soft text-accent-text',
+  danger: 'bg-danger/10 text-danger-text',
   muted: 'bg-canvas text-muted',
 } as const;
 

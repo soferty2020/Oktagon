@@ -85,7 +85,7 @@ export function NewsImagesBlock({
               type="file"
             />
             <button
-              className="rounded-lg bg-accent px-3 py-2 text-xs font-medium text-white hover:bg-accent/90 disabled:opacity-60"
+              className="rounded-lg bg-accent-fill px-3 py-2 text-xs font-medium text-white hover:bg-accent-text disabled:opacity-60"
               disabled={pending}
               type="submit"
             >

@@ -28,7 +28,7 @@ export default function ErrorPage({
         <button
           type="button"
           onClick={reset}
-          className="self-start rounded-md bg-accent px-4 py-2 text-sm font-medium text-white"
+          className="self-start rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-white"
         >
           Повторить
         </button>

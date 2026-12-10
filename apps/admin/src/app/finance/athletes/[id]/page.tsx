@@ -385,7 +385,7 @@ function YearLinks({ athleteId, year }: { athleteId: string; year: number }) {
           href={`/finance/athletes/${athleteId}?year=${value}`}
           className={
             value === year
-              ? 'rounded-md bg-accent px-2 py-1 text-white'
+              ? 'rounded-md bg-accent-fill px-2 py-1 text-white'
               : 'rounded-md border border-line bg-white px-2 py-1 text-ink hover:bg-canvas'
           }
         >
