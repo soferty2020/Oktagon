@@ -5,6 +5,7 @@ import { AppShell, Notice, PageHeader } from '@/components/app-shell';
 import { CreatePanel } from '@/components/ui/create-panel';
 import { EmptyState } from '@/components/empty-state';
 import { secondaryButtonClass } from '@/components/ui';
+import { formatClubLong } from '@/lib/datetime';
 import { apiFetch, describeError } from '@/lib/api/client';
 import { describePermission } from '@/lib/permissions';
 import { getCurrentUser, readTokens } from '@/lib/server/session';
@@ -51,11 +52,7 @@ const LEVEL_LABELS: Record<string, string> = {
 };
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  return formatClubLong(iso, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 /** Соревнования (#40): список и создание. */
