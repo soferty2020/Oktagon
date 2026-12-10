@@ -11,15 +11,15 @@ import { PasswordService } from '../src/modules/auth/password.service';
 import { IdentityService } from '../src/modules/identity/identity.service';
 
 /**
- * РџРѕР»РЅС‹Р№ С†РёРєР» РїСЂРёРіР»Р°С€РµРЅРёСЏ РЅР° СЂРµР°Р»СЊРЅРѕР№ Р‘Р” (B3):
- * РІС‹РґР°С‡Р° С‚РѕРєРµРЅР° -> РїСЂРёРЅСЏС‚РёРµ -> Р°РєС‚РёРІР°С†РёСЏ -> Р·Р°РїСЂРµС‚ РїРѕРІС‚РѕСЂРЅРѕРіРѕ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ.
+ * Полный цикл приглашения на реальной БД (B3):
+ * выдача токена -> принятие -> активация -> запрет повторного использования.
  *
- * РљР°Р¶РґС‹Р№ С‚РµСЃС‚ СЂР°Р±РѕС‚Р°РµС‚ СЃРѕ СЃРІРѕРёРј email: С‚РµСЃС‚С‹ Р°РєС‚РёРІРёСЂСѓСЋС‚ РїРѕР»СЊР·РѕРІР°С‚РµР»РµР№, Рё РѕР±С‰РёР№
- * Р°РґСЂРµСЃ Р»РѕРјР°Р» Р±С‹ РїРѕСЃР»РµРґСѓСЋС‰РёРµ СЃС†РµРЅР°СЂРёРё.
+ * Каждый тест работает со своим email: тесты активируют пользователей, и общий
+ * адрес ломал бы последующие сценарии.
  *
- * РўСЂРµР±СѓРµС‚ РїСЂРёРјРµРЅРµРЅРЅРѕР№ РјРёРіСЂР°С†РёРё РІ octagon_test (СЃРј. docs/27-local-development.md).
+ * Требует примененной миграции в octagon_test (см. docs/27-local-development.md).
  */
-describe('InviteService (db e2e, С‚СЂРµР±СѓРµС‚СЃСЏ PostgreSQL)', () => {
+describe('InviteService (db e2e, требуется PostgreSQL)', () => {
   let prisma: PrismaService;
   let service: InviteService;
   let adminId: string;
@@ -30,7 +30,7 @@ describe('InviteService (db e2e, С‚СЂРµР±СѓРµС‚СЃСЏ PostgreS
     get: (key: string) => (key === 'INVITE_TTL_HOURS' ? 72 : undefined),
   } as unknown as ConfigService<never, true>;
 
-  /** РЈРЅРёРєР°Р»СЊРЅС‹Р№ email РґР»СЏ РѕРґРЅРѕРіРѕ С‚РµСЃС‚Р°. */
+  /** Уникальный email для одного теста. */
   const nextEmail = (prefix: string): string => {
     const email = `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}@example.com`;
     createdEmails.push(email);
@@ -40,8 +40,8 @@ describe('InviteService (db e2e, С‚СЂРµР±СѓРµС‚СЃСЏ PostgreS
   const acceptInput = (email: string, password = 'Correct-Horse-Battery') => ({
     email,
     password,
-    firstName: 'РђР»РёСЏ',
-    lastName: 'РќСѓСЂР»Р°РЅ',
+    firstName: 'Алия',
+    lastName: 'Нурлан',
   });
 
   beforeAll(async () => {
@@ -67,8 +67,8 @@ describe('InviteService (db e2e, С‚СЂРµР±СѓРµС‚СЃСЏ PostgreS
     prisma = moduleRef.get(PrismaService);
     service = moduleRef.get(InviteService);
 
-    // createdBy вЂ” UUID-СЃСЃС‹Р»РєР° РЅР° Р°РІС‚РѕСЂР° РїСЂРёРіР»Р°С€РµРЅРёСЏ, РїРѕСЌС‚РѕРјСѓ РЅСѓР¶РµРЅ СЂРµР°Р»СЊРЅС‹Р№
-    // РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ-Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ.
+    // createdBy — UUID-ссылка на автора приглашения, поэтому нужен реальный
+    // пользователь-администратор.
     adminEmail = nextEmail('invite-admin');
     const admin = await prisma.db.user.create({
       data: {
@@ -89,7 +89,7 @@ describe('InviteService (db e2e, С‚СЂРµР±СѓРµС‚СЃСЏ PostgreS
     await prisma.onModuleDestroy();
   });
 
-  it('С…СЂР°РЅРёС‚ С…РµС€ С‚РѕРєРµРЅР°, Р° РЅРµ СЃР°Рј С‚РѕРєРµРЅ', async () => {
+  it('хранит хеш токена, а не сам токен', async () => {
     const email = nextEmail('invite-hash');
     const created = await service.create({ email, role: 'STAFF', createdBy: adminId });
 
@@ -99,7 +99,7 @@ describe('InviteService (db e2e, С‚СЂРµР±СѓРµС‚СЃСЏ PostgreS
     expect(stored.usedAt).toBeNull();
   });
 
-  it('Р°РєС‚РёРІРёСЂСѓРµС‚ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ Рё РіР°СЃРёС‚ РїСЂРёРіР»Р°С€РµРЅРёРµ', async () => {
+  it('активирует пользователя и гасит приглашение', async () => {
     const email = nextEmail('invite-accept');
     const created = await service.create({ email, role: 'STAFF', createdBy: adminId });
 
@@ -117,7 +117,7 @@ describe('InviteService (db e2e, С‚СЂРµР±СѓРµС‚СЃСЏ PostgreS
     expect(stored.usedBy).toBe(user.id);
   });
 
-  it('Р·Р°РїСЂРµС‰Р°РµС‚ РїРѕРІС‚РѕСЂРЅРѕРµ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ С‚РѕРєРµРЅР°', async () => {
+  it('запрещает повторное использование токена', async () => {
     const email = nextEmail('invite-reuse');
     const created = await service.create({ email, role: 'MEMBER', createdBy: adminId });
 
@@ -128,7 +128,7 @@ describe('InviteService (db e2e, С‚СЂРµР±СѓРµС‚СЃСЏ PostgreS
     ).rejects.toMatchObject({ code: 'INVITE_ALREADY_USED' });
   });
 
-  it('РѕС‚РєР°Р·С‹РІР°РµС‚, РµСЃР»Рё email РЅРµ СЃРѕРІРїР°РґР°РµС‚ СЃ РїСЂРёРіР»Р°С€РµРЅРёРµРј', async () => {
+  it('отказывает, если email не совпадает с приглашением', async () => {
     const invited = nextEmail('invite-foreign');
     const stranger = nextEmail('invite-stranger');
     const created = await service.create({ email: invited, role: 'MEMBER', createdBy: adminId });
@@ -138,7 +138,7 @@ describe('InviteService (db e2e, С‚СЂРµР±СѓРµС‚СЃСЏ PostgreS
     ).rejects.toMatchObject({ code: 'INVITE_EMAIL_MISMATCH' });
   });
 
-  it('РѕС‚РєР°Р·С‹РІР°РµС‚ РїРѕ РёСЃС‚РµРєС€РµРјСѓ РїСЂРёРіР»Р°С€РµРЅРёСЋ', async () => {
+  it('отказывает по истекшему приглашению', async () => {
     const email = nextEmail('invite-expired');
     const created = await service.create({ email, role: 'MEMBER', createdBy: adminId });
     await prisma.db.userInvite.update({
@@ -151,7 +151,7 @@ describe('InviteService (db e2e, С‚СЂРµР±СѓРµС‚СЃСЏ PostgreS
     ).rejects.toMatchObject({ code: 'INVITE_EXPIRED' });
   });
 
-  it('РїРµСЂРµРІС‹РїСѓСЃРє РіР°СЃРёС‚ РїСЂРµРґС‹РґСѓС‰РµРµ РїСЂРёРіР»Р°С€РµРЅРёРµ', async () => {
+  it('перевыпуск гасит предыдущее приглашение', async () => {
     const email = nextEmail('invite-resend');
     const first = await service.create({ email, role: 'STAFF', createdBy: adminId });
     const second = await service.create({ email, role: 'STAFF', createdBy: adminId });
@@ -164,7 +164,7 @@ describe('InviteService (db e2e, С‚СЂРµР±СѓРµС‚СЃСЏ PostgreS
     expect(pending[0]?.id).toBe(second.id);
   });
 
-  it('РѕС‚РєР°Р·С‹РІР°РµС‚ РїРѕРІС‚РѕСЂРЅРѕ РїСЂРёРіР»Р°СЃРёС‚СЊ Р°РєС‚РёРІРЅРѕРіРѕ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ', async () => {
+  it('отказывает повторно пригласить активного пользователя', async () => {
     const email = nextEmail('invite-active');
     const created = await service.create({ email, role: 'STAFF', createdBy: adminId });
     await service.accept({ token: created.token, ...acceptInput(email) });
