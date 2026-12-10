@@ -3333,6 +3333,7 @@ export interface components {
             hallName?: string | null;
             /** Format: uuid */
             trainerId?: string | null;
+            /** @description Тренер занятия; если у занятия свой не задан — основной тренер группы (trainerId при этом null) */
             trainerName?: string | null;
             /** Format: date-time */
             startsAt: string;

@@ -5,10 +5,10 @@ import { AppShell, Notice, PageHeader } from '@/components/app-shell';
 import { PaidAgainstDebt, ProgressList } from '@/components/charts';
 import { Icon } from '@/components/icons';
 import { ScheduleCalendar } from '@/components/schedule-calendar';
-import { CLUB_TIMEZONE } from '@/lib/schedule/calendar';
 import { apiFetch, describeError } from '@/lib/api/client';
 import { formatAmount, MONTH_NAMES } from '@/lib/money';
 import {
+  CLUB_TIMEZONE,
   addDays,
   type CalendarEvent,
   clubDate,
@@ -159,12 +159,17 @@ export default async function DashboardPage() {
     .slice(0, 5);
 
   const attendanceByGroup = await loadAttendanceByGroup(groupList, accessToken);
+  // Общий процент — все посещения к всем отметкам (#219). Раньше это было среднее
+  // процентов групп, и группа без отметок давала 0 %: KPI 59 % при 67–80 % у
+  // каждой группы с занятиями.
+  const attendanceMarked = attendanceByGroup.items.reduce((sum, item) => sum + item.marked, 0);
   const averageAttendance =
-    attendanceByGroup.items.length === 0
+    attendanceMarked === 0
       ? null
       : Math.round(
-          attendanceByGroup.items.reduce((sum, item) => sum + item.value, 0) /
-            attendanceByGroup.items.length,
+          (attendanceByGroup.items.reduce((sum, item) => sum + item.present, 0) /
+            attendanceMarked) *
+            100,
         );
 
   const received = Math.max(
@@ -307,6 +312,7 @@ export default async function DashboardPage() {
             <table className="table-base">
               <thead>
                 <tr>
+                  <th>Дата</th>
                   <th>Время</th>
                   <th>Группа</th>
                   <th>Место</th>
@@ -316,6 +322,7 @@ export default async function DashboardPage() {
               <tbody>
                 {upcoming.map((session) => (
                   <tr key={session.id}>
+                    <td className="text-ink-soft">{formatDay(session.startsAt)}</td>
                     <td className="font-semibold text-ink">{formatTime(session.startsAt)}</td>
                     <td>{session.groupName}</td>
                     <td className="text-muted">{session.hallName ?? '—'}</td>
@@ -380,6 +387,16 @@ function count(result: { ok: boolean; data?: readonly unknown[] }): string {
   return result.ok && result.data ? String(result.data.length) : '—';
 }
 
+/** «чт, 10 дек.»: ближайшие занятия идут на неделю вперед, без даты время неоднозначно. */
+function formatDay(value: string): string {
+  return new Date(value).toLocaleDateString('ru-RU', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: CLUB_TIMEZONE,
+  });
+}
+
 function formatTime(value: string): string {
   return new Date(value).toLocaleTimeString('ru-RU', {
     hour: '2-digit',
@@ -398,7 +415,10 @@ function formatTime(value: string): string {
 async function loadAttendanceByGroup(
   groups: readonly Group[],
   accessToken: string | undefined,
-): Promise<{ items: { label: string; value: number }[]; error?: string }> {
+): Promise<{
+  items: { label: string; value: number | null; present: number; marked: number }[];
+  error?: string;
+}> {
   const top = [...groups]
     .sort((left, right) => right.activeMembersCount - left.activeMembersCount)
     .slice(0, 5);
@@ -427,7 +447,7 @@ async function loadAttendanceByGroup(
   const items = top.map((group, index) => {
     const result = results[index];
     if (!result.ok) {
-      return { label: shorten(group.name), value: 0 };
+      return { label: shorten(group.name), value: null, present: 0, marked: 0 };
     }
 
     const marked = result.data.reduce(
@@ -436,9 +456,12 @@ async function loadAttendanceByGroup(
     );
     const present = result.data.reduce((sum, entry) => sum + entry.present, 0);
 
+    // Нет отметок — «нет данных», а не 0 % (DESIGN.md §6).
     return {
       label: shorten(group.name),
-      value: marked === 0 ? 0 : Math.round((present / marked) * 100),
+      value: marked === 0 ? null : Math.round((present / marked) * 100),
+      present,
+      marked,
     };
   });
 
