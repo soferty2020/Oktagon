@@ -23,6 +23,7 @@ import { FinanceModule } from './modules/finance';
 import { FreezesModule } from './modules/freezes';
 import { GroupsModule } from './modules/groups';
 import { IdentityModule } from './modules/identity';
+import { MailModule } from './modules/mail';
 import { NewsModule } from './modules/news';
 import { SchedulingModule } from './modules/scheduling';
 import { SettingsModule } from './modules/settings';
@@ -50,6 +51,7 @@ import { SettingsModule } from './modules/settings';
     TokenModule,
     HealthModule,
     AuditModule,
+    MailModule,
 
     // Identity / core
     AuthModule,

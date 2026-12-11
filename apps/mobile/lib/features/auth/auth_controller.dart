@@ -154,6 +154,12 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  /// Запрос ссылки сброса пароля (#240).
+  ///
+  /// Состояние экрана входа (`busy`, `error`) не трогает: у экрана
+  /// восстановления своё состояние. Ошибка пробрасывается как [ApiException].
+  Future<void> requestPasswordReset(String email) => _repository.requestPasswordReset(email);
+
   /// Самостоятельная регистрация родителя (ADR-0015).
   ///
   /// После успеха человек сразу авторизован, но детей у него нет: он видит
@@ -268,7 +274,7 @@ String describeAuthError(ApiException error) {
     case 'INVITE_EMAIL_MISMATCH':
       return 'Приглашение выдано на другую почту: укажите адрес, на который оно пришло.';
     case 'EMAIL_ALREADY_EXISTS':
-      return 'Аккаунт с этой почтой уже есть. Войдите или восстановите пароль у администратора.';
+      return 'Аккаунт с этой почтой уже есть. Войдите или восстановите пароль: «Забыли пароль?» на экране входа.';
     // Коды — из packages/contracts/src/errors.ts (#196): раньше здесь ждали
     // TOO_MANY_REQUESTS, которого API не отдаёт.
     case 'RATE_LIMITED':

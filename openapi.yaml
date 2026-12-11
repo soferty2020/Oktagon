@@ -170,6 +170,60 @@ paths:
         '204':
           description: Токен отозван (или отзывать было нечего)
 
+  /auth/password/forgot:
+    post:
+      tags: [auth]
+      summary: Запрос ссылки для сброса пароля
+      description: |
+        Если адрес принадлежит активному пользователю, на него уходит письмо со
+        ссылкой `PUBLIC_ADMIN_URL/reset-password?token=…` (#240, ADR-0024).
+        Ответ всегда 204: он не сообщает, существует ли аккаунт. Не больше трёх
+        писем в час на адрес; сверх лимита письмо молча не отправляется.
+      security: []
+      operationId: forgotPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '204':
+          description: Запрос принят; письмо отправлено, если адрес зарегистрирован
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/password/reset:
+    post:
+      tags: [auth]
+      summary: Новый пароль по ссылке из письма
+      description: |
+        Токен одноразовый и действует `PASSWORD_RESET_TTL_MINUTES` (по умолчанию
+        60 минут). После смены пароля все refresh-токены пользователя отозваны.
+        Неизвестный, истекший и использованный токен дают один код
+        `PASSWORD_RESET_INVALID`.
+      security: []
+      operationId: resetPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '204':
+          description: Пароль изменён, прежние сессии завершены
+        '400':
+          description: Ссылка недействительна (`PASSWORD_RESET_INVALID`) или ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
   /auth/accept-invite:
     post:
       tags: [auth]
@@ -4710,6 +4764,7 @@ components:
         - INVITE_ALREADY_USED
         - INVITE_EMAIL_MISMATCH
         - USER_BLOCKED
+        - PASSWORD_RESET_INVALID
         - PERMISSION_UNKNOWN
         - PERMISSION_GRANTED_BY_ROLE
         - PERMISSION_IS_ROLE_BASED
@@ -4982,6 +5037,29 @@ components:
         refreshToken:
           type: string
           minLength: 10
+
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+
+    ResetPasswordRequest:
+      type: object
+      required: [token, password]
+      properties:
+        token:
+          type: string
+          minLength: 10
+          maxLength: 200
+          description: Токен из ссылки в письме
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
 
     LogoutRequest:
       type: object

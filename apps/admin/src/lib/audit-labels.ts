@@ -16,6 +16,8 @@ const ACTIONS: Record<string, string> = {
   'auth.token_refreshed': 'Обновление сессии',
   'auth.token_reuse_detected': 'Повторное использование токена',
   'auth.invite_accepted': 'Приглашение принято',
+  'auth.password_reset_requested': 'Запрошен сброс пароля',
+  'auth.password_reset_completed': 'Пароль сменён по ссылке',
 
   // Пользователи и права
   'user.invited': 'Пользователь приглашён',

@@ -25,6 +25,11 @@ export const ApiErrorCode = {
   INVITE_EMAIL_MISMATCH: 'INVITE_EMAIL_MISMATCH',
   USER_BLOCKED: 'USER_BLOCKED',
   /**
+   * Ссылка сброса пароля неизвестна, истекла или уже использована (#240).
+   * Один код на все случаи: различие подсказало бы, какие токены существуют.
+   */
+  PASSWORD_RESET_INVALID: 'PASSWORD_RESET_INVALID',
+  /**
    * Код привязки не принят (ADR-0015).
    *
    * Неверный, истёкший и уже использованный код дают один код ошибки: иначе
@@ -238,6 +243,7 @@ export const API_ERROR_HTTP_STATUS: Readonly<Record<ApiErrorCode, number>> = {
   INVITE_ALREADY_USED: 409,
   INVITE_EMAIL_MISMATCH: 403,
   USER_BLOCKED: 403,
+  PASSWORD_RESET_INVALID: 400,
   LINK_CODE_INVALID: 400,
   LINK_CODE_ALREADY_LINKED: 409,
   LINK_REQUEST_ALREADY_PENDING: 409,
