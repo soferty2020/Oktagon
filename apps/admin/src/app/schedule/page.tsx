@@ -195,6 +195,15 @@ export default async function SchedulePage({
     }
   }
 
+  // Группы, у которых в показанном периоде есть занятия из расписания. Шаблон
+  // «опубликован», а занятий нет — так группа пропадала из календаря и у
+  // родителей без единого предупреждения (#245).
+  const groupsWithSessions = new Set(
+    (sessions.ok ? sessions.data : [])
+      .filter((session) => session.fromTemplate && session.status !== 'CANCELLED')
+      .map((session) => session.groupId),
+  );
+
   // KPI считаются по тому же набору, что сетка: шаблонные слоты и разовые
   // занятия (#219). Раньше учитывались только шаблоны, и при занятиях без
   // квартального расписания карточки показывали «0», а сетка — 14 занятий.
@@ -278,6 +287,8 @@ export default async function SchedulePage({
                 groups={groupList.filter((group) => group.hallId === hall.id)}
                 hall={hall}
                 key={hall.id}
+                groupsWithSessions={groupsWithSessions}
+                quarter={{ year, quarter }}
                 templates={templateList.filter((template) =>
                   groupList.some(
                     (group) => group.id === template.groupId && group.hallId === hall.id,
@@ -337,10 +348,14 @@ function HallCard({
   hall,
   groups,
   templates,
+  groupsWithSessions,
+  quarter,
 }: {
   hall: HallView;
   groups: GroupView[];
   templates: ScheduleTemplateView[];
+  groupsWithSessions: ReadonlySet<string>;
+  quarter: { year: number; quarter: number };
 }) {
   return (
     <article className="rounded-card border border-line bg-surface p-4">
@@ -385,7 +400,19 @@ function HallCard({
             <p className="py-2 text-sm text-muted">В зале пока нет групп</p>
           ) : (
             groups.map((group) => {
-              const template = templates.find((item) => item.groupId === group.id);
+              // Шаблон текущего квартала; если его нет — любой шаблон группы.
+              const ownTemplates = templates.filter((item) => item.groupId === group.id);
+              const template =
+                ownTemplates.find(
+                  (item) => item.year === quarter.year && item.quarter === quarter.quarter,
+                ) ?? ownTemplates[0];
+              const isCurrent =
+                template?.year === quarter.year && template?.quarter === quarter.quarter;
+              const status = !template?.publishedAt
+                ? { label: 'Черновик', tone: 'bg-amber-50 text-amber-700' }
+                : isCurrent && !groupsWithSessions.has(group.id)
+                  ? { label: 'Занятия не созданы', tone: 'bg-red-50 text-red-700' }
+                  : { label: 'Активно', tone: 'bg-emerald-50 text-emerald-700' };
               const color = groupColor(group.id);
 
               return (
@@ -417,14 +444,8 @@ function HallCard({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span
-                      className={
-                        template?.publishedAt
-                          ? 'rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700'
-                          : 'rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700'
-                      }
-                    >
-                      {template?.publishedAt ? 'Активно' : 'Черновик'}
+                    <span className={`rounded-full px-2 py-0.5 text-xs ${status.tone}`}>
+                      {status.label}
                     </span>
                     <Link
                       className="rounded-md border border-line px-2 py-1 text-xs text-muted hover:bg-canvas"

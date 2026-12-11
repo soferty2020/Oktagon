@@ -166,6 +166,33 @@ describe('SchedulingService', () => {
       );
     });
 
+    it('публикация сразу создаёт занятия квартала (#245)', async () => {
+      jest.useFakeTimers({ now: new Date('2025-12-25T00:00:00.000Z') });
+
+      try {
+        await service.publishTemplate('admin-1', 'template-1');
+      } finally {
+        jest.useRealTimers();
+      }
+
+      expect(repository.createSessions).toHaveBeenCalledTimes(1);
+      const created = repository.createSessions.mock.calls[0]?.[0] ?? [];
+      expect(created.length).toBeGreaterThan(0);
+      expect(created.every((item) => item.scheduleTemplateId === 'template-1')).toBe(true);
+      expect(audit.recordSafely).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'schedule.sessions_generated' }),
+      );
+    });
+
+    it('сбой создания занятий не отменяет публикацию', async () => {
+      repository.createSessions.mockRejectedValueOnce(new Error('db down'));
+
+      await expect(service.publishTemplate('admin-1', 'template-1')).resolves.toMatchObject({
+        id: 'template-1',
+      });
+      expect(repository.publishTemplate).toHaveBeenCalled();
+    });
+
     it('не публикует пустой шаблон', async () => {
       repository.findTemplate.mockResolvedValue({ ...template, slots: [] });
 
