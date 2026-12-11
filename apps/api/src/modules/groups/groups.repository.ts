@@ -104,10 +104,15 @@ export abstract class GroupsRepository {
    * отсутствие на занятии, которого не было в его расписании.
    */
   abstract listRosterAsOf(groupId: string, at: Date): Promise<RosterEntryRecord[]>;
+  /**
+   * Зачисляет спортсмена. Если у группы есть зал, он становится основным залом
+   * спортсмена (ADR-0016, #247) — в той же транзакции.
+   */
   abstract addMember(input: {
     groupId: string;
     athleteId: string;
     joinedAt: Date;
+    hallId: string | null;
   }): Promise<GroupMemberRecord>;
   /** Действующее членство спортсмена (в любой группе). */
   abstract findActiveMembership(athleteId: string): Promise<ActiveMembershipRecord | null>;
@@ -350,18 +355,31 @@ export class PrismaGroupsRepository extends GroupsRepository {
     groupId: string;
     athleteId: string;
     joinedAt: Date;
+    hallId: string | null;
   }): Promise<GroupMemberRecord> {
-    const membership = await this.prisma.db.groupMembership.create({
-      data: {
-        groupId: input.groupId,
-        athleteId: input.athleteId,
-        joinedAt: input.joinedAt,
-        state: MembershipState.ACTIVE,
-      },
-      select: {
-        joinedAt: true,
-        athlete: { select: { id: true, firstName: true, lastName: true, status: true } },
-      },
+    const membership = await this.prisma.db.$transaction(async (tx) => {
+      const created = await tx.groupMembership.create({
+        data: {
+          groupId: input.groupId,
+          athleteId: input.athleteId,
+          joinedAt: input.joinedAt,
+          state: MembershipState.ACTIVE,
+        },
+        select: {
+          joinedAt: true,
+          athlete: { select: { id: true, firstName: true, lastName: true, status: true } },
+        },
+      });
+      // Основной зал спортсмена — зал его группы (ADR-0016). Раньше он
+      // заполнялся только вручную в карточке, и у спортсменов, добавленных
+      // через группу, зал оставался пустым (#247).
+      if (input.hallId) {
+        await tx.athlete.update({
+          where: { id: input.athleteId },
+          data: { hallId: input.hallId },
+        });
+      }
+      return created;
     });
 
     return {
