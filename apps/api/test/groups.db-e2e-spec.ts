@@ -201,6 +201,33 @@ describe('Groups (db e2e, требуется PostgreSQL)', () => {
     });
   });
 
+  it('зал группы становится основным залом спортсмена (#247)', async () => {
+    const stamp = Date.now();
+    const firstHall = await newHall(`Зал J1 ${stamp}`);
+    const secondHall = await newHall(`Зал J2 ${stamp}`);
+    const first = await groups.create({ name: `Группа J1 ${stamp}`, hallId: firstHall });
+    const second = await groups.create({ name: `Группа J2 ${stamp}`, hallId: secondHall });
+    const noHall = await groups.create({ name: `Группа J3 ${stamp}` });
+    created.groupIds.push(first.id, second.id, noHall.id);
+    const athleteId = await newAthlete(`Участник J ${stamp}`);
+
+    const hallOf = async () =>
+      (await prisma.db.athlete.findUniqueOrThrow({ where: { id: athleteId } })).hallId;
+
+    await groups.addMember(adminId, first.id, { athleteId });
+    expect(await hallOf()).toBe(firstHall);
+
+    // Переход в группу другого зала переносит и основной зал.
+    await groups.endMembership(adminId, first.id, athleteId);
+    await groups.addMember(adminId, second.id, { athleteId });
+    expect(await hallOf()).toBe(secondHall);
+
+    // Группа без зала не стирает уже известный зал.
+    await groups.endMembership(adminId, second.id, athleteId);
+    await groups.addMember(adminId, noHall.id, { athleteId });
+    expect(await hallOf()).toBe(secondHall);
+  });
+
   it('отдает действующую группу спортсмена', async () => {
     const stamp = Date.now();
     const group = await groups.create({ name: `Группа H ${stamp}` });

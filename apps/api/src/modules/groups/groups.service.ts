@@ -261,6 +261,7 @@ export class GroupsService {
       groupId,
       athleteId: input.athleteId,
       joinedAt: input.joinedAt ? new Date(input.joinedAt) : new Date(),
+      hallId: group.hallId,
     });
 
     await this.audit.recordSafely({

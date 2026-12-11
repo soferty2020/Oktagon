@@ -191,7 +191,8 @@ describe('GroupsService', () => {
       await service.addMember('admin-1', 'group-1', { athleteId: 'athlete-1' });
 
       expect(repository.addMember).toHaveBeenCalledWith(
-        expect.objectContaining({ groupId: 'group-1', athleteId: 'athlete-1' }),
+        // Зал группы становится основным залом спортсмена (#247).
+        expect.objectContaining({ groupId: 'group-1', athleteId: 'athlete-1', hallId: 'hall-1' }),
       );
       expect(audit.recordSafely).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'group.membership_added' }),

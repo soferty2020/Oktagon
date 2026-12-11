@@ -182,6 +182,21 @@ export async function updateAthleteAction(
   // Ошибку привязки не прячем: карточка уже сохранена, и об этом нужно сказать.
   if (!state.error && groupId !== currentGroupId) {
     if (groupId) {
+      // Переход из группы в группу: сначала завершаем текущее членство. Без
+      // этого API отвечал ACTIVE_MEMBERSHIP_EXISTS, и смена группы в карточке
+      // не работала (#247).
+      if (currentGroupId) {
+        const ended = await withSession((accessToken) =>
+          apiFetch(`/groups/${currentGroupId}/members/${athleteId}`, {
+            accessToken,
+            method: 'DELETE',
+          }),
+        );
+        if (ended.error) {
+          return { success: 'Карточка обновлена', error: `группа не изменена: ${ended.error}` };
+        }
+      }
+
       const assigned = await withSession((accessToken) =>
         apiFetch(`/groups/${groupId}/members`, {
           accessToken,
