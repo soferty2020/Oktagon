@@ -6,6 +6,7 @@ import 'app.dart';
 import 'core/api_client.dart';
 import 'core/refreshing_api_client.dart';
 import 'core/api_config.dart';
+import 'core/error_reporter.dart';
 import 'core/theme_controller.dart';
 import 'core/token_storage.dart';
 import 'session_controllers.dart';
@@ -35,6 +36,15 @@ void main() {
   final authController = AuthController(
     repository: AuthRepository(client: httpClient, storage: SecureTokenStorage()),
   );
+
+  // Мониторинг ошибок (#253, ADR-0026): необработанные ошибки уходят в раздел
+  // «Ошибки» админки. Клиент без продления сессии: отчёт принимается и без
+  // токена, а продление ради отчёта само могло бы упасть и дать новый отчёт.
+  ErrorReporter(
+    client: httpClient,
+    currentToken: () => authController.session?.accessToken,
+    release: ErrorReporter.releaseFromEnvironment(),
+  ).install();
 
   // Продление сессии: без него через 15 минут все экраны получали 401 и
   // показывали «не удалось загрузить» до перезапуска приложения.

@@ -1295,6 +1295,97 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/client-errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Сообщить об ошибке клиента (админка, мобильное приложение)
+         * @description Мониторинг ошибок (#252, ADR-0026). Вход не обязателен: ошибка может
+         *     случиться до входа. Если передан действительный access-токен, отчёт
+         *     привязывается к пользователю; недействительный токен приёму не мешает.
+         *     Не больше 30 отчётов в минуту с IP. Длинные поля обрезаются, у `url`
+         *     отбрасываются query и hash, в `context` остаются только строки.
+         */
+        post: operations["reportClientError"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Группы ошибок
+         * @description Одинаковые ошибки объединены в группу по отпечатку (источник, класс,
+         *     нормализованное сообщение, место). Последние сверху. Только
+         *     суперадминистратор (ADR-0026).
+         */
+        get: operations["listErrorGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/errors/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Сводка ошибок за сутки */
+        get: operations["getErrorSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/errors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Группа ошибки с последними событиями
+         * @description Хранятся последние 50 событий группы; счётчик — за всё время.
+         */
+        get: operations["getErrorGroup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Сменить статус группы
+         * @description `RESOLVED` — исправлена: при повторе группа сама вернётся в `OPEN`
+         *     (регрессия). `IGNORED` — известна и неважна: счётчик растёт, статус не
+         *     меняется. Смена статуса пишется в журнал действий.
+         */
+        patch: operations["updateErrorGroup"];
+        trace?: never;
+    };
     "/settings/finance/debt-rules": {
         parameters: {
             query?: never;
@@ -3154,6 +3245,88 @@ export interface components {
             requestId: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        /** @enum {string} */
+        ErrorSource: "API" | "ADMIN" | "MOBILE";
+        /** @enum {string} */
+        ErrorGroupStatus: "OPEN" | "RESOLVED" | "IGNORED";
+        ClientErrorReport: {
+            /** @enum {string} */
+            source: "ADMIN" | "MOBILE";
+            /** @description Класс ошибки, например `TypeError` */
+            name?: string;
+            message: string;
+            stack?: string;
+            /** @description Страница или экран; query и hash отбрасываются */
+            url?: string;
+            release?: string;
+            platform?: string;
+            /** @description Короткие метки (digest, screen); только строки, до 20 ключей */
+            context?: {
+                [key: string]: string;
+            };
+        };
+        ErrorGroup: {
+            /** Format: uuid */
+            id: string;
+            source: components["schemas"]["ErrorSource"];
+            status: components["schemas"]["ErrorGroupStatus"];
+            name: string;
+            /** @description Сообщение последнего появления */
+            message: string;
+            /** @description Метод и шаблон маршрута API или путь страницы клиента */
+            location: string | null;
+            /** @description Сколько раз ошибка случилась за всё время */
+            occurrences: number;
+            /** Format: date-time */
+            firstSeenAt: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            lastRelease: string | null;
+            /** Format: date-time */
+            resolvedAt: string | null;
+        };
+        ErrorEvent: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+            message: string;
+            stack: string | null;
+            method: string | null;
+            /** @description Путь без query */
+            path: string | null;
+            httpStatus: number | null;
+            requestId: string | null;
+            release: string | null;
+            platform: string | null;
+            userAgent: string | null;
+            user: {
+                /** Format: uuid */
+                id: string;
+                email: string;
+                firstName: string;
+                lastName: string;
+            } | null;
+            context: {
+                [key: string]: string;
+            } | null;
+        };
+        ErrorGroupDetails: components["schemas"]["ErrorGroup"] & {
+            events: components["schemas"]["ErrorEvent"][];
+        };
+        ErrorGroupPage: {
+            items: components["schemas"]["ErrorGroup"][];
+            nextCursor: string | null;
+            total: number;
+        };
+        ErrorSummary: {
+            open: number;
+            openLast24h: number;
+            eventsLast24h: number;
+        };
+        UpdateErrorGroupRequest: {
+            status: components["schemas"]["ErrorGroupStatus"];
         };
         AuditRecordPage: {
             items: components["schemas"]["AuditRecordView"][];
@@ -7039,6 +7212,174 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+        };
+    };
+    reportClientError: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientErrorReport"];
+            };
+        };
+        responses: {
+            /** @description Отчёт принят */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ok: boolean;
+                    };
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    listErrorGroups: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ErrorGroupStatus"];
+                source?: components["schemas"]["ErrorSource"];
+                /** @description Поиск по классу, сообщению и месту */
+                q?: string;
+                limit?: number;
+                /** @description Идентификатор последней группы предыдущей страницы */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Страница групп и курсор следующей */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorGroupPage"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthenticated"];
+            /** @description Не суперадминистратор (`FORBIDDEN`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getErrorSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Открытые группы и события за последние 24 часа */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorSummary"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            /** @description Не суперадминистратор (`FORBIDDEN`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getErrorGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Группа и события, новые сверху */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorGroupDetails"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            /** @description Не суперадминистратор (`FORBIDDEN`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateErrorGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateErrorGroupRequest"];
+            };
+        };
+        responses: {
+            /** @description Группа с новым статусом */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorGroup"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthenticated"];
+            /** @description Не суперадминистратор (`FORBIDDEN`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     getDebtRules: {

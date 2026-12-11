@@ -9,6 +9,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { NodeEnv, resolveCorsOrigins, type AppEnvironment } from '@octagon/config';
 
 import { AppModule } from './app.module';
+import { ErrorMonitoringService } from './modules/error-monitoring';
 import { buildOpenApiDocument } from './openapi';
 import { ApiExceptionFilter, SecurityHeadersMiddleware } from './shared';
 
@@ -62,7 +63,9 @@ async function bootstrap(): Promise<void> {
       transformOptions: { enableImplicitConversion: false },
     }),
   );
-  app.useGlobalFilters(new ApiExceptionFilter());
+  // Фильтр создаётся вне DI, поэтому мониторинг ошибок (#252, ADR-0026)
+  // передаётся ему явно: 5xx записываются в раздел «Ошибки» админки.
+  app.useGlobalFilters(new ApiExceptionFilter(app.get(ErrorMonitoringService)));
   // Интерсепторы зарегистрированы в AppModule через APP_INTERCEPTOR: контексту
   // запроса нужен DI. Порядок — requestId, затем контекст аудита.
   //

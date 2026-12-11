@@ -47,6 +47,10 @@ const STATUS: Record<string, { label: string; tone: Tone }> = {
   ABSENT: { label: 'Не был', tone: 'danger' },
   EXCUSED: { label: 'Уважительная', tone: 'warning' },
   UNMARKED: { label: 'Не отмечено', tone: 'muted' },
+  // Группа ошибок (#252)
+  OPEN: { label: 'Открыта', tone: 'danger' },
+  RESOLVED: { label: 'Решена', tone: 'success' },
+  IGNORED: { label: 'Игнорируется', tone: 'muted' },
 };
 
 /** Подпись статуса без оформления: для строк, где бейдж не помещается. */

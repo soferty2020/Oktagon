@@ -107,6 +107,7 @@ const ACTIONS: Record<string, string> = {
   'settings.club_updated': 'Профиль клуба изменён',
   'settings.debt_rules_updated': 'Правила задолженности изменены',
   'settings.club_viewed': 'Профиль клуба просмотрен',
+  'error_group.status_changed': 'Статус ошибки изменён',
 };
 
 const ENTITIES: Record<string, string> = {
@@ -136,6 +137,7 @@ const ENTITIES: Record<string, string> = {
   Conversation: 'Диалог',
   Message: 'Сообщение',
   ClubProfile: 'Профиль клуба',
+  ErrorGroup: 'Ошибка',
   DebtRule: 'Правила задолженности',
 };
 

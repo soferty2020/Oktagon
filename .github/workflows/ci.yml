@@ -367,8 +367,11 @@ jobs:
           # GitHub Actions запускает bash с -e: пайп с ошибкой завершил бы шаг до
           # вывода причины, поэтому ошибку ловим вручную.
           set +e
+          # Версия из pubspec уходит в отчёты об ошибках (ADR-0026).
+          app_version=$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')
           flutter build apk --release \
-            --dart-define=API_BASE_URL=https://api.octagon-karate.online/api/v1 2>&1 | tee /tmp/apk-build.log
+            --dart-define=API_BASE_URL=https://api.octagon-karate.online/api/v1 \
+            --dart-define=APP_VERSION="${app_version}" 2>&1 | tee /tmp/apk-build.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             reason=$(grep -m1 -A8 -iE 'what went wrong|FAILURE:|keystore|Exception' /tmp/apk-build.log | tr '\n' ' ' | cut -c1-700)

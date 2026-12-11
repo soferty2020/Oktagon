@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { ErrorReporter } from '@/components/error-reporter';
 import { getThemePreference } from '@/lib/server/theme';
 import { themeAttribute } from '@/lib/theme';
 
@@ -20,7 +21,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="ru" data-theme={theme}>
-      <body className="bg-canvas text-ink antialiased">{children}</body>
+      <body className="bg-canvas text-ink antialiased">
+        {/* Необработанные ошибки браузера уходят в мониторинг (#252, ADR-0026). */}
+        <ErrorReporter />
+        {children}
+      </body>
     </html>
   );
 }

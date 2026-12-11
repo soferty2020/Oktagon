@@ -27,6 +27,7 @@ REST JSON API, versioned prefix: `/api/v1`.
 - /conversations (доступ по участию, не по правам: BR-012); /conversations/contacts — тренеры, которым можно написать лично (#195)
 - /messages
 - /analytics
+- /client-errors (публичный приём ошибок админки и приложения) и /errors (группы ошибок, только SUPERADMIN) — мониторинг ошибок, ADR-0026
 
 ## Реестр спортсменов: фильтры, сортировка, пагинация
 

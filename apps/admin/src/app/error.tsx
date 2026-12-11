@@ -1,5 +1,9 @@
 'use client';
 
+import { useEffect } from 'react';
+
+import { reportClientError } from '@/components/error-reporter';
+
 /**
  * Обработчик ошибок рендера.
  *
@@ -14,6 +18,15 @@ export default function ErrorPage({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  // Ошибка с digest пришла с сервера: её уже записал `instrumentation.ts` с
+  // настоящим текстом, а в браузере от неё только заглушка. Шлём только
+  // ошибки, случившиеся в браузере (#252).
+  useEffect(() => {
+    if (!error.digest) {
+      reportClientError(error);
+    }
+  }, [error]);
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas p-6">
       <div className="flex w-full max-w-md flex-col gap-4 rounded-card bg-surface p-8 shadow-sm">

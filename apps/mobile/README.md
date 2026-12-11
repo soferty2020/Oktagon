@@ -57,7 +57,7 @@ $env:ANDROID_USER_HOME = "$PWD\.tools\android-home"
 $env:GRADLE_USER_HOME  = "$PWD\.tools\gradle-home"
 
 # Release: только https-адрес, иначе приложение при запуске падает с ошибкой конфигурации
-flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com/api/v1
+flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com/api/v1 --dart-define=APP_VERSION=0.1.0-rc.1+1
 
 # Проверка на телефоне с локальным API по http: debug-сборка, IP машины в локальной сети
 flutter build apk --debug --dart-define=API_BASE_URL=http://192.168.54.45:3000/api/v1
