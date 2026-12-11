@@ -874,8 +874,10 @@ export interface paths {
         put?: never;
         /**
          * Опубликовать расписание
-         * @description Публикация фиксирует шаблон: после нее слоты не меняются. Пустое
-         *     расписание опубликовать нельзя (`SCHEDULE_TEMPLATE_EMPTY`).
+         * @description Публикация фиксирует шаблон и сразу создает занятия квартала на будущие
+         *     даты, как `POST /schedule-templates/{id}/generate` без пересоздания
+         *     (ADR-0025). Пустое расписание опубликовать нельзя
+         *     (`SCHEDULE_TEMPLATE_EMPTY`).
          */
         post: operations["publishScheduleTemplate"];
         delete?: never;

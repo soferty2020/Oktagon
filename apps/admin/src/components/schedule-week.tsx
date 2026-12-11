@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
 import { clubDate, clubTime } from '@/lib/schedule/calendar';
+import { calendarRows } from '@/lib/schedule/rows';
 
 export interface CalendarEvent {
   id: string;
@@ -123,7 +124,8 @@ export function ScheduleWeek({
     return map;
   }, [events]);
 
-  const hallList = halls.length > 0 ? halls : [{ id: 'none', name: 'Без зала' }];
+  // Занятия без зала или в выключенном зале не теряются: для них своя строка.
+  const hallList = useMemo(() => calendarRows(halls, events), [halls, events]);
 
   const selectedEvents = events
     .filter((event) => clubDate(event.startsAt) === selected)

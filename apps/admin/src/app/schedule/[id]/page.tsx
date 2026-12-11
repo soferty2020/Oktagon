@@ -124,13 +124,19 @@ export default async function ScheduleTemplatePage({
 
   const data = template.data;
   const isPublished = data.publishedAt !== null;
-// Сколько занятий реально создано из шаблона: «опубликовано» ≠ «занятия есть».
+  // Сколько занятий реально создано из шаблона: «опубликовано» ≠ «занятия есть».
   // Владелец видел опубликованное расписание и пустой календарь у родителя (#159).
-  const sessionsResult = await apiFetch<{ id: string }[]>(
+  // Считаются только действующие занятия из шаблона: разовое отменённое занятие
+  // раньше давало «Создано: 1» и прятало предупреждение (#245).
+  const sessionsResult = await apiFetch<{ id: string; status: string; fromTemplate: boolean }[]>(
     `/training-sessions?groupId=${data.groupId}&from=${data.validFrom}&to=${data.validTo}`,
     { accessToken },
   );
-  const createdSessions = sessionsResult.ok ? sessionsResult.data.length : null;
+  const createdSessions = sessionsResult.ok
+    ? sessionsResult.data.filter(
+        (session) => session.fromTemplate && session.status !== 'CANCELLED',
+      ).length
+    : null;
   const sortedSlots = [...data.slots].sort(
     (a, b) =>
       WEEKDAY_ORDER.indexOf(a.weekday) - WEEKDAY_ORDER.indexOf(b.weekday) ||
@@ -238,7 +244,8 @@ export default async function ScheduleTemplatePage({
         <section className="mt-6 rounded-card border border-line bg-surface p-5">
           <h2 className="text-sm font-semibold text-ink">Занятия квартала</h2>
           <p className="mt-1 text-xs text-muted">
-            Занятия создаются только на будущие даты. Повторный запуск дублей не создаст.
+            Публикация сразу создаёт занятия квартала на будущие даты. Кнопка ниже нужна,
+            чтобы досоздать или пересоздать их; повторный запуск дублей не создаст.
           </p>
 
           {/* «Опубликовано» и «занятия есть» — разные вещи (#159). */}
@@ -247,11 +254,12 @@ export default async function ScheduleTemplatePage({
               <span className="text-red-700">Не удалось проверить созданные занятия.</span>
             ) : createdSessions === 0 ? (
               <span className="font-medium text-amber-700">
-                Занятий ещё нет: расписание опубликовано, но на квартал ничего не создано.
-                Запустите «Создать занятия из расписания».
+                {isPublished
+                  ? 'Занятий из расписания нет: календарь и родители его не видят. Запустите «Создать занятия из расписания».'
+                  : 'Занятий ещё нет: они появятся после публикации.'}
               </span>
             ) : (
-              <span className="text-muted">Создано занятий в квартале: {createdSessions}.</span>
+              <span className="text-muted">Занятий из расписания в квартале: {createdSessions}.</span>
             )}
           </p>
 
@@ -265,7 +273,7 @@ export default async function ScheduleTemplatePage({
                   disabled={sortedSlots.length === 0}
                   className="rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
                 >
-                  Опубликовать расписание
+                  Опубликовать и создать занятия
                 </button>
               </form>
             ) : null}
