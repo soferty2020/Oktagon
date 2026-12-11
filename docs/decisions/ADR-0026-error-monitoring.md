@@ -23,7 +23,9 @@
   - админка: ошибки браузера (`window.onerror`, `unhandledrejection`,
     `error.tsx`, `global-error.tsx`) через свой прокси и серверные ошибки Next
     (`instrumentation.onRequestError`) напрямую в API;
-  - мобильное приложение — отдельной задачей (#253).
+  - мобильное приложение (#253): `FlutterError.onError` и
+    `PlatformDispatcher.instance.onError` через `ErrorReporter` с тем же
+    ограничением повторов, что и в админке.
 
 ### Что не хранится
 
