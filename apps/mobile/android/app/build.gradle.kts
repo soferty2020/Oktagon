@@ -58,6 +58,12 @@ android {
                 // Ключ лежит в android/ — рядом с key.properties, а не в app/.
                 storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
                 storePassword = keystoreProperties["storePassword"] as String
+                // Схемы подписи явно: с AGP 8 v1 выключен по умолчанию, а часть
+                // прошивок (MIUI/HyperOS на старых Android) отказывается ставить
+                // APK только с v2 — «Недействительный формат» (#233).
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
