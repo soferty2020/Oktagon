@@ -5,6 +5,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { MailService, type MailMessage } from '../src/modules/mail';
 import { PasswordService } from '../src/modules/auth/password.service';
+import { RefreshTokenService } from '../src/modules/auth/refresh-token.service';
 import { PrismaService } from '../src/prisma';
 import { ApiExceptionFilter } from '../src/shared';
 
@@ -16,6 +17,7 @@ describe('Восстановление пароля (db e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let userId: string;
+  let refreshTokens: RefreshTokenService;
   const sent: MailMessage[] = [];
 
   const stamp = Date.now();
@@ -62,6 +64,7 @@ describe('Восстановление пароля (db e2e)', () => {
     await app.init();
 
     prisma = moduleRef.get(PrismaService);
+    refreshTokens = moduleRef.get(RefreshTokenService);
     const user = await prisma.db.user.create({
       data: {
         email,
@@ -92,11 +95,10 @@ describe('Восстановление пароля (db e2e)', () => {
   });
 
   it('ссылка из письма меняет пароль один раз и завершает прежние сессии', async () => {
-    const login = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email, password: oldPassword })
-      .expect(200);
-    const oldRefresh = login.body.refreshToken as string;
+    // Сессия выпускается напрямую, а не через /auth/login: лимит входов по IP
+    // общий для всех db-e2e наборов (127.0.0.1), лишние входы здесь
+    // отнимали бы его у соседних наборов.
+    const oldRefresh = (await refreshTokens.issue(userId)).token;
 
     await request(app.getHttpServer())
       .post('/api/v1/auth/password/forgot')
@@ -123,19 +125,14 @@ describe('Восстановление пароля (db e2e)', () => {
       .expect(400);
     expect(again.body.code).toBe('PASSWORD_RESET_INVALID');
 
-    // Старый пароль и старая сессия больше не действуют, новый пароль — да.
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email, password: oldPassword })
-      .expect(401);
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/refresh')
-      .send({ refreshToken: oldRefresh })
-      .expect(401);
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email, password: newPassword })
-      .expect(200);
+    // Старая сессия отозвана, в БД — хеш нового пароля, старый не подходит.
+    const active = await prisma.db.refreshToken.count({ where: { userId, revokedAt: null } });
+    expect(active).toBe(0);
+    await expect(refreshTokens.rotate(oldRefresh)).rejects.toThrow();
+    const { passwordHash } = await prisma.db.user.findUniqueOrThrow({ where: { id: userId } });
+    const passwords = new PasswordService();
+    await expect(passwords.verify(newPassword, passwordHash)).resolves.toBe(true);
+    await expect(passwords.verify(oldPassword, passwordHash)).resolves.toBe(false);
   });
 
   it('новый запрос гасит прежнюю ссылку, истёкшая ссылка не работает', async () => {
