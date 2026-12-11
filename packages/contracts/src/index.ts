@@ -24,3 +24,4 @@ export * from './chat';
 export * from './settings';
 export * from './debt-rules';
 export * from './payment-status';
+export * from './error-monitoring';

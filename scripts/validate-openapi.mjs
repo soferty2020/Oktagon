@@ -198,6 +198,11 @@ const expectedRoutes = [
   ['delete', '/trainers/{id}/account'],
   ['post', '/auth/password/forgot'],
   ['post', '/auth/password/reset'],
+  ['post', '/client-errors'],
+  ['get', '/errors'],
+  ['get', '/errors/summary'],
+  ['get', '/errors/{id}'],
+  ['patch', '/errors/{id}'],
 ];
 
 for (const [method, route] of expectedRoutes) {

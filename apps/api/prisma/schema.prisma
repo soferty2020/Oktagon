@@ -1405,3 +1405,71 @@ model AthleteLinkCode {
   @@index([athleteId])
   @@map("athlete_link_codes")
 }
+// ---------------------------------------------------------------------------
+// Мониторинг ошибок (#252, ADR-0026)
+// ---------------------------------------------------------------------------
+
+enum ErrorSource {
+  API
+  ADMIN
+  MOBILE
+}
+
+enum ErrorGroupStatus {
+  OPEN
+  RESOLVED
+  IGNORED
+}
+
+/// Группа одинаковых ошибок: отпечаток = источник + класс + нормализованное
+/// сообщение + место. Счётчик и даты — за всё время, события хранятся последние.
+model ErrorGroup {
+  id          String           @id @default(uuid()) @db.Uuid
+  fingerprint String           @unique @db.VarChar(64)
+  source      ErrorSource
+  status      ErrorGroupStatus @default(OPEN)
+  name        String           @db.VarChar(200)
+  message     String           @db.VarChar(2000)
+  location    String?          @db.VarChar(500)
+  occurrences Int              @default(1)
+  firstSeenAt DateTime         @default(now()) @map("first_seen_at")
+  lastSeenAt  DateTime         @default(now()) @map("last_seen_at")
+  lastRelease String?          @map("last_release") @db.VarChar(100)
+  resolvedAt  DateTime?        @map("resolved_at")
+  /// Кто сменил статус. Без связи с users: журнал ошибок не должен зависеть от
+  /// судьбы аккаунта, а «кто» пишется ещё и в аудит.
+  resolvedById String?         @map("resolved_by_id") @db.Uuid
+  /// Когда последний раз ушло оповещение: не чаще раза в 10 минут на группу.
+  alertedAt   DateTime?        @map("alerted_at")
+
+  events ErrorEvent[]
+
+  @@index([status, lastSeenAt])
+  @@index([source, lastSeenAt])
+  @@index([lastSeenAt])
+  @@map("error_groups")
+}
+
+/// Одно появление ошибки. Тело запроса и query не хранятся (ПДн, токены).
+model ErrorEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  groupId     String   @map("group_id") @db.Uuid
+  occurredAt  DateTime @default(now()) @map("occurred_at")
+  message     String   @db.VarChar(2000)
+  stack       String?
+  method      String?  @db.VarChar(10)
+  path        String?  @db.VarChar(500)
+  httpStatus  Int?     @map("http_status")
+  requestId   String?  @map("request_id") @db.VarChar(100)
+  /// Пользователь, у которого случилась ошибка. Без связи: см. ErrorGroup.resolvedById.
+  userId      String?  @map("user_id") @db.Uuid
+  release     String?  @db.VarChar(100)
+  platform    String?  @db.VarChar(100)
+  userAgent   String?  @map("user_agent") @db.VarChar(500)
+  contextJson Json?    @map("context_json")
+
+  group ErrorGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, occurredAt])
+  @@map("error_events")
+}

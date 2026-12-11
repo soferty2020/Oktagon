@@ -44,7 +44,8 @@ Security review проведен на коммите `6521694` (эпик J). Н�
 | Согласие на обработку ПДн в заявке | `consent` обязателен в `CreateTrialRequestDto`; дата и редакция пишутся в заявку | `trial-requests.service.spec.ts` |
 | Удаление ПДн | `POST /athletes/:id/erase` — обезличивание, история остаётся | `athletes.service.spec.ts` |
 | Блокировка аккаунта | `PATCH /users/:id/status`, отзыв всех refresh-токенов | `identity.service.spec.ts` |
-| Ретенция | `infra/scripts/octagon-retention.sh`: аудит 365 дней, финальные заявки 180 | cron 1-го числа |
+| Мониторинг ошибок без ПДн из запроса | тело и query не сохраняются, у URL клиента отбрасываются query и hash, контекст — только короткие строки; приём `POST /client-errors` с лимитом 30/мин с IP; раздел только SUPERADMIN (ADR-0026) | `error-fingerprint.spec.ts`, `error-monitoring.service.spec.ts`, `error-monitoring.db-e2e-spec.ts` |
+| Ретенция | `infra/scripts/octagon-retention.sh`: аудит 365 дней, финальные заявки 180, закрытые группы ошибок 90 | cron 1-го числа |
 
 **Найдено и исправлено при проверке:**
 

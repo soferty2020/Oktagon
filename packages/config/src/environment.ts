@@ -59,6 +59,12 @@ export interface AppEnvironment {
    */
   PUBLIC_ADMIN_URL?: string;
   /**
+   * Кому писать о новых и вернувшихся ошибках (#252, ADR-0026): адреса через
+   * запятую. Пусто — оповещений нет, ошибки только копятся в разделе «Ошибки».
+   * Письма уходят через тот же SMTP, что и сброс пароля.
+   */
+  ERROR_ALERT_EMAILS: string[];
+  /**
    * Каталог загруженных файлов (фотографии новостей, #70).
    *
    * В контейнере — том `/data/uploads`; локально — `./uploads`.
@@ -244,6 +250,10 @@ export function loadEnvironment(raw: RawEnvironment = process.env): AppEnvironme
     SMTP_URL: optionalString(raw.SMTP_URL),
     MAIL_FROM: optionalString(raw.MAIL_FROM),
     PUBLIC_ADMIN_URL: optionalString(raw.PUBLIC_ADMIN_URL)?.replace(/\/+$/, ''),
+    ERROR_ALERT_EMAILS: (raw.ERROR_ALERT_EMAILS ?? '')
+      .split(',')
+      .map((email) => email.trim())
+      .filter((email) => email.length > 0),
     API_DOCS_ENABLED: parseBoolean(
       raw.API_DOCS_ENABLED,
       nodeEnvRaw !== NodeEnv.PRODUCTION,

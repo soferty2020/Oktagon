@@ -28,6 +28,8 @@ const NAVIGATION: readonly {
   label: string;
   icon: IconName;
   requiredPermissions?: readonly string[];
+  /** Только суперадминистратор: по роли, а не по праву (как журнал действий). */
+  superadminOnly?: boolean;
 }[] = [
   { href: '/', label: 'Обзор', icon: 'home' },
   { href: '/athletes', label: 'Спортсмены', icon: 'athletes' },
@@ -86,6 +88,9 @@ const NAVIGATION: readonly {
   // доступна только участникам, и решает это backend (ADR-0011).
   { href: '/chats', label: 'Чаты', icon: 'chats', requiredPermissions: ['chat.use'] },
   { href: '/users', label: 'Пользователи', icon: 'users' },
+  // Ошибки API, админки и приложения (#252, ADR-0026): стеки и пользователи в
+  // событиях — техническая информация, поэтому только суперадминистратор.
+  { href: '/errors', label: 'Ошибки', icon: 'alert', superadminOnly: true },
   // Настройки: хаб со ссылками на существующие разделы и, позже, собственные
   // экраны (docs/26-admin-settings.md). Показывается тем, кому есть что там
   // делать: управление филиалами, сотрудниками или правами. Аудит и финансовые
@@ -116,8 +121,9 @@ export async function AppShell({
   const themePreference = await getThemePreference();
   const navigation = NAVIGATION.filter(
     (item) =>
-      !item.requiredPermissions ||
-      item.requiredPermissions.some((code) => user.permissions.includes(code)),
+      (!item.superadminOnly || user.role === 'SUPERADMIN') &&
+      (!item.requiredPermissions ||
+        item.requiredPermissions.some((code) => user.permissions.includes(code))),
   );
 
   const displayName = `${user.firstName} ${user.lastName}`.trim() || user.email;

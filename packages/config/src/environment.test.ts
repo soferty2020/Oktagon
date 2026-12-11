@@ -162,6 +162,14 @@ describe('resolveCorsOrigins', () => {
       );
     });
 
+    it('ERROR_ALERT_EMAILS: список адресов через запятую, по умолчанию пусто', () => {
+      expect(loadEnvironment(validEnv).ERROR_ALERT_EMAILS).toEqual([]);
+      expect(
+        loadEnvironment({ ...validEnv, ERROR_ALERT_EMAILS: ' a@example.com, ,b@example.com ' })
+          .ERROR_ALERT_EMAILS,
+      ).toEqual(['a@example.com', 'b@example.com']);
+    });
+
     it('убирает завершающий слеш у PUBLIC_ADMIN_URL', () => {
       const env = loadEnvironment({
         ...validEnv,

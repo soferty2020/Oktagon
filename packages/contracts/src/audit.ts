@@ -154,6 +154,9 @@ export const AuditAction = {
   SETTINGS_CLUB_UPDATED: 'settings.club_updated',
   SETTINGS_DEBT_RULES_UPDATED: 'settings.debt_rules_updated',
   SETTINGS_CLUB_VIEWED: 'settings.club_viewed',
+
+  // Мониторинг ошибок (#252, ADR-0026): разбор ошибок — тоже действие администратора
+  ERROR_GROUP_STATUS_CHANGED: 'error_group.status_changed',
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
 
@@ -195,6 +198,7 @@ export const AuditEntityType = {
   MESSAGE: 'Message',
   CLUB_PROFILE: 'ClubProfile',
   DEBT_RULE: 'DebtRule',
+  ERROR_GROUP: 'ErrorGroup',
 } as const;
 export type AuditEntityType = (typeof AuditEntityType)[keyof typeof AuditEntityType];
 

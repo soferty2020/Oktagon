@@ -32,6 +32,8 @@ tags:
     description: Текущий пользователь и связанные спортсмены
   - name: users
     description: Пользователи, приглашения и индивидуальные права
+  - name: errors
+    description: Мониторинг ошибок API и клиентов (ADR-0026)
 
 paths:
   /health:
@@ -3041,6 +3043,185 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
+
+  /client-errors:
+    post:
+      tags: [errors]
+      summary: Сообщить об ошибке клиента (админка, мобильное приложение)
+      description: |
+        Мониторинг ошибок (#252, ADR-0026). Вход не обязателен: ошибка может
+        случиться до входа. Если передан действительный access-токен, отчёт
+        привязывается к пользователю; недействительный токен приёму не мешает.
+        Не больше 30 отчётов в минуту с IP. Длинные поля обрезаются, у `url`
+        отбрасываются query и hash, в `context` остаются только строки.
+      security: []
+      operationId: reportClientError
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientErrorReport'
+      responses:
+        '202':
+          description: Отчёт принят
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /errors:
+    get:
+      tags: [errors]
+      summary: Группы ошибок
+      description: |
+        Одинаковые ошибки объединены в группу по отпечатку (источник, класс,
+        нормализованное сообщение, место). Последние сверху. Только
+        суперадминистратор (ADR-0026).
+      operationId: listErrorGroups
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ErrorGroupStatus'
+        - name: source
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ErrorSource'
+        - name: q
+          in: query
+          required: false
+          description: Поиск по классу, сообщению и месту
+          schema:
+            type: string
+            maxLength: 200
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: cursor
+          in: query
+          required: false
+          description: Идентификатор последней группы предыдущей страницы
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Страница групп и курсор следующей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorGroupPage'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Не суперадминистратор (`FORBIDDEN`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /errors/summary:
+    get:
+      tags: [errors]
+      summary: Сводка ошибок за сутки
+      operationId: getErrorSummary
+      responses:
+        '200':
+          description: Открытые группы и события за последние 24 часа
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSummary'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Не суперадминистратор (`FORBIDDEN`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /errors/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [errors]
+      summary: Группа ошибки с последними событиями
+      description: Хранятся последние 50 событий группы; счётчик — за всё время.
+      operationId: getErrorGroup
+      responses:
+        '200':
+          description: Группа и события, новые сверху
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorGroupDetails'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Не суперадминистратор (`FORBIDDEN`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [errors]
+      summary: Сменить статус группы
+      description: |
+        `RESOLVED` — исправлена: при повторе группа сама вернётся в `OPEN`
+        (регрессия). `IGNORED` — известна и неважна: счётчик растёт, статус не
+        меняется. Смена статуса пишется в журнал действий.
+      operationId: updateErrorGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateErrorGroupRequest'
+      responses:
+        '200':
+          description: Группа с новым статусом
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorGroup'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Не суперадминистратор (`FORBIDDEN`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /settings/finance/debt-rules:
     get:
@@ -6716,6 +6897,187 @@ components:
         createdAt:
           type: string
           format: date-time
+
+    ErrorSource:
+      type: string
+      enum: [API, ADMIN, MOBILE]
+
+    ErrorGroupStatus:
+      type: string
+      enum: [OPEN, RESOLVED, IGNORED]
+
+    ClientErrorReport:
+      type: object
+      required: [source, message]
+      properties:
+        source:
+          type: string
+          enum: [ADMIN, MOBILE]
+        name:
+          type: string
+          maxLength: 1000
+          description: Класс ошибки, например `TypeError`
+        message:
+          type: string
+          minLength: 1
+          maxLength: 10000
+        stack:
+          type: string
+          maxLength: 60000
+        url:
+          type: string
+          maxLength: 2000
+          description: Страница или экран; query и hash отбрасываются
+        release:
+          type: string
+          maxLength: 100
+        platform:
+          type: string
+          maxLength: 100
+        context:
+          type: object
+          description: Короткие метки (digest, screen); только строки, до 20 ключей
+          additionalProperties:
+            type: string
+
+    ErrorGroup:
+      type: object
+      required:
+        [id, source, status, name, message, location, occurrences, firstSeenAt, lastSeenAt, lastRelease, resolvedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        source:
+          $ref: '#/components/schemas/ErrorSource'
+        status:
+          $ref: '#/components/schemas/ErrorGroupStatus'
+        name:
+          type: string
+        message:
+          type: string
+          description: Сообщение последнего появления
+        location:
+          type: string
+          nullable: true
+          description: Метод и шаблон маршрута API или путь страницы клиента
+        occurrences:
+          type: integer
+          description: Сколько раз ошибка случилась за всё время
+        firstSeenAt:
+          type: string
+          format: date-time
+        lastSeenAt:
+          type: string
+          format: date-time
+        lastRelease:
+          type: string
+          nullable: true
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    ErrorEvent:
+      type: object
+      required:
+        [id, occurredAt, message, stack, method, path, httpStatus, requestId, release, platform, userAgent, user, context]
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurredAt:
+          type: string
+          format: date-time
+        message:
+          type: string
+        stack:
+          type: string
+          nullable: true
+        method:
+          type: string
+          nullable: true
+        path:
+          type: string
+          nullable: true
+          description: Путь без query
+        httpStatus:
+          type: integer
+          nullable: true
+        requestId:
+          type: string
+          nullable: true
+        release:
+          type: string
+          nullable: true
+        platform:
+          type: string
+          nullable: true
+        userAgent:
+          type: string
+          nullable: true
+        user:
+          type: object
+          nullable: true
+          required: [id, email, firstName, lastName]
+          properties:
+            id:
+              type: string
+              format: uuid
+            email:
+              type: string
+            firstName:
+              type: string
+            lastName:
+              type: string
+        context:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: string
+
+    ErrorGroupDetails:
+      allOf:
+        - $ref: '#/components/schemas/ErrorGroup'
+        - type: object
+          required: [events]
+          properties:
+            events:
+              type: array
+              items:
+                $ref: '#/components/schemas/ErrorEvent'
+
+    ErrorGroupPage:
+      type: object
+      required: [items, nextCursor, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorGroup'
+        nextCursor:
+          type: string
+          nullable: true
+        total:
+          type: integer
+
+    ErrorSummary:
+      type: object
+      required: [open, openLast24h, eventsLast24h]
+      properties:
+        open:
+          type: integer
+        openLast24h:
+          type: integer
+        eventsLast24h:
+          type: integer
+
+    UpdateErrorGroupRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/ErrorGroupStatus'
 
     AuditRecordPage:
       type: object
