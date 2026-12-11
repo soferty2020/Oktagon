@@ -235,7 +235,12 @@ export default async function SchedulePage({
 
       <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
         <ScheduleFilters
-          groups={groupList.map((group) => ({ id: group.id, name: group.name }))}
+          groups={groupList.map((group) => ({
+            id: group.id,
+            name: group.name,
+            hallId: group.hallId,
+            hallName: group.hallName,
+          }))}
           halls={hallList.map((hall) => ({ id: hall.id, name: hall.name }))}
           trainers={(trainers.ok ? trainers.data : []).map((trainer) => ({
             id: trainer.id,
