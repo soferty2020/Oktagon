@@ -1,11 +1,25 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Req } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { AuthSession, UserInvitePreview } from '@octagon/contracts';
 import type { Request } from 'express';
 
 import { clientIp } from '../../shared/client-ip';
 import { AuthService } from './auth.service';
-import { LoginDto, LogoutDto, RefreshDto, RegisterDto } from './auth.dto';
+import {
+  ForgotPasswordDto,
+  LoginDto,
+  LogoutDto,
+  RefreshDto,
+  RegisterDto,
+  ResetPasswordDto,
+} from './auth.dto';
+import { PasswordResetService } from './password-reset.service';
 import { AcceptInviteCodeDto, AcceptInviteDto } from './invite.dto';
 import { InviteService } from './invite.service';
 import { Public } from '../../shared/route-access';
@@ -18,14 +32,37 @@ import { Public } from '../../shared/route-access';
  */
 @ApiTags('auth')
 @Public(
-  'вход, регистрация, обновление и приглашения — до появления сессии; лимиты по IP и email в AuthService',
+  'вход, регистрация, обновление, приглашения и сброс пароля — до появления сессии; лимиты по IP и email в сервисах',
 )
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly invites: InviteService,
+    private readonly passwordReset: PasswordResetService,
   ) {}
+
+  /**
+   * Запрос ссылки сброса пароля (#240, ADR-0024).
+   *
+   * Всегда 204: ответ не говорит, есть ли аккаунт с таким адресом.
+   */
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Запрос ссылки для сброса пароля на email' })
+  @ApiNoContentResponse({ description: 'Если адрес зарегистрирован, письмо отправлено' })
+  forgotPassword(@Body() dto: ForgotPasswordDto, @Req() request: Request): Promise<void> {
+    return this.passwordReset.requestReset(dto.email, clientIp(request));
+  }
+
+  /** Новый пароль по ссылке из письма; все сессии пользователя отзываются. */
+  @Post('password/reset')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Установка нового пароля по ссылке из письма' })
+  @ApiNoContentResponse({ description: 'Пароль изменён, прежние сессии завершены' })
+  resetPassword(@Body() dto: ResetPasswordDto, @Req() request: Request): Promise<void> {
+    return this.passwordReset.resetPassword(dto.token, dto.password, clientIp(request));
+  }
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)

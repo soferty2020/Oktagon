@@ -69,3 +69,25 @@ export class RegisterDto {
   @MaxLength(32)
   phone?: string;
 }
+/** Запрос ссылки сброса пароля (#240). */
+export class ForgotPasswordDto {
+  @ApiProperty({ example: 'parent@example.com' })
+  @IsEmail({}, { message: 'email должен быть корректным адресом' })
+  @MaxLength(254)
+  email!: string;
+}
+
+/** Новый пароль по ссылке из письма (#240). */
+export class ResetPasswordDto {
+  @ApiProperty({ description: 'Токен из ссылки в письме' })
+  @IsString()
+  @MinLength(10)
+  @MaxLength(200)
+  token!: string;
+
+  @ApiProperty({ example: 'Correct-Horse-Battery', minLength: 8 })
+  @IsString()
+  @MinLength(8, { message: 'пароль должен быть не короче 8 символов' })
+  @MaxLength(128)
+  password!: string;
+}

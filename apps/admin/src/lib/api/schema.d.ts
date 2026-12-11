@@ -112,6 +112,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Запрос ссылки для сброса пароля
+         * @description Если адрес принадлежит активному пользователю, на него уходит письмо со
+         *     ссылкой `PUBLIC_ADMIN_URL/reset-password?token=…` (#240, ADR-0024).
+         *     Ответ всегда 204: он не сообщает, существует ли аккаунт. Не больше трёх
+         *     писем в час на адрес; сверх лимита письмо молча не отправляется.
+         */
+        post: operations["forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Новый пароль по ссылке из письма
+         * @description Токен одноразовый и действует `PASSWORD_RESET_TTL_MINUTES` (по умолчанию
+         *     60 минут). После смены пароля все refresh-токены пользователя отозваны.
+         *     Неизвестный, истекший и использованный токен дают один код
+         *     `PASSWORD_RESET_INVALID`.
+         */
+        post: operations["resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/accept-invite": {
         parameters: {
             query?: never;
@@ -2056,7 +2102,7 @@ export interface components {
          *     он расширяется по мере реализации модулей.
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "INVALID_CREDENTIALS" | "TOKEN_EXPIRED" | "TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "EMAIL_ALREADY_EXISTS" | "INVITE_INVALID" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_EMAIL_MISMATCH" | "USER_BLOCKED" | "PERMISSION_UNKNOWN" | "PERMISSION_GRANTED_BY_ROLE" | "PERMISSION_IS_ROLE_BASED" | "PERMISSION_NOT_GRANTED" | "PERMISSION_EXPIRES_IN_PAST" | "BRANCH_NOT_FOUND" | "BRANCH_ARCHIVED" | "HALL_NOT_FOUND" | "HALL_NOT_IN_BRANCH" | "TRAINER_NOT_FOUND" | "TRAINER_ALREADY_ASSIGNED" | "ATHLETE_NOT_FOUND" | "ATHLETE_ARCHIVED" | "ACCOUNT_ALREADY_LINKED" | "ACCOUNT_NOT_LINKED" | "ACTIVE_MEMBERSHIP_EXISTS" | "GROUP_NOT_FOUND" | "GROUP_ARCHIVED" | "GROUP_TRAINER_ALREADY_ASSIGNED" | "GROUP_TRAINER_NOT_ASSIGNED" | "GROUP_BRANCH_ALREADY_LINKED" | "GROUP_BRANCH_NOT_LINKED" | "ATHLETE_ALREADY_MEMBER" | "MEMBERSHIP_NOT_FOUND" | "SCHEDULE_TEMPLATE_NOT_FOUND" | "SCHEDULE_TEMPLATE_EXISTS" | "SCHEDULE_TEMPLATE_ALREADY_PUBLISHED" | "SCHEDULE_TEMPLATE_PUBLISHED" | "SCHEDULE_TEMPLATE_EMPTY" | "SLOT_OVERLAPS_TEMPLATE" | "SCHEDULE_SLOT_INVALID_TIME" | "TRAINING_SESSION_NOT_FOUND" | "TRAINING_SESSION_CANCELLED" | "TRAINING_SESSION_CONFLICT" | "TRAINER_BUSY" | "HALL_BUSY" | "SESSION_ALREADY_STARTED" | "ATTENDANCE_ALREADY_RECORDED" | "ATTENDANCE_NOT_FOUND" | "ATHLETE_NOT_IN_GROUP" | "PLANNED_ABSENCE_EXISTS" | "PLANNED_ABSENCE_NOT_FOUND" | "MEMBERSHIP_PERIOD_NOT_FOUND" | "PAYMENT_NOT_FOUND" | "PAYMENT_AMOUNT_INVALID" | "FREEZE_ALREADY_OPEN" | "FREEZE_PERIOD_INVALID" | "FREEZE_NOT_OPEN";
+        ErrorCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "INVALID_CREDENTIALS" | "TOKEN_EXPIRED" | "TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "EMAIL_ALREADY_EXISTS" | "INVITE_INVALID" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_EMAIL_MISMATCH" | "USER_BLOCKED" | "PASSWORD_RESET_INVALID" | "PERMISSION_UNKNOWN" | "PERMISSION_GRANTED_BY_ROLE" | "PERMISSION_IS_ROLE_BASED" | "PERMISSION_NOT_GRANTED" | "PERMISSION_EXPIRES_IN_PAST" | "BRANCH_NOT_FOUND" | "BRANCH_ARCHIVED" | "HALL_NOT_FOUND" | "HALL_NOT_IN_BRANCH" | "TRAINER_NOT_FOUND" | "TRAINER_ALREADY_ASSIGNED" | "ATHLETE_NOT_FOUND" | "ATHLETE_ARCHIVED" | "ACCOUNT_ALREADY_LINKED" | "ACCOUNT_NOT_LINKED" | "ACTIVE_MEMBERSHIP_EXISTS" | "GROUP_NOT_FOUND" | "GROUP_ARCHIVED" | "GROUP_TRAINER_ALREADY_ASSIGNED" | "GROUP_TRAINER_NOT_ASSIGNED" | "GROUP_BRANCH_ALREADY_LINKED" | "GROUP_BRANCH_NOT_LINKED" | "ATHLETE_ALREADY_MEMBER" | "MEMBERSHIP_NOT_FOUND" | "SCHEDULE_TEMPLATE_NOT_FOUND" | "SCHEDULE_TEMPLATE_EXISTS" | "SCHEDULE_TEMPLATE_ALREADY_PUBLISHED" | "SCHEDULE_TEMPLATE_PUBLISHED" | "SCHEDULE_TEMPLATE_EMPTY" | "SLOT_OVERLAPS_TEMPLATE" | "SCHEDULE_SLOT_INVALID_TIME" | "TRAINING_SESSION_NOT_FOUND" | "TRAINING_SESSION_CANCELLED" | "TRAINING_SESSION_CONFLICT" | "TRAINER_BUSY" | "HALL_BUSY" | "SESSION_ALREADY_STARTED" | "ATTENDANCE_ALREADY_RECORDED" | "ATTENDANCE_NOT_FOUND" | "ATHLETE_NOT_IN_GROUP" | "PLANNED_ABSENCE_EXISTS" | "PLANNED_ABSENCE_NOT_FOUND" | "MEMBERSHIP_PERIOD_NOT_FOUND" | "PAYMENT_NOT_FOUND" | "PAYMENT_AMOUNT_INVALID" | "FREEZE_ALREADY_OPEN" | "FREEZE_PERIOD_INVALID" | "FREEZE_NOT_OPEN";
         /**
          * @description Право из каталога (`docs/04-roles-permissions.md`)
          * @enum {string}
@@ -2172,6 +2218,15 @@ export interface components {
         };
         RefreshRequest: {
             refreshToken: string;
+        };
+        ForgotPasswordRequest: {
+            /** Format: email */
+            email: string;
+        };
+        ResetPasswordRequest: {
+            /** @description Токен из ссылки в письме */
+            token: string;
+            password: string;
         };
         LogoutRequest: {
             /** @description Не задан — выход не меняет состояние */
@@ -3702,6 +3757,62 @@ export interface operations {
                 };
                 content?: never;
             };
+        };
+    };
+    forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Запрос принят; письмо отправлено, если адрес зарегистрирован */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Пароль изменён, прежние сессии завершены */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ссылка недействительна (`PASSWORD_RESET_INVALID`) или ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
         };
     };
     acceptInvite: {

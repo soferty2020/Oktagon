@@ -30,6 +30,7 @@ Security review проведен на коммите `6521694` (эпик J). Н�
 | RBAC + permissions + scope | `PermissionsGuard`, `ResourceScopeService`; у каждого маршрута право или явная пометка `@AuthenticatedOnly`/`@Public` (ADR-0018); статус пользователя проверяет `AuthGuard` | `permissions.guard.spec.ts`, `identity.test.ts`, `route-access.spec.ts`, `route-access.db-e2e-spec.ts` |
 | Swagger не публикуется в production | `API_DOCS_ENABLED` (по умолчанию `false` в production), `main.ts` | `environment.test.ts` |
 | Rate limiting auth | вход (IP и email), приглашение, обновление сессии, регистрация (IP; отказы «адрес занят» — 5 в сутки с IP, ADR-0019) | `auth.service.spec.ts` |
+| Восстановление пароля | одноразовый токен (хеш в БД, 60 мин), ответ не раскрывает аккаунт, лимиты по IP и 3 письма в час на адрес, отзыв всех сессий после смены (ADR-0024) | `password-reset.service.spec.ts`, `password-reset.db-e2e-spec.ts` |
 | Audit log | `AuditService`, контекст запроса с автором | `audit-context.interceptor.spec.ts` |
 | No secrets in repository | только `.env.example`; секреты не коммитятся | `git ls-files` |
 | Input validation on boundaries | `ValidationPipe` c `whitelist` и `forbidNonWhitelisted` | e2e |

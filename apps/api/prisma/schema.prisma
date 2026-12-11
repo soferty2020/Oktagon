@@ -175,6 +175,7 @@ model User {
   trainerProfile     TrainerProfile?
   permissions        UserPermission[]
   refreshTokens      RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
   createdInvites     UserInvite[]       @relation("InviteCreatedBy")
   usedInvite         UserInvite?        @relation("InviteUsedBy")
   linkRequests       LinkRequest[]      @relation("LinkRequestUser")
@@ -274,6 +275,21 @@ model RefreshToken {
 
   @@index([userId, revokedAt])
   @@map("refresh_tokens")
+}
+
+/// Одноразовый токен сброса пароля (#240, ADR-0024). Хранится только хеш.
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
+  @@map("password_reset_tokens")
 }
 
 // ---------------------------------------------------------------------------

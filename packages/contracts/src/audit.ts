@@ -19,6 +19,10 @@ export const AuditAction = {
   AUTH_INVITE_ACCEPTED: 'auth.invite_accepted',
   /** Самостоятельная регистрация родителя (ADR-0015). */
   AUTH_REGISTERED: 'auth.registered',
+  /** Запрошена ссылка сброса пароля (#240): пишется только для существующего аккаунта. */
+  AUTH_PASSWORD_RESET_REQUESTED: 'auth.password_reset_requested',
+  /** Пароль сменён по ссылке из письма; все сессии пользователя отозваны. */
+  AUTH_PASSWORD_RESET_COMPLETED: 'auth.password_reset_completed',
 
   // Пользователи, приглашения, права доступа (BR-007: права доступа аудируемы)
   USER_INVITED: 'user.invited',

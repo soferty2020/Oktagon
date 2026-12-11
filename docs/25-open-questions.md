@@ -5,7 +5,10 @@ These items must not block MVP unless explicitly promoted.
 - ~~exact production hosting provider~~ — решено: VPS FirstVDS, Ubuntu 24.04, Docker Compose (docs/14);
 - App Store / Google Play accounts;
 - final club timezone configuration;
-- email delivery provider for invites/password reset;
+- email delivery provider for invites/password reset — **частично решено**
+  (ADR-0024): отправка через любой SMTP (`SMTP_URL`, `MAIL_FROM`), письмом
+  уходит ссылка сброса пароля; провайдера выбирает владелец, приглашения пока
+  передаются вручную;
 - object storage provider;
 - standard monthly price model (MVP permits arbitrary amount);
 - rules for unused payments/refunds beyond recording transaction: **запись

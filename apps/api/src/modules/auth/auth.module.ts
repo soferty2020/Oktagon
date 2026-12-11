@@ -6,6 +6,11 @@ import { AuthRepository, PrismaAuthRepository } from './auth.repository';
 import { AuthService } from './auth.service';
 import { InviteRepository, PrismaInviteRepository } from './invite.repository';
 import { InviteService } from './invite.service';
+import {
+  PasswordResetRepository,
+  PrismaPasswordResetRepository,
+} from './password-reset.repository';
+import { PasswordResetService } from './password-reset.service';
 import { PasswordService } from './password.service';
 import { RATE_LIMIT_REDIS, RateLimiterService } from './rate-limiter.service';
 import { RefreshTokenService, RefreshTokenSigner } from './refresh-token.service';
@@ -32,6 +37,9 @@ import { UsersController } from './users.controller';
     RefreshTokenService,
     RefreshTokenSigner,
     InviteService,
+    PasswordResetService,
+    PrismaPasswordResetRepository,
+    { provide: PasswordResetRepository, useExisting: PrismaPasswordResetRepository },
     PrismaAuthRepository,
     PrismaInviteRepository,
     { provide: AuthRepository, useExisting: PrismaAuthRepository },

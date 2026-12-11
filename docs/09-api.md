@@ -9,7 +9,7 @@ REST JSON API, versioned prefix: `/api/v1`.
 - server-side permission checks mandatory.
 
 ## Основные ресурсы
-- /auth (в том числе публичный просмотр приглашения по токену)
+- /auth (в том числе публичный просмотр приглашения по токену и восстановление пароля: `POST /auth/password/forgot`, `POST /auth/password/reset` — ADR-0024)
 - /users (в том числе приглашения)
 - /athletes
 - /branches

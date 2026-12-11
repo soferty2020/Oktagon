@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../design/tokens.dart';
 import 'auth_controller.dart';
+import 'forgot_password_screen.dart';
 import 'invite_code_screen.dart';
 import 'register_screen.dart';
 
@@ -131,11 +132,29 @@ class _LoginScreenState extends State<LoginScreen> {
                             return null;
                           },
                         ),
+                        // Восстановление по ссылке из письма (#240): раньше
+                        // забытый пароль означал звонок администратору.
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: busy
+                                ? null
+                                : () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (context) => ForgotPasswordScreen(
+                                        auth: widget.controller,
+                                        initialEmail: _emailController.text,
+                                      ),
+                                    ),
+                                  ),
+                            child: const Text('Забыли пароль?'),
+                          ),
+                        ),
                         if (error != null) ...[
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 8),
                           _ErrorBanner(message: error),
                         ],
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 16),
                         FilledButton(
                           onPressed: busy ? null : _submit,
                           child: busy

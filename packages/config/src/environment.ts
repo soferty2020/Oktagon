@@ -43,6 +43,21 @@ export interface AppEnvironment {
   AUTH_RATE_LIMIT_TTL_SECONDS: number;
   AUTH_RATE_LIMIT_MAX: number;
   INVITE_TTL_HOURS: number;
+  /** Срок жизни ссылки сброса пароля, минуты (#240, ADR-0024). */
+  PASSWORD_RESET_TTL_MINUTES: number;
+  /**
+   * SMTP для писем (#240): `smtps://user:pass@smtp.example.com:465` или
+   * `smtp://…:587`. Не задан — письма не отправляются; в local/test ссылка
+   * сброса пишется в лог, чтобы локально можно было пройти сценарий целиком.
+   */
+  SMTP_URL?: string;
+  /** Адрес отправителя писем, например `OCTAGON <no-reply@example.com>`. */
+  MAIL_FROM?: string;
+  /**
+   * Публичный адрес админки без завершающего `/`: из него строятся ссылки в
+   * письмах (страница `/reset-password`). Родители открывают её тоже.
+   */
+  PUBLIC_ADMIN_URL?: string;
   /**
    * Каталог загруженных файлов (фотографии новостей, #70).
    *
@@ -80,6 +95,7 @@ export const ENVIRONMENT_DEFAULTS = {
   AUTH_RATE_LIMIT_TTL_SECONDS: 60,
   AUTH_RATE_LIMIT_MAX: 10,
   INVITE_TTL_HOURS: 72,
+  PASSWORD_RESET_TTL_MINUTES: 60,
   UPLOAD_DIR: './uploads',
   LOG_LEVEL: 'info',
 } as const;
@@ -123,6 +139,11 @@ function parseBoolean(
   }
   problems.push(`${name} must be true or false, got "${raw}"`);
   return fallback;
+}
+
+function optionalString(raw: string | undefined): string | undefined {
+  const value = raw?.trim();
+  return value ? value : undefined;
 }
 
 function requireString(raw: string | undefined, name: string, problems: string[]): string {
@@ -214,6 +235,15 @@ export function loadEnvironment(raw: RawEnvironment = process.env): AppEnvironme
       'INVITE_TTL_HOURS',
       problems,
     ),
+    PASSWORD_RESET_TTL_MINUTES: parsePositiveInt(
+      raw.PASSWORD_RESET_TTL_MINUTES,
+      ENVIRONMENT_DEFAULTS.PASSWORD_RESET_TTL_MINUTES,
+      'PASSWORD_RESET_TTL_MINUTES',
+      problems,
+    ),
+    SMTP_URL: optionalString(raw.SMTP_URL),
+    MAIL_FROM: optionalString(raw.MAIL_FROM),
+    PUBLIC_ADMIN_URL: optionalString(raw.PUBLIC_ADMIN_URL)?.replace(/\/+$/, ''),
     API_DOCS_ENABLED: parseBoolean(
       raw.API_DOCS_ENABLED,
       nodeEnvRaw !== NodeEnv.PRODUCTION,
@@ -222,6 +252,18 @@ export function loadEnvironment(raw: RawEnvironment = process.env): AppEnvironme
     ),
     LOG_LEVEL: raw.LOG_LEVEL ?? ENVIRONMENT_DEFAULTS.LOG_LEVEL,
   };
+
+  const smtpUrl = optionalString(raw.SMTP_URL);
+  if (smtpUrl && !/^smtps?:\/\//.test(smtpUrl)) {
+    problems.push('SMTP_URL must start with smtp:// or smtps://');
+  }
+  if (smtpUrl && !optionalString(raw.MAIL_FROM)) {
+    problems.push('MAIL_FROM is required when SMTP_URL is set');
+  }
+  const adminUrl = optionalString(raw.PUBLIC_ADMIN_URL);
+  if (adminUrl && !/^https?:\/\//.test(adminUrl)) {
+    problems.push('PUBLIC_ADMIN_URL must start with http:// or https://');
+  }
 
   if (problems.length > 0) {
     throw new EnvironmentValidationError(problems);

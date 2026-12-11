@@ -142,4 +142,35 @@ describe('resolveCorsOrigins', () => {
       resolveCorsOrigins({ NODE_ENV: 'local', CORS_ORIGINS: 'http://localhost:3001' }),
     ).toEqual(['http://localhost:3001']);
   });
+
+  describe('почта и сброс пароля (#240)', () => {
+    it('без SMTP письма выключены, срок ссылки по умолчанию 60 минут', () => {
+      const env = loadEnvironment(validEnv);
+      expect(env.SMTP_URL).toBeUndefined();
+      expect(env.PASSWORD_RESET_TTL_MINUTES).toBe(60);
+    });
+
+    it('требует MAIL_FROM вместе с SMTP_URL и проверяет схему адресов', () => {
+      expect(() =>
+        loadEnvironment({ ...validEnv, SMTP_URL: 'smtps://u:p@smtp.example.com:465' }),
+      ).toThrow(/MAIL_FROM is required/);
+      expect(() => loadEnvironment({ ...validEnv, SMTP_URL: 'mail.example.com' })).toThrow(
+        /SMTP_URL must start/,
+      );
+      expect(() => loadEnvironment({ ...validEnv, PUBLIC_ADMIN_URL: 'admin.example.com' })).toThrow(
+        /PUBLIC_ADMIN_URL must start/,
+      );
+    });
+
+    it('убирает завершающий слеш у PUBLIC_ADMIN_URL', () => {
+      const env = loadEnvironment({
+        ...validEnv,
+        SMTP_URL: 'smtp://smtp.example.com:587',
+        MAIL_FROM: 'OCTAGON <no-reply@example.com>',
+        PUBLIC_ADMIN_URL: 'https://admin.example.com/',
+      });
+      expect(env.PUBLIC_ADMIN_URL).toBe('https://admin.example.com');
+      expect(env.MAIL_FROM).toBe('OCTAGON <no-reply@example.com>');
+    });
+  });
 });
