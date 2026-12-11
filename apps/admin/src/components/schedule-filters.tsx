@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
+import { applyHallChange, type FilterGroup, groupsForHall } from '@/lib/schedule/filters';
+
 interface Option {
   id: string;
   name: string;
@@ -22,18 +24,29 @@ export function ScheduleFilters({
 }: {
   halls: Option[];
   trainers: Option[];
-  groups: Option[];
+  groups: FilterGroup[];
   value: { hallId?: string; trainerId?: string; groupId?: string };
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
+  // Выбран зал — в селекте только группы этого зала (одноимённые группы разных
+  // залов подписаны залом).
+  const groupOptions = groupsForHall(groups, value.hallId);
+
   const update = (key: 'hallId' | 'trainerId' | 'groupId', next: string) => {
-    const params = new URLSearchParams(window.location.search);
-    if (next) {
-      params.set(key, next);
+    const current = new URLSearchParams(window.location.search);
+    let params: URLSearchParams;
+    if (key === 'hallId') {
+      // Смена зала снимает группу, которой в новом зале нет.
+      params = applyHallChange(current, next, groups);
     } else {
-      params.delete(key);
+      params = current;
+      if (next) {
+        params.set(key, next);
+      } else {
+        params.delete(key);
+      }
     }
     // Смена фильтра не должна оставлять пользователя в чужом месяце.
     params.delete('anchor');
@@ -46,7 +59,7 @@ export function ScheduleFilters({
         Зал
         <select
           className="h-9 w-full rounded-md sm:w-auto sm:min-w-[150px] border border-line bg-surface px-2 text-sm text-ink"
-          defaultValue={value.hallId ?? ''}
+          value={value.hallId ?? ''}
           onChange={(event) => update('hallId', event.target.value)}
         >
           <option value="">Все залы</option>
@@ -62,7 +75,7 @@ export function ScheduleFilters({
         Тренер
         <select
           className="h-9 w-full rounded-md sm:w-auto sm:min-w-[150px] border border-line bg-surface px-2 text-sm text-ink"
-          defaultValue={value.trainerId ?? ''}
+          value={value.trainerId ?? ''}
           onChange={(event) => update('trainerId', event.target.value)}
         >
           <option value="">Все тренеры</option>
@@ -78,11 +91,11 @@ export function ScheduleFilters({
         Группа
         <select
           className="h-9 w-full rounded-md sm:w-auto sm:min-w-[150px] border border-line bg-surface px-2 text-sm text-ink"
-          defaultValue={value.groupId ?? ''}
+          value={value.groupId ?? ''}
           onChange={(event) => update('groupId', event.target.value)}
         >
           <option value="">Все группы</option>
-          {groups.map((group) => (
+          {groupOptions.map((group) => (
             <option key={group.id} value={group.id}>
               {group.name}
             </option>
