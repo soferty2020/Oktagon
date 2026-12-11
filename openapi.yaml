@@ -2053,8 +2053,10 @@ paths:
       tags: [schedule]
       summary: Опубликовать расписание
       description: |
-        Публикация фиксирует шаблон: после нее слоты не меняются. Пустое
-        расписание опубликовать нельзя (`SCHEDULE_TEMPLATE_EMPTY`).
+        Публикация фиксирует шаблон и сразу создает занятия квартала на будущие
+        даты, как `POST /schedule-templates/{id}/generate` без пересоздания
+        (ADR-0025). Пустое расписание опубликовать нельзя
+        (`SCHEDULE_TEMPLATE_EMPTY`).
       operationId: publishScheduleTemplate
       parameters:
         - $ref: '#/components/parameters/ScheduleTemplateId'

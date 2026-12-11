@@ -147,10 +147,13 @@ async function main() {
   );
 
   // --- Материализация ----------------------------------------------------
+  // Публикация сама создает занятия квартала (ADR-0025): ручной запуск после нее
+  // ничего не добавляет и ничего не удаляет.
   const generate = await call('POST', `/schedule-templates/${templateId}/generate`);
   log(generate.status === 200, `генерация: ${generate.status} ${JSON.stringify(generate.body)}`);
-  const created = generate.body?.created ?? 0;
-  log(created > 0, `создано занятий: ${created}`);
+  log(generate.body?.created === 0, `публикация уже создала занятия: досоздано ${generate.body?.created}`);
+  const created = (generate.body?.created ?? 0) + (generate.body?.skipped ?? 0);
+  log(created > 0, `занятий из шаблона: ${created}`);
   log((generate.body?.removed ?? 0) === 0, 'без флага пересоздания ничего не удалено');
 
   const again = await call('POST', `/schedule-templates/${templateId}/generate`);

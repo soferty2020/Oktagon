@@ -174,6 +174,22 @@ export class SchedulingService {
       after: { slots: template.slots.length },
     });
 
+    // Публикация сразу создаёт занятия квартала (ADR-0025, #245). Раньше это был
+    // отдельный шаг «Создать занятия из расписания»: его пропустили, и
+    // опубликованное расписание группы не видели ни календарь, ни родители —
+    // они показывают только созданные занятия. Накладки не блокируют, как и
+    // при ручном запуске (#72). Сбой генерации не отменяет публикацию: шаг
+    // можно повторить кнопкой, а повторный запуск дублей не создаёт.
+    try {
+      await this.materialize(published, false);
+    } catch (error) {
+      this.logger.error(
+        `Шаблон ${templateId} опубликован, но занятия не созданы: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+
     return this.toTemplateView(published);
   }
 
@@ -336,11 +352,19 @@ export class SchedulingService {
       );
     }
 
+    return this.materialize(template, input.regenerate ?? false);
+  }
+
+  /** Создание занятий квартала из опубликованного шаблона со слотами. */
+  private async materialize(
+    template: ScheduleTemplateRecord,
+    regenerate: boolean,
+  ): Promise<GenerateSessionsResult> {
     const now = new Date();
     const range = quarterRange(template.year, template.quarter);
     let removed = 0;
 
-    if (input.regenerate) {
+    if (regenerate) {
       removed = await this.schedule.deleteFutureSessions(template.id, now);
     }
 
@@ -403,7 +427,7 @@ export class SchedulingService {
       action: AuditAction.SCHEDULE_SESSIONS_GENERATED,
       entityType: AuditEntityType.SCHEDULE_TEMPLATE,
       entityId: template.id,
-      after: { created, skipped, removed, regenerate: input.regenerate ?? false },
+      after: { created, skipped, removed, regenerate },
     });
 
     this.logger.log(
