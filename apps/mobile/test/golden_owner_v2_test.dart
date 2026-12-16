@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:octagon_mobile/app_theme.dart';
+import 'package:octagon_mobile/core/club_clock.dart';
 import 'package:octagon_mobile/features/auth/auth_controller.dart';
 import 'package:octagon_mobile/features/auth/auth_models.dart';
 import 'package:octagon_mobile/features/auth/auth_repository.dart';
@@ -17,13 +16,17 @@ import 'support/in_memory_token_storage.dart';
 /// месяц), финансы и профиль с русскими названиями прав.
 void main() {
   setUpAll(() async {
+    // Фиксированное «сейчас» клуба (#263): без него скриншоты зависели от даты
+    // запуска. 07:00Z — полдень в Алматы.
+    ClubClock.setTimeZoneForTest('Asia/Almaty');
+    ClubClock.setNowForTest(DateTime.utc(2026, 10, 21, 7));
     await loadGoldenFonts();
   });
 
-  final now = DateTime.now();
-  String day(DateTime date) =>
-      '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-
+  final now = DateTime(2026, 10, 21);
+  // Момент `hh:mm` по Алматы (UTC+5) в день [now].
+  String clubTime(int hour, [int minute = 0]) =>
+      DateTime.utc(now.year, now.month, now.day, hour - 5, minute).toIso8601String();
   FakeApiClient buildClient() {
     final client = FakeApiClient();
     final sessions = {
@@ -33,8 +36,8 @@ void main() {
           'groupName': 'Дети 5-7 лет',
           'hallName': 'Заречная 4',
           'trainerName': 'Третьяков Алексей',
-          'startsAt': DateTime(now.year, now.month, now.day, 18).toUtc().toIso8601String(),
-          'endsAt': DateTime(now.year, now.month, now.day, 19, 30).toUtc().toIso8601String(),
+          'startsAt': clubTime(18),
+          'endsAt': clubTime(19, 30),
           'status': 'SCHEDULED',
         },
         {
@@ -42,21 +45,18 @@ void main() {
           'groupName': 'Старшая',
           'hallName': 'Охотская 84',
           'trainerName': 'Азамат Ермаков',
-          'startsAt': DateTime(now.year, now.month, now.day, 18).toUtc().toIso8601String(),
-          'endsAt': DateTime(now.year, now.month, now.day, 19, 30).toUtc().toIso8601String(),
+          'startsAt': clubTime(18),
+          'endsAt': clubTime(19, 30),
           'status': 'SCHEDULED',
         },
       ],
     };
-    final monday = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
-    final monthStart = DateTime(now.year, now.month, 1);
-    final monthEnd = DateTime(now.year, now.month + 1, 0);
     for (final range in [
-      [day(now), day(now)],
-      [day(monday), day(monday.add(const Duration(days: 6)))],
-      [day(monthStart), day(monthEnd)],
+      ClubClock.dayRange(now),
+      ClubClock.weekRange(now),
+      ClubClock.monthRange(now),
     ]) {
-      client.responses['GET /training-sessions?from=${range[0]}&to=${range[1]}'] = sessions;
+      client.responses['GET /training-sessions?from=${range.from}&to=${range.to}'] = sessions;
     }
     client.responses['GET /athletes?page=1&limit=1'] = {
       'items': <Map<String, dynamic>>[],
@@ -98,7 +98,7 @@ void main() {
       AuthSession(
         accessToken: 't',
         refreshToken: 'r',
-        accessExpiresAt: now.add(const Duration(hours: 1)),
+        accessExpiresAt: DateTime.now().add(const Duration(hours: 1)),
         user: UserProfile(
           id: 'u1',
           email: 'owner@octagon.local',
@@ -118,7 +118,7 @@ void main() {
     home: Scaffold(body: child),
   );
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: обзор с переходами', (tester) async {
+  testWidgets('скриншот: обзор с переходами', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final client = buildClient();
@@ -133,7 +133,7 @@ void main() {
     );
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: расписание — месяц', (tester) async {
+  testWidgets('скриншот: расписание — месяц', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final client = buildClient();

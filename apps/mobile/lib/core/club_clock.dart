@@ -56,7 +56,12 @@ class ClubClock {
   }
 
   /// «Сейчас» по часам клуба (наивное локальное время без пояса).
-  static DateTime nowInClub() => DateTime.now().toUtc().add(Duration(hours: _offsetHours));
+  static DateTime nowInClub() =>
+      (_nowForTest ?? DateTime.now()).toUtc().add(Duration(hours: _offsetHours));
+
+  /// Подменённое «сейчас» для golden-тестов: без него скриншоты экранов
+  /// владельца зависели бы от даты запуска (#263).
+  static DateTime? _nowForTest;
 
   /// Календарная дата «сегодня» по часам клуба.
   static DateTime todayInClub() {
@@ -164,6 +169,12 @@ class ClubClock {
     final start = DateTime(date.year, date.month, 1);
     final end = DateTime(date.year, date.month + 1, 1);
     return (from: isoAtClubMidnight(start), to: isoAtClubMidnight(end));
+  }
+
+  /// Фиксирует «сейчас» для тестов; `null` возвращает настоящие часы.
+  @visibleForTesting
+  static void setNowForTest(DateTime? instant) {
+    _nowForTest = instant;
   }
 
   @visibleForTesting
