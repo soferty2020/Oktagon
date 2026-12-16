@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
+import '../../core/request_sequence.dart';
 import '../schedule/schedule_models.dart';
 import 'trainer_models.dart';
 import 'trainer_repository.dart';
@@ -17,6 +18,9 @@ class TrainerDayController extends ChangeNotifier {
 
   final TrainerRepository _repository;
   final DateTime Function() _clock;
+
+  /// Отсекает ответы, пришедшие после более нового запроса (#259).
+  final RequestSequence _requests = RequestSequence();
 
   bool _loading = false;
   String? _error;
@@ -42,6 +46,7 @@ class TrainerDayController extends ChangeNotifier {
   /// данных при ошибке (возврат в приложение, заход во вкладку).
   Future<void> load(String token, {bool silent = false}) async {
     _token = token;
+    final request = _requests.next();
     if (!silent) {
       _loading = true;
       _error = null;
@@ -49,7 +54,7 @@ class TrainerDayController extends ChangeNotifier {
     }
 
     try {
-      _groups = await _repository.listGroups(token);
+      final groups = await _repository.listGroups(token);
 
       final now = _clock();
       final dayStart = DateTime(now.year, now.month, now.day);
@@ -57,25 +62,32 @@ class TrainerDayController extends ChangeNotifier {
 
       final sessions = await _repository.listSessions(
         token: token,
-        groupIds: _groups.map((group) => group.id).toList(),
+        groupIds: groups.map((group) => group.id).toList(),
         from: dayStart,
         to: dayEnd,
       );
+      if (!_requests.isLatest(request)) {
+        return;
+      }
+
+      _groups = groups;
 
       // Отмененные занятия не показываются: место в расписании они уже не
       // занимают, и тренеру не нужно подтверждать их проведение.
       _todaySessions = sessions.where((session) => !session.isCancelled).toList(growable: false);
       _error = null;
     } on ApiException catch (error) {
-      if (!silent) {
+      if (!silent && _requests.isLatest(request)) {
         _error = _describe(error);
         _todaySessions = const [];
       }
     } finally {
-      if (!silent) {
+      // Последний запрос снимает индикатор, даже если он тихий: он мог
+      // вытеснить обычную загрузку, и та индикатор уже не снимет.
+      if (_requests.isLatest(request)) {
         _loading = false;
+        notifyListeners();
       }
-      notifyListeners();
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
+import '../../core/request_sequence.dart';
 import '../schedule/schedule_models.dart';
 import '../schedule/schedule_repository.dart';
 
@@ -24,6 +25,9 @@ class ScheduleController extends ChangeNotifier {
   final ScheduleRepository _repository;
   final DateTime Function() _clock;
 
+  /// Отсекает ответы, пришедшие после более нового запроса (#259).
+  final RequestSequence _requests = RequestSequence();
+
   bool _loading = false;
   String? _error;
   List<ScheduleDay> _days = const [];
@@ -45,6 +49,7 @@ class ScheduleController extends ChangeNotifier {
   /// данных при ошибке: так расписание подтягивается при возврате в приложение
   /// и при заходе во вкладку, не мигая.
   Future<void> load({required String token, required String? groupId, bool silent = false}) async {
+    final request = _requests.next();
     if (!silent) {
       _loading = true;
       _error = null;
@@ -66,19 +71,25 @@ class ScheduleController extends ChangeNotifier {
         from: DateTime(now.year, now.month, now.day),
         to: DateTime(now.year, now.month + 1, now.day),
       );
+      // Ответ по прошлой группе (ребёнка переключили) не должен заменить новый.
+      if (!_requests.isLatest(request)) {
+        return;
+      }
 
       _days = groupByDay(sessions);
       _error = null;
     } on ApiException catch (error) {
-      if (!silent) {
+      if (!silent && _requests.isLatest(request)) {
         _error = _describe(error);
         _days = const [];
       }
     } finally {
-      if (!silent) {
+      // Последний запрос снимает индикатор, даже если он тихий: он мог
+      // вытеснить обычную загрузку, и та индикатор уже не снимет.
+      if (_requests.isLatest(request)) {
         _loading = false;
+        notifyListeners();
       }
-      notifyListeners();
     }
   }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:octagon_mobile/core/api_exception.dart';
 import 'package:octagon_mobile/features/chat/chat_controller.dart';
@@ -90,6 +92,33 @@ void main() {
 
       expect(controller.error, contains('Нет связи'));
       expect(controller.conversations, isEmpty);
+    });
+
+    test('пустой ответ медленной загрузки не стирает свежий список (#259)', () async {
+      final client = FakeApiClient();
+      client.responses['GET /conversations'] = {'data': <Map<String, dynamic>>[]};
+      final controller = ChatsController(repository: ChatRepository(client: client));
+      await controller.load(token: 'token', currentUserId: currentUserId);
+
+      // Загрузка застревает в сети, а тихое обновление (заход во вкладку)
+      // уже видит новый чат группы.
+      final slow = Completer<void>();
+      client.gates['GET /conversations'] = slow.future;
+      final stale = controller.retry();
+      await pumpEventQueue();
+
+      client.gates.clear();
+      client.responses['GET /conversations'] = {
+        'data': [conversation(id: 'conversation-1', type: 'GROUP', title: 'Дети 7-9', unread: 1)],
+      };
+      await controller.refresh();
+
+      client.responses['GET /conversations'] = {'data': <Map<String, dynamic>>[]};
+      slow.complete();
+      await stale;
+
+      expect(controller.conversations, hasLength(1));
+      expect(controller.loading, isFalse);
     });
   });
 

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
+import '../../core/request_sequence.dart';
 import '../news/news_repository.dart';
 
 /// Новости клуба (H7).
@@ -13,6 +14,9 @@ class NewsController extends ChangeNotifier {
 
   final NewsRepository _repository;
 
+  /// Отсекает ответы, пришедшие после более нового запроса (#259).
+  final RequestSequence _requests = RequestSequence();
+
   bool _loading = false;
   String? _error;
   List<NewsPost> _posts = const [];
@@ -22,18 +26,27 @@ class NewsController extends ChangeNotifier {
   List<NewsPost> get posts => _posts;
 
   Future<void> load(String token) async {
+    final request = _requests.next();
     _loading = true;
     _error = null;
     notifyListeners();
 
     try {
-      _posts = await _repository.listPublished(token);
+      final posts = await _repository.listPublished(token);
+      if (_requests.isLatest(request)) {
+        _posts = posts;
+      }
     } on ApiException catch (error) {
+      if (!_requests.isLatest(request)) {
+        return;
+      }
       _error = _describe(error);
       _posts = const [];
     } finally {
-      _loading = false;
-      notifyListeners();
+      if (_requests.isLatest(request)) {
+        _loading = false;
+        notifyListeners();
+      }
     }
   }
 
