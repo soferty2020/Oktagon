@@ -111,7 +111,22 @@ class _MemberHomeContentState extends State<MemberHomeContent> {
         }
 
         if (controller.athletes.isEmpty) {
-          return _NoChildrenState(onAddChild: widget.onboarding == null ? null : _openLinkChild);
+          // Свайп вниз: заявку на привязку мог одобрить администратор, и без
+          // обновления родитель до перезапуска видел бы «Детей пока нет».
+          return RefreshIndicator(
+            onRefresh: controller.retry,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: _NoChildrenState(
+                    onAddChild: widget.onboarding == null ? null : _openLinkChild,
+                  ),
+                ),
+              ),
+            ),
+          );
         }
 
         final user = widget.auth.user;

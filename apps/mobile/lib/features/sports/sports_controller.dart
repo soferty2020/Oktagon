@@ -56,21 +56,30 @@ class SportsController extends ChangeNotifier {
     return items.where((item) => item.athleteId == _selectedAthleteId).toList(growable: false);
   }
 
-  Future<void> load(String token) async {
-    _loading = true;
-    _error = null;
-    notifyListeners();
+  /// [silent] — обновление без индикатора загрузки и без сброса показанных
+  /// данных при ошибке (возврат в приложение, заход во вкладку).
+  Future<void> load(String token, {bool silent = false}) async {
+    if (!silent) {
+      _loading = true;
+      _error = null;
+      notifyListeners();
+    }
 
     try {
       _overview = await repository.fetchOverview(token);
+      _error = null;
     } catch (error) {
-      _error = 'Не удалось загрузить мероприятия';
-      _overview = null;
+      if (!silent) {
+        _error = 'Не удалось загрузить мероприятия';
+        _overview = null;
+      }
       if (kDebugMode) {
         debugPrint('SportsController.load: $error');
       }
     } finally {
-      _loading = false;
+      if (!silent) {
+        _loading = false;
+      }
       notifyListeners();
     }
   }

@@ -76,8 +76,14 @@ class MemberHomeController extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final previousId = _selected?.id;
       _athletes = await _athleteRepository.listLinked(token);
-      _selected = _pickPrimary(_athletes);
+      // Выбранный ребёнок сохраняется: перезагрузка (свайп, продление сессии,
+      // возврат в приложение) не должна возвращать семью с несколькими детьми
+      // к основному спортсмену. Если его уже нет в списке, берётся основной.
+      _selected =
+          _athletes.where((athlete) => athlete.id == previousId).firstOrNull ??
+          _pickPrimary(_athletes);
       await _loadForSelected();
     } on ApiException catch (error) {
       _error = _describe(error);

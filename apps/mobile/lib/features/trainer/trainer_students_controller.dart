@@ -41,6 +41,7 @@ class TrainerStudentsController extends ChangeNotifier {
 
   bool _loading = false;
   String? _error;
+  String? _token;
   List<TrainerStudent> _students = const [];
   String _query = '';
 
@@ -66,10 +67,15 @@ class TrainerStudentsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> load(String token) async {
-    _loading = true;
-    _error = null;
-    notifyListeners();
+  /// [silent] — обновление без индикатора загрузки и без сброса показанных
+  /// данных при ошибке (возврат в приложение, заход во вкладку).
+  Future<void> load(String token, {bool silent = false}) async {
+    _token = token;
+    if (!silent) {
+      _loading = true;
+      _error = null;
+      notifyListeners();
+    }
 
     try {
       final groups = await _repository.listGroups(token);
@@ -94,12 +100,26 @@ class TrainerStudentsController extends ChangeNotifier {
 
       _students = byId.values.toList()
         ..sort((left, right) => left.displayName.compareTo(right.displayName));
+      _error = null;
     } on ApiException catch (error) {
-      _error = _describe(error);
-      _students = const [];
+      if (!silent) {
+        _error = _describe(error);
+        _students = const [];
+      }
     } finally {
-      _loading = false;
+      if (!silent) {
+        _loading = false;
+      }
       notifyListeners();
+    }
+  }
+
+  /// Тихое обновление: тренера могли назначить на новую группу или добавить в
+  /// группу учеников уже после входа.
+  Future<void> refresh() async {
+    final token = _token;
+    if (token != null) {
+      await load(token, silent: true);
     }
   }
 

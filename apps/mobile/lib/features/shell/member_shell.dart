@@ -62,8 +62,100 @@ class MemberShell extends StatefulWidget {
   State<MemberShell> createState() => _MemberShellState();
 }
 
-class _MemberShellState extends State<MemberShell> {
+class _MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
   int _index = 0;
+
+  /// Когда приложение ушло в фон: по нему понятно, насколько устарели данные.
+  DateTime? _pausedAt;
+
+  /// Сколько приложение может пробыть в фоне, прежде чем данные обновятся при
+  /// возврате.
+  static const Duration _staleAfter = Duration(minutes: 2);
+
+  static const int _scheduleTab = 1;
+  static const int _sportsTab = 2;
+
+  /// Выбранный спортсмен на момент последней проверки: по его смене понятно,
+  /// что привязали ребёнка или родитель переключил детей.
+  String? _lastAthleteId;
+
+  /// Индекс вкладки «Чат» в нижней навигации.
+  static const int _chatTab = 3;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastAthleteId = widget.home.selected?.id;
+    widget.home.addListener(_onHomeChanged);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.home.removeListener(_onHomeChanged);
+    super.dispose();
+  }
+
+  /// Возврат в приложение после долгого перерыва: расписание, чаты и главная
+  /// могли измениться (занятие отменили или перенесли, добавили в группу, пришло
+  /// сообщение), а загружались они при входе.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _pausedAt = DateTime.now();
+      return;
+    }
+    if (state != AppLifecycleState.resumed) {
+      return;
+    }
+    final pausedAt = _pausedAt;
+    _pausedAt = null;
+    if (pausedAt != null && DateTime.now().difference(pausedAt) >= _staleAfter) {
+      _refreshAll();
+    }
+  }
+
+  void _refreshAll() {
+    final token = widget.auth.session?.accessToken;
+    if (token == null) {
+      return;
+    }
+    widget.home.retry();
+    widget.chats.refresh();
+    widget.sports.load(token, silent: true);
+    widget.schedule.load(token: token, groupId: widget.home.group?.id, silent: true);
+  }
+
+  /// Состав чатов зависит от детей и их групп. Список грузится один раз при
+  /// входе, поэтому после привязки ребёнка чат группы без обновления не
+  /// появлялся до перезапуска приложения.
+  void _onHomeChanged() {
+    final id = widget.home.selected?.id;
+    if (id != _lastAthleteId) {
+      _lastAthleteId = id;
+      widget.chats.refresh();
+    }
+  }
+
+  void _selectTab(int index) {
+    final changed = index != _index;
+    setState(() => _index = index);
+    if (!changed) {
+      return;
+    }
+    // Тихое обновление при заходе во вкладку: экран не мигает, а отмены и
+    // переносы занятий, новые чаты и мероприятия подтягиваются.
+    final token = widget.auth.session?.accessToken;
+    switch (index) {
+      case _scheduleTab when token != null:
+        widget.schedule.load(token: token, groupId: widget.home.group?.id, silent: true);
+      case _sportsTab when token != null:
+        widget.sports.load(token, silent: true);
+      case _chatTab:
+        widget.chats.refresh();
+    }
+  }
 
   /// История посещений открывается отдельным экраном: в нижнюю навигацию она не
   /// помещается (вкладок пять), а нужна точечно.
@@ -150,7 +242,7 @@ class _MemberShellState extends State<MemberShell> {
 
           return NavigationBar(
             selectedIndex: _index,
-            onDestinationSelected: (index) => setState(() => _index = index),
+            onDestinationSelected: _selectTab,
             destinations: [
               const NavigationDestination(
                 icon: Icon(Icons.home_outlined),
