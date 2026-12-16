@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../core/api_exception.dart';
 import '../../design/tokens.dart';
+import '../../widgets/athlete_avatar.dart';
 import '../attendance/attendance_history_controller.dart';
 import '../attendance/attendance_history_screen.dart';
 import '../attendance/attendance_repository.dart';
 import '../home/onboarding_repository.dart';
 import '../auth/auth_controller.dart';
 import '../chat/chat_controller.dart';
+import '../chat/chat_screen.dart';
+import '../child_profile/child_profile_repository.dart';
+import '../child_profile/child_profile_screen.dart';
 import '../chat/chats_controller.dart';
 import '../chat/chats_screen.dart';
+import '../chat/new_direct_chat_screen.dart' show describeChatStartError;
 import '../home/member_home_controller.dart';
 import '../home/member_home_screen.dart';
 import '../news/news_controller.dart';
@@ -37,6 +43,7 @@ class MemberShell extends StatefulWidget {
     required this.attendance,
     this.onboarding,
     required this.chatFactory,
+    this.childProfile,
   });
 
   final AuthController auth;
@@ -57,6 +64,9 @@ class MemberShell extends StatefulWidget {
   /// Переписка создается на каждый диалог: состояние одной не должно переходить
   /// в другую.
   final ChatController Function() chatFactory;
+
+  /// Профиль ребёнка и фото (ADR-0027); без него профиль не открывается.
+  final ChildProfileRepository? childProfile;
 
   @override
   State<MemberShell> createState() => _MemberShellState();
@@ -86,6 +96,65 @@ class _MemberShellState extends State<MemberShell> {
     );
   }
 
+  /// Профиль выбранного ребёнка (ADR-0027).
+  Future<void> _openProfile() async {
+    final repository = widget.childProfile;
+    final selected = widget.home.selected;
+    if (repository == null || selected == null) {
+      return;
+    }
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => ChildProfileScreen(
+          auth: widget.auth,
+          repository: repository,
+          athleteId: selected.id,
+          sports: widget.sports.repository,
+          attendance: widget.home.attendance,
+          paymentStatus: widget.home.paymentStatus,
+          // Новое фото должно появиться и на главной.
+          onPhotoChanged: widget.home.retry,
+          onOpenAttendance: () => _openHistory(selected.id, selected.firstName),
+          onWriteTrainer: _writeTrainer,
+        ),
+      ),
+    );
+  }
+
+  /// Личный диалог с тренером из профиля ребёнка (BR-012, #195).
+  Future<void> _writeTrainer(String trainerUserId) async {
+    final token = widget.auth.session?.accessToken;
+    final userId = widget.auth.user?.id;
+    if (token == null || userId == null) {
+      return;
+    }
+
+    try {
+      final conversation = await widget.chats.repository.startDirect(
+        token: token,
+        userId: trainerUserId,
+        currentUserId: userId,
+      );
+      final chat = widget.chatFactory();
+      await chat.load(token: token, conversationId: conversation.id, currentUserId: userId);
+      if (!mounted) {
+        return;
+      }
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) =>
+              ChatScreen(auth: widget.auth, controller: chat, title: conversation.title),
+        ),
+      );
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(describeChatStartError(error))));
+      }
+    }
+  }
+
   /// Новости открываются с главной («Новости клуба», «Все» и быстрое действие),
   /// а не отдельной вкладкой (#218): шесть вкладок не помещались, подпись
   /// «Расписание» переносилась на две строки.
@@ -98,6 +167,21 @@ class _MemberShellState extends State<MemberShell> {
         ),
       ),
     );
+  }
+
+  /// Фото на главной: через репозиторий профиля, с токеном (ADR-0027).
+  PhotoLoader? get _loadPhoto {
+    final repository = widget.childProfile;
+    if (repository == null) {
+      return null;
+    }
+    return (url) {
+      final token = widget.auth.session?.accessToken;
+      if (token == null) {
+        return Future.error(const ApiException(code: 'UNAUTHORIZED', message: 'Нет сессии'));
+      }
+      return repository.photo(token, url);
+    };
   }
 
   @override
@@ -119,6 +203,8 @@ class _MemberShellState extends State<MemberShell> {
                   onOpenSchedule: () => setState(() => _index = 1),
                   onOpenNews: _openNews,
                   onOpenAttendance: () => _openHistory(selected?.id, selected?.firstName ?? ''),
+                  onOpenProfile: widget.childProfile == null ? null : _openProfile,
+                  loadPhoto: _loadPhoto,
                 ),
                 ScheduleScreen(
                   auth: widget.auth,

@@ -94,7 +94,9 @@ export class MyAthleteProfileController {
 @ApiTags('athletes')
 @ApiBearerAuth()
 @UseGuards(AuthGuard)
-@AuthenticatedOnly('фото видит любой вошедший активный пользователь (ADR-0027); блокированных отсекает AuthGuard')
+@AuthenticatedOnly(
+  'фото видит любой вошедший активный пользователь (ADR-0027); блокированных отсекает AuthGuard',
+)
 @Controller('athletes')
 export class AthletePhotoController {
   constructor(private readonly photos: AthletePhotoService) {}

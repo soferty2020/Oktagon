@@ -9,7 +9,7 @@ import request from 'supertest';
 
 import { AppModule } from '../src/app.module';
 import { ApiExceptionFilter } from '../src/shared';
-import { PasswordService } from '../src/modules/auth/password.service';
+import { TokenService } from '../src/modules/auth/token.service';
 import { PrismaService } from '../src/prisma';
 import { AthletePhotoService } from '../src/modules/athletes/athlete-photo.service';
 import { IdentityService } from '../src/modules/identity/identity.service';
@@ -31,7 +31,6 @@ describe('Профиль ребёнка и фото (db e2e)', () => {
   let prisma: PrismaService;
   let parentToken: string;
   let adminToken: string;
-  const password = 'E2E-Photo-2026!';
   let photos: AthletePhotoService;
   let identity: IdentityService;
   let uploadDir: string;
@@ -68,11 +67,9 @@ describe('Профиль ребёнка и фото (db e2e)', () => {
       .mockImplementation(((key: string, ...rest: unknown[]) =>
         key === 'UPLOAD_DIR' ? uploadDir : original(key, ...(rest as []))) as typeof config.get);
 
-    const passwordHash = await new PasswordService().hash(password);
     const user = (role: 'MEMBER' | 'SUPERADMIN' | 'STAFF', name: string) =>
       prisma.db.user.create({
         data: {
-          passwordHash,
           email: `athlete-photo-${name}-${stamp}@example.com`,
           firstName: 'E2E',
           lastName: name,
@@ -118,15 +115,19 @@ describe('Профиль ребёнка и фото (db e2e)', () => {
       data: { userId: parentId, athleteId, relation: 'PARENT', isPrimary: true },
     });
 
-    const login = async (name: string) => {
-      const response = await request(app.getHttpServer())
-        .post('/api/v1/auth/login')
-        .send({ email: `athlete-photo-${name}-${stamp}@example.com`, password })
-        .expect(200);
-      return response.body.accessToken as string;
-    };
-    parentToken = await login('parent');
-    adminToken = await login('admin');
+    // Токены выпускаются напрямую: вход по паролю упирается в лимит попыток с
+    // одного IP, общий для всех тестов прогона.
+    const tokens = moduleRef.get(TokenService);
+    const issue = async (sub: string, name: string, role: string) =>
+      (
+        await tokens.issueAccessToken({
+          sub,
+          email: `athlete-photo-${name}-${stamp}@example.com`,
+          role,
+        })
+      ).token;
+    parentToken = await issue(parentId, 'parent', 'MEMBER');
+    adminToken = await issue(adminId, 'admin', 'SUPERADMIN');
   }, 60_000);
 
   afterAll(async () => {

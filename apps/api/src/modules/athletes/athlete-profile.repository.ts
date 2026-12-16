@@ -112,7 +112,10 @@ export class PrismaAthleteProfileRepository extends AthleteProfileRepository {
           },
         },
         freezePeriods: {
-          where: { startedOn: { lte: today }, OR: [{ endedOn: null }, { endedOn: { gte: today } }] },
+          where: {
+            startedOn: { lte: today },
+            OR: [{ endedOn: null }, { endedOn: { gte: today } }],
+          },
           orderBy: { startedOn: 'desc' },
           take: 1,
           select: { startedOn: true, endedOn: true },

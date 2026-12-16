@@ -8,10 +8,7 @@ import type { AppEnvironment } from '@octagon/config';
 import type { AuditService } from '../audit/audit.service';
 import type { UploadedImage } from '../news/news-images.service';
 import { AthletePhotoService } from './athlete-photo.service';
-import type {
-  AthleteProfileRecord,
-  AthleteProfileRepository,
-} from './athlete-profile.repository';
+import type { AthleteProfileRecord, AthleteProfileRepository } from './athlete-profile.repository';
 
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
 const ATHLETE = '11111111-1111-4111-8111-111111111111';

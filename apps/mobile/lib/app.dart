@@ -182,6 +182,7 @@ class _OctagonAppState extends State<OctagonApp> {
         attendance: widget.attendanceRepository,
         onboarding: widget.onboardingRepository,
         chatFactory: widget.chatFactory,
+        childProfile: c.childProfile,
       );
     }
 

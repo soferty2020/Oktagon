@@ -11,9 +11,10 @@ import 'package:octagon_mobile/features/auth/auth_repository.dart';
 import 'auth_repository_test.dart' show sessionResponse;
 import 'support/fake_api_client.dart';
 import 'support/in_memory_token_storage.dart';
+import 'support/no_file_transfer.dart';
 
 /// Сервер, который принимает только один действующий токен.
-class _Server implements ApiClient {
+class _Server with NoFileTransfer implements ApiClient {
   _Server(this.valid);
 
   String valid;

@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart' show StringCharacters;
+
 /// Спортсмен, связанный с аккаунтом (`GET /me/athletes`).
 ///
 /// Поля повторяют контракт `LinkedAthlete`. Заметки клуба сюда не входят: они не
@@ -15,6 +17,8 @@ class LinkedAthlete {
     this.beltAwardedAt,
     this.rank,
     this.rankLabel,
+    this.birthDate,
+    this.photoUrl,
   });
 
   final String id;
@@ -36,6 +40,15 @@ class LinkedAthlete {
 
   /// Подпись ступени; `null`, если ступень не определена.
   final String? rankLabel;
+
+  /// Дата рождения `YYYY-MM-DD`.
+  final String? birthDate;
+
+  /// Фото (ADR-0027): путь относительно базового URL API; `null` — нет фото.
+  final String? photoUrl;
+
+  /// Инициалы для аватара без фото.
+  String get initials => athleteInitials(firstName, lastName);
 
   /// Связь с аккаунтом: `SELF`, `PARENT`, `GUARDIAN`.
   final String relation;
@@ -67,6 +80,17 @@ class LinkedAthlete {
       beltAwardedAt: json['beltAwardedAt'] as String?,
       rank: json['rank'] as String?,
       rankLabel: json['rankLabel'] as String?,
+      birthDate: json['birthDate'] as String?,
+      photoUrl: json['photoUrl'] as String?,
     );
   }
+}
+
+/// Инициалы «ИФ»: имя и фамилия, по первой букве.
+String athleteInitials(String firstName, String lastName) {
+  final letters = [firstName, lastName]
+      .where((part) => part.trim().isNotEmpty)
+      .map((part) => part.trim().characters.first.toUpperCase());
+  final value = letters.join();
+  return value.isEmpty ? '?' : value;
 }
