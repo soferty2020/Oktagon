@@ -10,6 +10,7 @@ import {
   type LinkAccountInput,
   type UpdateAthleteInput,
   applyContactsVisibility,
+  athletePhotoUrl,
   findRank,
   hasPermission,
   rankLabel,
@@ -23,6 +24,7 @@ import { ResourceScopeService } from '../identity/resource-scope.service';
 // Обычный импорт, не `import type`: AthletesRepository — DI-токен, его значение
 // должно попасть в метаданные конструктора (emitDecoratorMetadata).
 import { AthletesRepository } from './athletes.repository';
+import { AthletePhotoService } from './athlete-photo.service';
 import type {
   AthleteRecord,
   CreateAthleteInput as CreateAthleteRecordInput,
@@ -57,6 +59,7 @@ export class AthletesService {
     private readonly scope: ResourceScopeService,
     private readonly audit: AuditService,
     private readonly permissions: PermissionResolver,
+    private readonly photos: AthletePhotoService,
   ) {}
 
   /** Список спортсменов в зоне видимости вызывающего. */
@@ -204,6 +207,10 @@ export class AthletesService {
 
     const athlete = await this.requireAthlete(athleteId);
     await this.repository.erase(athleteId, new Date());
+    // Фото — тоже персональные данные: файл удаляется вместе с карточкой.
+    if (athlete.photoPath) {
+      await this.photos.removeFile(athlete.photoPath);
+    }
 
     await this.audit.recordSafely({
       action: AuditAction.ATHLETE_ERASED,
@@ -408,6 +415,8 @@ function toAthleteView(athlete: AthleteRecord, canViewContacts: boolean, groupNa
       : null,
     phone: athlete.phone,
     email: athlete.email,
+    // Фото видят все вошедшие (ADR-0027): это не контакт и не скрывается правом.
+    photoUrl: athletePhotoUrl(athlete.id, athlete.photoPath ?? null),
     createdAt: athlete.createdAt.toISOString(),
     updatedAt: athlete.updatedAt.toISOString(),
   };

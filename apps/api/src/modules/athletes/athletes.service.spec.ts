@@ -5,6 +5,7 @@ import { ResourceScopeService } from '../identity/resource-scope.service';
 import type { PermissionResolver } from '../../shared/permissions.guard';
 import type { AthleteRecord, AthletesRepository } from './athletes.repository';
 import type { AthleteView } from '@octagon/contracts';
+import type { AthletePhotoService } from './athlete-photo.service';
 import { AthletesService } from './athletes.service';
 
 const athlete: AthleteRecord = {
@@ -36,6 +37,7 @@ describe('AthletesService', () => {
   };
   let audit: { recordSafely: jest.Mock };
   let permissions: { getPermissions: jest.Mock };
+  let photos: { removeFile: jest.Mock };
   let service: AthletesService;
 
   beforeEach(() => {
@@ -79,11 +81,14 @@ describe('AthletesService', () => {
       }),
     };
 
+    photos = { removeFile: jest.fn().mockResolvedValue(undefined) };
+
     service = new AthletesService(
       repository,
       scope as unknown as ResourceScopeService,
       audit as unknown as AuditService,
       permissions as unknown as PermissionResolver,
+      photos as unknown as AthletePhotoService,
     );
   });
 
@@ -350,6 +355,16 @@ describe('AthletesService', () => {
       await expect(service.unlinkAccount('admin-1', 'athlete-1', 'user-1')).rejects.toMatchObject({
         code: 'ACCOUNT_NOT_LINKED',
       });
+    });
+  });
+
+  describe('удаление персональных данных', () => {
+    it('удаляет и файл фото (ADR-0027)', async () => {
+      repository.find.mockResolvedValue({ ...athlete, photoPath: 'athletes/x.jpg' });
+
+      await service.erase('admin-1', 'athlete-1');
+
+      expect(photos.removeFile).toHaveBeenCalledWith('athletes/x.jpg');
     });
   });
 });

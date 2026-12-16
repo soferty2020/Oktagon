@@ -46,6 +46,8 @@ export interface AthleteRecord {
   phone: string | null;
   email: string | null;
   notes: string | null;
+  /** Фото (ADR-0027): путь в каталоге загрузок; null — нет. */
+  photoPath?: string | null;
   /** Основной зал спортсмена (#66); null — не назначен. */
   hallId: string | null;
   createdAt: Date;
@@ -174,6 +176,7 @@ const ATHLETE_SELECT = {
   phone: true,
   email: true,
   notes: true,
+  photoPath: true,
   // Основной зал спортсмена (#66): свой, а не зал группы.
   hallId: true,
   createdAt: true,
@@ -351,6 +354,8 @@ export class PrismaAthletesRepository extends AthletesRepository {
         phone: null,
         email: null,
         notes: null,
+        // Файл фото удаляет сервис: репозиторий работает только с базой.
+        photoPath: null,
         hallId: null,
         archivedAt: at,
         status: AthleteStatus.ARCHIVED,
