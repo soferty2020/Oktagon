@@ -5,6 +5,7 @@ import '../../core/club_clock.dart';
 import '../../design/tokens.dart';
 import '../auth/auth_controller.dart';
 import 'owner_finance_dynamics_screen.dart';
+import 'owner_reload.dart';
 
 /// Финансы клуба: поступления, ожидаемые начисления, долг и динамика.
 ///
@@ -15,16 +16,23 @@ import 'owner_finance_dynamics_screen.dart';
 /// Отсутствие тарифа — отдельное состояние, а не «нулевой долг»: у части
 /// спортсменов сумма не задана, и долг по ним не считается.
 class OwnerFinanceScreen extends StatefulWidget {
-  const OwnerFinanceScreen({super.key, required this.auth, required this.client});
+  const OwnerFinanceScreen({super.key, required this.auth, required this.client, this.reload});
 
   final AuthController auth;
   final ApiClient client;
+
+  /// Перезагрузка по сигналу оболочки: возврат в приложение, заход во
+  /// вкладку, кнопка «Обновить» (#260).
+  final OwnerReloadSignal? reload;
 
   @override
   State<OwnerFinanceScreen> createState() => _OwnerFinanceScreenState();
 }
 
 class _OwnerFinanceScreenState extends State<OwnerFinanceScreen> {
+  /// Номер последней загрузки: ответ более ранней не применяется (#259).
+  int _request = 0;
+
   bool _loading = true;
   String? _error;
   Map<String, dynamic>? _summary;
@@ -32,34 +40,64 @@ class _OwnerFinanceScreenState extends State<OwnerFinanceScreen> {
   @override
   void initState() {
     super.initState();
+    widget.reload?.addListener(_onReload);
     _load();
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    widget.reload?.removeListener(_onReload);
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant OwnerFinanceScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reload != widget.reload) {
+      oldWidget.reload?.removeListener(_onReload);
+      widget.reload?.addListener(_onReload);
+    }
+  }
+
+  void _onReload() {
+    final signal = widget.reload;
+    if (signal != null) {
+      _load(silent: signal.silent);
+    }
+  }
+
+  /// [silent] — без скелетона и без сброса показанных данных при ошибке.
+  Future<void> _load({bool silent = false}) async {
     final token = widget.auth.session?.accessToken;
     if (token == null) {
       return;
     }
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    final request = ++_request;
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     final now = ClubClock.todayInClub();
     try {
       final summary = await widget.client.getJson(
         '/finance/summary?year=${now.year}&month=${now.month}',
         token: token,
       );
-      if (!mounted) {
+      if (!mounted || request != _request) {
         return;
       }
-      setState(() => _summary = summary);
+      setState(() {
+        _error = null;
+        _summary = summary;
+      });
     } catch (_) {
-      if (mounted) {
+      if (mounted && !silent && request == _request) {
         setState(() => _error = 'Не удалось загрузить финансы');
       }
     } finally {
-      if (mounted) {
+      if (mounted && request == _request) {
         setState(() => _loading = false);
       }
     }

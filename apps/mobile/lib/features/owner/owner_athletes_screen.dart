@@ -4,22 +4,30 @@ import '../../core/api_client.dart';
 import '../../design/tokens.dart';
 import '../auth/auth_controller.dart';
 import 'owner_athlete_card_screen.dart';
+import 'owner_reload.dart';
 
 /// Список спортсменов клуба для владельца.
 ///
 /// Отличается от тренерского «Ученики» тем, что показывает всех спортсменов,
 /// а не только назначенных: владелец видит клуб целиком. Данные — `/athletes`.
 class OwnerAthletesScreen extends StatefulWidget {
-  const OwnerAthletesScreen({super.key, required this.auth, required this.client});
+  const OwnerAthletesScreen({super.key, required this.auth, required this.client, this.reload});
 
   final AuthController auth;
   final ApiClient client;
+
+  /// Перезагрузка по сигналу оболочки: возврат в приложение, заход во
+  /// вкладку, кнопка «Обновить» (#260).
+  final OwnerReloadSignal? reload;
 
   @override
   State<OwnerAthletesScreen> createState() => _OwnerAthletesScreenState();
 }
 
 class _OwnerAthletesScreenState extends State<OwnerAthletesScreen> {
+  /// Номер последней загрузки: ответ более ранней не применяется (#259).
+  int _request = 0;
+
   static const _pageSize = 30;
 
   final _searchController = TextEditingController();
@@ -35,12 +43,30 @@ class _OwnerAthletesScreenState extends State<OwnerAthletesScreen> {
   @override
   void initState() {
     super.initState();
+    widget.reload?.addListener(_onReload);
     _scrollController.addListener(_onScroll);
     _load();
   }
 
   @override
+  void didUpdateWidget(covariant OwnerAthletesScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reload != widget.reload) {
+      oldWidget.reload?.removeListener(_onReload);
+      widget.reload?.addListener(_onReload);
+    }
+  }
+
+  void _onReload() {
+    final signal = widget.reload;
+    if (signal != null) {
+      _load(silent: signal.silent);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.reload?.removeListener(_onReload);
     _searchController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -54,16 +80,20 @@ class _OwnerAthletesScreenState extends State<OwnerAthletesScreen> {
     }
   }
 
-  Future<void> _load() async {
+  /// [silent] — без скелетона и без сброса показанных данных при ошибке.
+  Future<void> _load({bool silent = false}) async {
     final token = widget.auth.session?.accessToken;
     if (token == null) {
       return;
     }
 
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    final request = ++_request;
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
 
     try {
       final response = await widget.client.getJson(
@@ -74,21 +104,22 @@ class _OwnerAthletesScreenState extends State<OwnerAthletesScreen> {
       final items = ((response['items'] as List?) ?? const [])
           .whereType<Map<String, dynamic>>()
           .toList();
-      if (!mounted) {
+      if (!mounted || request != _request) {
         return;
       }
       setState(() {
+        _error = null;
         _items
           ..clear()
           ..addAll(items);
         _total = (response['total'] as num?)?.toInt() ?? items.length;
       });
     } catch (_) {
-      if (mounted) {
+      if (mounted && !silent && request == _request) {
         setState(() => _error = 'Не удалось загрузить спортсменов');
       }
     } finally {
-      if (mounted) {
+      if (mounted && request == _request) {
         setState(() => _loading = false);
       }
     }
