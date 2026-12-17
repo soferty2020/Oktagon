@@ -7,6 +7,7 @@ import '../../core/club_clock.dart';
 import '../../design/tokens.dart';
 import '../auth/auth_controller.dart';
 import 'owner_session_details_screen.dart';
+import 'owner_reload.dart';
 
 /// Расписание клуба для владельца: день, неделя и месяц.
 ///
@@ -17,10 +18,14 @@ import 'owner_session_details_screen.dart';
 ///
 /// Время показывается по часам клуба (Asia/Almaty), а не телефона.
 class OwnerScheduleScreen extends StatefulWidget {
-  const OwnerScheduleScreen({super.key, required this.auth, required this.client});
+  const OwnerScheduleScreen({super.key, required this.auth, required this.client, this.reload});
 
   final AuthController auth;
   final ApiClient client;
+
+  /// Перезагрузка по сигналу оболочки: возврат в приложение, заход во
+  /// вкладку, кнопка «Обновить» (#260).
+  final OwnerReloadSignal? reload;
 
   @override
   State<OwnerScheduleScreen> createState() => _OwnerScheduleScreenState();
@@ -31,13 +36,21 @@ enum _Range { day, week, month }
 class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
   _Range _mode = _Range.week;
   DateTime _anchor = ClubClock.todayInClub();
+
+  /// Владелец не уходил с «сегодня»: тогда после полуночи перезагрузка
+  /// переводит экран на новый день, а не показывает вчерашний (#260).
+  bool _followsToday = true;
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _sessions = [];
 
+  /// Номер последней загрузки: ответ более ранней не применяется (#259).
+  int _request = 0;
+
   @override
   void initState() {
     super.initState();
+    widget.reload?.addListener(_onReload);
     _load();
   }
 
@@ -66,15 +79,44 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
     _Range.month => DateTime(_anchor.year, _anchor.month + 1, 0),
   };
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    widget.reload?.removeListener(_onReload);
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant OwnerScheduleScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reload != widget.reload) {
+      oldWidget.reload?.removeListener(_onReload);
+      widget.reload?.addListener(_onReload);
+    }
+  }
+
+  void _onReload() {
+    final signal = widget.reload;
+    if (signal != null) {
+      if (_followsToday) {
+        _anchor = ClubClock.todayInClub();
+      }
+      _load(silent: signal.silent);
+    }
+  }
+
+  /// [silent] — без скелетона и без сброса показанных данных при ошибке.
+  Future<void> _load({bool silent = false}) async {
     final token = widget.auth.session?.accessToken;
     if (token == null) {
       return;
     }
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    final request = ++_request;
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
 
     try {
       final response = await widget.client.getJson(
@@ -85,16 +127,19 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
         ..sort(
           (a, b) => ((a['startsAt'] as String?) ?? '').compareTo((b['startsAt'] as String?) ?? ''),
         );
-      if (!mounted) {
+      if (!mounted || request != _request) {
         return;
       }
-      setState(() => _sessions = list);
+      setState(() {
+        _error = null;
+        _sessions = list;
+      });
     } catch (_) {
-      if (mounted) {
+      if (mounted && !silent && request == _request) {
         setState(() => _error = 'Не удалось загрузить расписание');
       }
     } finally {
-      if (mounted) {
+      if (mounted && request == _request) {
         setState(() => _loading = false);
       }
     }
@@ -102,6 +147,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
 
   void _shift(int direction) {
     setState(() {
+      _followsToday = false;
       _anchor = switch (_mode) {
         _Range.day => _anchor.add(Duration(days: direction)),
         _Range.week => _anchor.add(Duration(days: 7 * direction)),
@@ -129,7 +175,10 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
     if (picked == null) {
       return;
     }
-    setState(() => _anchor = picked);
+    setState(() {
+      _anchor = picked;
+      _followsToday = false;
+    });
     if (_mode == _Range.month) {
       // В месячном режиме выбор даты открывает её день — иначе непонятно,
       // что именно произошло.
@@ -139,12 +188,16 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
   }
 
   void _goToday() {
-    setState(() => _anchor = DateTime.now());
+    setState(() {
+      _anchor = ClubClock.todayInClub();
+      _followsToday = true;
+    });
     _load();
   }
 
   void _openDay(DateTime date) {
     setState(() {
+      _followsToday = false;
       _anchor = date;
       _mode = _Range.day;
     });
