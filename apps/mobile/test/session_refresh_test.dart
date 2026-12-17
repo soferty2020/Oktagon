@@ -3,8 +3,10 @@ import 'package:octagon_mobile/core/api_client.dart';
 import 'package:octagon_mobile/core/api_exception.dart';
 import 'package:octagon_mobile/core/refreshing_api_client.dart';
 
+import 'support/no_file_transfer.dart';
+
 /// Клиент, который отвечает по сценарию: старый токен — 401, новый — данные.
-class _ScriptedClient implements ApiClient {
+class _ScriptedClient with NoFileTransfer implements ApiClient {
   _ScriptedClient({this.rejectToken = 'stale'});
 
   final String rejectToken;
@@ -122,7 +124,7 @@ void main() {
 }
 
 /// Клиент, который всегда отвечает 401 — как просроченная сессия.
-class _AnonymousClient implements ApiClient {
+class _AnonymousClient with NoFileTransfer implements ApiClient {
   Future<Map<String, dynamic>> _deny() async =>
       throw const ApiException(code: 'UNAUTHORIZED', message: 'Сессия истекла', statusCode: 401);
 

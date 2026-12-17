@@ -14,6 +14,7 @@ import {
   type UserProfile,
   type UserView,
   canAccessAthlete,
+  athletePhotoUrl,
   rankLabel,
   resolvePermissions,
 } from '@octagon/contracts';
@@ -268,6 +269,7 @@ export function toLinkedAthlete(record: LinkedAthleteRecord): LinkedAthlete {
     rankLabel: rankLabel(record.rank),
     relation: record.relation,
     isPrimary: record.isPrimary,
+    photoUrl: athletePhotoUrl(record.athleteId, record.photoPath ?? null),
   };
 }
 

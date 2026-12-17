@@ -27,6 +27,7 @@ REST JSON API, versioned prefix: `/api/v1`.
 - /conversations (доступ по участию, не по правам: BR-012); /conversations/contacts — тренеры, которым можно написать лично (#195)
 - /messages
 - /analytics
+- /me/athletes/:id — профиль своего ребёнка; /me/athletes/:id/photo — фото ставит и удаляет только родитель; /athletes/:id/photo — файл фото для любого вошедшего (ADR-0027)
 - /client-errors (публичный приём ошибок админки и приложения) и /errors (группы ошибок, только SUPERADMIN) — мониторинг ошибок, ADR-0026
 
 ## Реестр спортсменов: фильтры, сортировка, пагинация

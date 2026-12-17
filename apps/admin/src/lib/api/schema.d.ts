@@ -1429,6 +1429,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/athletes/{athleteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Профиль своего ребёнка
+         * @description ADR-0027. Группа, зал, тренеры, ступень, дата начала занятий, действующая
+         *     заморозка и фото. Заметок клуба, контактов и сумм нет. Чужой ребёнок — 404.
+         */
+        get: operations["getMyAthleteProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/athletes/{athleteId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Поставить или заменить фото своего ребёнка
+         * @description ADR-0027. Только связанный аккаунт (родитель); администратор и тренер фото
+         *     не меняют. JPEG, PNG или WebP до 5 МБ, тип проверяется по содержимому.
+         */
+        post: operations["uploadMyAthletePhoto"];
+        /** Удалить фото своего ребёнка */
+        delete: operations["deleteMyAthletePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/athletes/{athleteId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Фото спортсмена
+         * @description ADR-0027. Любой вошедший активный пользователь. Не через публичный
+         *     `/media`: фото ребёнка без входа не открывается.
+         */
+        get: operations["getAthletePhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/athletes/{athleteId}/payment-status": {
         parameters: {
             query?: never;
@@ -2383,6 +2447,56 @@ export interface components {
             scopeAllGroups: boolean;
             permissions: components["schemas"]["UserPermissions"];
         };
+        /** @description Профиль ребёнка для родителя (ADR-0027) */
+        MyAthleteProfile: {
+            /** Format: uuid */
+            id: string;
+            firstName: string;
+            lastName: string;
+            middleName?: string | null;
+            /** Format: date */
+            birthDate?: string | null;
+            status: components["schemas"]["AthleteStatus"];
+            beltGrade: components["schemas"]["BeltGrade"];
+            rank?: string | null;
+            rankLabel?: string | null;
+            /** Format: date */
+            beltAwardedAt?: string | null;
+            photoUrl: string | null;
+            group: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+            hall: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+            /** @description Тренеры группы, основной первым */
+            trainers: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * Format: uuid
+                 * @description Аккаунт тренера для личного чата; null — тренер без входа
+                 */
+                userId?: string | null;
+                displayName: string;
+                isPrimary: boolean;
+            }[];
+            /**
+             * Format: date
+             * @description Первое зачисление в группу
+             */
+            startedOn: string | null;
+            activeFreeze: {
+                /** Format: date */
+                startedOn: string;
+                /** Format: date */
+                endedOn?: string | null;
+            } | null;
+        };
         LinkedAthlete: {
             /** Format: uuid */
             id: string;
@@ -2404,6 +2518,11 @@ export interface components {
              */
             relation: string;
             isPrimary: boolean;
+            /**
+             * @description Фото (ADR-0027): путь относительно базового URL API, например
+             *     `/athletes/{id}/photo?v=...`. Отдаётся только вошедшему пользователю.
+             */
+            photoUrl?: string | null;
         };
         CreateInviteRequest: {
             /** Format: email */
@@ -2621,6 +2740,11 @@ export interface components {
             phone?: string | null;
             /** Format: email */
             email?: string | null;
+            /**
+             * @description Фото (ADR-0027): путь относительно базового URL API, например
+             *     `/athletes/{id}/photo?v=...`. Отдаётся только вошедшему пользователю.
+             */
+            photoUrl?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -7477,6 +7601,118 @@ export interface operations {
                     "application/json": components["schemas"]["DebtRulesVersion"][];
                 };
             };
+        };
+    };
+    getMyAthleteProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athleteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Профиль ребёнка */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAthleteProfile"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    uploadMyAthletePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athleteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Фото сохранено */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        photoUrl: string | null;
+                    };
+                };
+            };
+            /** @description Не изображение или файл не передан */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteMyAthletePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athleteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Фото удалено */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAthletePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athleteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Изображение */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                    "image/png": string;
+                    "image/webp": string;
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
         };
     };
     getAthletePaymentStatus: {

@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
 
 import { PrismaService } from '../src/prisma/prisma.service';
 import { AuditService } from '../src/modules/audit/audit.service';
+import { AthletePhotoService } from '../src/modules/athletes/athlete-photo.service';
 import { AthletesRepository, PrismaAthletesRepository } from '../src/modules/athletes/athletes.repository';
 import { AthletesService } from '../src/modules/athletes/athletes.service';
 import { GroupsRepository, PrismaGroupsRepository } from '../src/modules/groups/groups.repository';
@@ -40,6 +41,8 @@ describe('Release readiness: запись (db e2e, требуется PostgreSQL
         PrismaGroupsRepository,
         { provide: GroupsRepository, useExisting: PrismaGroupsRepository },
         { provide: AuditService, useValue: { recordSafely: async () => null } },
+        // Файлы фото здесь не участвуют (ADR-0027).
+        { provide: AthletePhotoService, useValue: { removeFile: async () => undefined } },
         // Права суперадмина: контакты видны, доступ ко всем группам есть.
         {
           provide: PermissionResolver,

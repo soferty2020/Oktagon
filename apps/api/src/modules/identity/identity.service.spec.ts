@@ -107,6 +107,7 @@ describe('toLinkedAthlete', () => {
       rankLabel: null,
       relation: 'PARENT',
       isPrimary: true,
+      photoUrl: null,
     });
   });
 

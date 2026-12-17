@@ -49,6 +49,11 @@ ull — миграция не смогла вывести ступень одн�
   /** Контакты: только при праве `athletes.contacts.view` (docs/15-security.md). */
   phone: string | null;
   email: string | null;
+  /**
+   * Фото спортсмена (ADR-0027): путь относительно базового URL API,
+   * `null` — фото нет. Файл отдаётся только вошедшему пользователю.
+   */
+  photoUrl: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -159,4 +164,55 @@ export function applyContactsVisibility<T extends { phone: string | null; email:
     return athlete;
   }
   return { ...athlete, phone: null, email: null };
+}
+
+/**
+ * Адрес фото спортсмена (ADR-0027) относительно базового URL API.
+ *
+ * Параметр `v` — имя файла: после замены фото адрес меняется, и клиент не
+ * показывает старую картинку из кеша.
+ */
+export function athletePhotoUrl(athleteId: string, photoPath: string | null): string | null {
+  if (!photoPath) {
+    return null;
+  }
+  const file = photoPath.split('/').pop() ?? '';
+  const version = file.replace(/\.[a-z]+$/i, '');
+  return `/athletes/${athleteId}/photo?v=${version}`;
+}
+
+/**
+ * Профиль ребёнка для родителя (`GET /me/athletes/:id`, ADR-0027).
+ *
+ * Только то, что нужно семье: заметок клуба, контактов и сумм здесь нет.
+ * Аттестации, соревнования, посещаемость и статус оплаты приходят из своих
+ * маршрутов: профиль их не дублирует.
+ */
+export interface MyAthleteProfile {
+  id: string;
+  firstName: string;
+  lastName: string;
+  middleName: string | null;
+  /** YYYY-MM-DD. */
+  birthDate: string | null;
+  status: AthleteStatus;
+  beltGrade: BeltGrade;
+  rank: string | null;
+  rankLabel: string | null;
+  /** YYYY-MM-DD. */
+  beltAwardedAt: string | null;
+  photoUrl: string | null;
+  group: { id: string; name: string } | null;
+  hall: { id: string; name: string } | null;
+  /** Тренеры группы, основной первым. `userId` — для личного чата. */
+  trainers: Array<{ id: string; userId: string | null; displayName: string; isPrimary: boolean }>;
+  /** Дата начала занятий в клубе: первое зачисление в группу (YYYY-MM-DD). */
+  startedOn: string | null;
+  /** Действующая заморозка; `null` — не заморожен. */
+  activeFreeze: { startedOn: string; endedOn: string | null } | null;
+}
+
+/** Ответ на загрузку фото. */
+export interface AthletePhotoView {
+  photoUrl: string | null;
 }

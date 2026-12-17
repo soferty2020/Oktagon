@@ -6,6 +6,7 @@ import 'features/attestations/attestation_controller.dart';
 import 'features/attestations/attestation_repository.dart';
 import 'features/chat/chat_repository.dart';
 import 'features/chat/chats_controller.dart';
+import 'features/child_profile/child_profile_repository.dart';
 import 'features/groups/group_repository.dart';
 import 'features/home/member_home_controller.dart';
 import 'features/news/news_controller.dart';
@@ -38,6 +39,7 @@ class SessionControllers {
     required this.trainerStudents,
     required this.attestations,
     required this.trialRequests,
+    this.childProfile,
   });
 
   /// Набор поверх общих репозиториев.
@@ -72,6 +74,8 @@ class SessionControllers {
       // Аттестации и заявки: нужны тренеру в зале и руководителю на телефоне.
       attestations: AttestationController(repository: ApiAttestationRepository(client: client)),
       trialRequests: TrialRequestsController(repository: TrialRequestsRepository(client: client)),
+      // Профиль и фото ребёнка (ADR-0027): кеш фото живёт в пределах сессии.
+      childProfile: ChildProfileRepository(client: client),
     );
   }
 
@@ -91,4 +95,7 @@ class SessionControllers {
 
   /// Заявки на пробную: работа администратора.
   final TrialRequestsController trialRequests;
+
+  /// Профиль ребёнка и фото (ADR-0027).
+  final ChildProfileRepository? childProfile;
 }

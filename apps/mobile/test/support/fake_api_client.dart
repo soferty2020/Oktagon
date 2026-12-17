@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:octagon_mobile/core/api_client.dart';
 import 'package:octagon_mobile/core/api_exception.dart';
 
@@ -48,6 +50,47 @@ class FakeApiClient implements ApiClient {
   Future<Map<String, dynamic>> patchJson(String path, {Map<String, dynamic>? body, String? token}) {
     queries.add(null);
     return _respond('PATCH $path', token);
+  }
+
+  /// Загруженные файлы по порядку: имя и тип (ADR-0027).
+  final List<({String path, String filename, String contentType, int size})> uploads = [];
+
+  /// Двоичные ответы `GET путь` (фото спортсмена).
+  final Map<String, Uint8List> bytes = {};
+
+  @override
+  Future<Map<String, dynamic>> deleteJson(String path, {String? token}) {
+    queries.add(null);
+    return _respond('DELETE $path', token);
+  }
+
+  @override
+  Future<Map<String, dynamic>> postFile(
+    String path, {
+    required Uint8List bytes,
+    required String filename,
+    required String contentType,
+    String field = 'file',
+    String? token,
+  }) {
+    queries.add(null);
+    uploads.add((path: path, filename: filename, contentType: contentType, size: bytes.length));
+    return _respond('POST $path', token);
+  }
+
+  @override
+  Future<Uint8List> getBytes(String path, {String? token}) async {
+    calls.add('GET $path');
+    tokens.add(token);
+    final error = errors['GET $path'];
+    if (error != null) {
+      throw error;
+    }
+    final body = bytes[path];
+    if (body == null) {
+      throw const ApiException(code: 'NOT_FOUND', message: 'Фото не найдено', statusCode: 404);
+    }
+    return body;
   }
 
   Future<Map<String, dynamic>> _respond(String call, String? token) async {

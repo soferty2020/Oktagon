@@ -3303,6 +3303,132 @@ paths:
                 items:
                   $ref: '#/components/schemas/DebtRulesVersion'
 
+  /me/athletes/{athleteId}:
+    get:
+      tags: [me]
+      summary: Профиль своего ребёнка
+      description: |
+        ADR-0027. Группа, зал, тренеры, ступень, дата начала занятий, действующая
+        заморозка и фото. Заметок клуба, контактов и сумм нет. Чужой ребёнок — 404.
+      operationId: getMyAthleteProfile
+      parameters:
+        - name: athleteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Профиль ребёнка
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyAthleteProfile'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /me/athletes/{athleteId}/photo:
+    post:
+      tags: [me]
+      summary: Поставить или заменить фото своего ребёнка
+      description: |
+        ADR-0027. Только связанный аккаунт (родитель); администратор и тренер фото
+        не меняют. JPEG, PNG или WebP до 5 МБ, тип проверяется по содержимому.
+      operationId: uploadMyAthletePhoto
+      parameters:
+        - name: athleteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Фото сохранено
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [photoUrl]
+                properties:
+                  photoUrl:
+                    type: string
+                    nullable: true
+        '400':
+          description: Не изображение или файл не передан
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [me]
+      summary: Удалить фото своего ребёнка
+      operationId: deleteMyAthletePhoto
+      parameters:
+        - name: athleteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Фото удалено
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /athletes/{athleteId}/photo:
+    get:
+      tags: [athletes]
+      summary: Фото спортсмена
+      description: |
+        ADR-0027. Любой вошедший активный пользователь. Не через публичный
+        `/media`: фото ребёнка без входа не открывается.
+      operationId: getAthletePhoto
+      parameters:
+        - name: athleteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Изображение
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /me/athletes/{athleteId}/payment-status:
     get:
       tags: [me]
@@ -5357,6 +5483,99 @@ components:
         permissions:
           $ref: '#/components/schemas/UserPermissions'
 
+    MyAthleteProfile:
+      type: object
+      description: Профиль ребёнка для родителя (ADR-0027)
+      required: [id, firstName, lastName, status, beltGrade, photoUrl, group, hall, trainers, startedOn, activeFreeze]
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        middleName:
+          type: string
+          nullable: true
+        birthDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/AthleteStatus'
+        beltGrade:
+          $ref: '#/components/schemas/BeltGrade'
+        rank:
+          type: string
+          nullable: true
+        rankLabel:
+          type: string
+          nullable: true
+        beltAwardedAt:
+          type: string
+          format: date
+          nullable: true
+        photoUrl:
+          type: string
+          nullable: true
+        group:
+          type: object
+          nullable: true
+          required: [id, name]
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+        hall:
+          type: object
+          nullable: true
+          required: [id, name]
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+        trainers:
+          type: array
+          description: Тренеры группы, основной первым
+          items:
+            type: object
+            required: [id, displayName, isPrimary]
+            properties:
+              id:
+                type: string
+                format: uuid
+              userId:
+                type: string
+                format: uuid
+                nullable: true
+                description: Аккаунт тренера для личного чата; null — тренер без входа
+              displayName:
+                type: string
+              isPrimary:
+                type: boolean
+        startedOn:
+          type: string
+          format: date
+          nullable: true
+          description: Первое зачисление в группу
+        activeFreeze:
+          type: object
+          nullable: true
+          required: [startedOn]
+          properties:
+            startedOn:
+              type: string
+              format: date
+            endedOn:
+              type: string
+              format: date
+              nullable: true
+
     LinkedAthlete:
       type: object
       required: [id, firstName, lastName, status, relation, isPrimary]
@@ -5390,6 +5609,12 @@ components:
           example: PARENT
         isPrimary:
           type: boolean
+        photoUrl:
+          type: string
+          nullable: true
+          description: |
+            Фото (ADR-0027): путь относительно базового URL API, например
+            `/athletes/{id}/photo?v=...`. Отдаётся только вошедшему пользователю.
 
     CreateInviteRequest:
       type: object
@@ -5790,6 +6015,12 @@ components:
           type: string
           format: email
           nullable: true
+        photoUrl:
+          type: string
+          nullable: true
+          description: |
+            Фото (ADR-0027): путь относительно базового URL API, например
+            `/athletes/{id}/photo?v=...`. Отдаётся только вошедшему пользователю.
         createdAt:
           type: string
           format: date-time

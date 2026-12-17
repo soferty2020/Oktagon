@@ -13,9 +13,10 @@ import 'package:octagon_mobile/features/trainer/trainer_repository.dart';
 import 'package:octagon_mobile/session_controllers.dart';
 
 import 'support/in_memory_token_storage.dart';
+import 'support/no_file_transfer.dart';
 
 /// Сервер без данных: любой запрос получает пустой список.
-class _EmptyClient implements ApiClient {
+class _EmptyClient with NoFileTransfer implements ApiClient {
   Future<Map<String, dynamic>> _empty() async => {'data': <Object>[]};
 
   @override

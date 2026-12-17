@@ -98,11 +98,15 @@ async function forward(request: NextRequest, path: string[]): Promise<NextRespon
   const response = result.response;
 
   // Тело пересылаем как есть: контракт API уже описывает формат ошибок.
-  const payload = await response.text();
+  // Байтами, а не текстом: через прокси идут и фото спортсменов (ADR-0027),
+  // а `text()` испортил бы двоичный файл.
+  const payload = await response.arrayBuffer();
+  const cacheControl = response.headers.get('cache-control');
   return new NextResponse(payload, {
     status: response.status,
     headers: {
       'content-type': response.headers.get('content-type') ?? 'application/json',
+      ...(cacheControl ? { 'cache-control': cacheControl } : {}),
     },
   });
 }
