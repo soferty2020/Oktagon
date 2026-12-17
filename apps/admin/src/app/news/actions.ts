@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 
 import { apiFetch, type ApiFailure } from '@/lib/api/client';
+import { pickNewsImageFiles } from '@/lib/news-image-files';
+import { uploadNewsImageFile } from '@/lib/server/news-images';
 import { getCurrentUser, readTokens } from '@/lib/server/session';
 
 export interface NewsFormState {
@@ -65,6 +67,12 @@ export async function createNewsAction(
     return { error: 'Укажите текст новости' };
   }
 
+  // Фото проверяем до создания: иначе новость появилась бы без части снимков.
+  const picked = pickNewsImageFiles(formData.getAll('images'));
+  if (!picked.ok) {
+    return { error: picked.error };
+  }
+
   const state = await withSession<{ id: string }>(
     (accessToken) =>
       apiFetch('/news', {
@@ -79,8 +87,38 @@ export async function createNewsAction(
     return { error: state.error ?? 'Новость не создана' };
   }
 
-  revalidateNews(state.data.id);
-  return { success: state.success, createdId: state.data.id };
+  const postId = state.data.id;
+  const failed = await uploadCreatedPostImages(postId, picked.files);
+
+  revalidateNews(postId);
+  if (failed.length > 0) {
+    return {
+      error: `Новость сохранена, но не все фото загрузились (${failed.join('; ')}). Добавьте их в карточке новости.`,
+      createdId: postId,
+    };
+  }
+  return { success: state.success, createdId: postId };
+}
+
+/** Загружает фото только что созданной новости по одному, в порядке выбора. */
+async function uploadCreatedPostImages(postId: string, files: File[]): Promise<string[]> {
+  if (files.length === 0) {
+    return [];
+  }
+
+  const { accessToken } = await readTokens();
+  if (!accessToken) {
+    return ['сессия истекла'];
+  }
+
+  const failed: string[] = [];
+  for (const file of files) {
+    const error = await uploadNewsImageFile(postId, file, accessToken);
+    if (error) {
+      failed.push(`${file.name}: ${error}`);
+    }
+  }
+  return failed;
 }
 
 /** Правка новости: автор правит свою, `news.edit` — чужую. */

@@ -121,6 +121,10 @@ export default async function NewsPostPage({ params }: { params: Promise<{ id: s
         ) : null}
       </article>
 
+      <div className="mt-6">
+        <NewsImagesBlock canEdit={data.canEdit && !data.archivedAt} images={data.images} postId={data.id} />
+      </div>
+
       {data.canEdit && !data.archivedAt ? (
         <section className="mt-6 rounded-card border border-line bg-surface p-5">
           <h2 className="text-sm font-semibold text-ink">Изменить новость</h2>
@@ -132,10 +136,6 @@ export default async function NewsPostPage({ params }: { params: Promise<{ id: s
           </div>
         </section>
       ) : null}
-
-      <div className="mt-6">
-        <NewsImagesBlock canEdit={data.canEdit && !data.archivedAt} images={data.images} postId={data.id} />
-      </div>
 
       <section className="mt-6 rounded-card border border-line bg-surface p-5">
         <h2 className="text-sm font-semibold text-ink">Комментарии: {data.commentsCount}</h2>
