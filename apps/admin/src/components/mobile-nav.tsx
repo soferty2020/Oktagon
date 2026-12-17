@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { isNavActive } from '@/lib/nav-active';
 import { Icon, type IconName } from '@/components/icons';
 
 /**
@@ -22,7 +23,12 @@ import { Icon, type IconName } from '@/components/icons';
 export function MobileNav({
   items,
 }: {
-  items: readonly { href: string; label: string; icon: IconName }[];
+  items: readonly {
+    href: string;
+    label: string;
+    icon: IconName;
+    alsoActiveOn?: readonly string[];
+  }[];
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -36,9 +42,9 @@ export function MobileNav({
 
     const panel = panelRef.current;
     const focusable = panel
-      ? Array.from(
-          panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
-        ).filter((element) => element.offsetParent !== null)
+      ? Array.from(panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')).filter(
+          (element) => element.offsetParent !== null,
+        )
       : [];
 
     focusable[0]?.focus();
@@ -125,8 +131,7 @@ export function MobileNav({
 
             <nav className="flex-1 overflow-y-auto px-3 pb-6">
               {items.map((item) => {
-                const active =
-                  item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+                const active = isNavActive(pathname, item.href, item.alsoActiveOn);
 
                 return (
                   <Link

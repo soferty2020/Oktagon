@@ -28,7 +28,8 @@ const SECTIONS: readonly { prefix: string; title: string }[] = [
   { prefix: '/news', title: 'Новости' },
   { prefix: '/chats', title: 'Чаты' },
   { prefix: '/users', title: 'Пользователи' },
-  { prefix: '/errors', title: 'Ошибки' },
+  { prefix: '/journal', title: 'Журнал' },
+  { prefix: '/errors', title: 'Журнал' },
   { prefix: '/invite', title: 'Приглашение' },
   { prefix: '/settings', title: 'Настройки' },
 ];

@@ -32,15 +32,11 @@ describe('PasswordService', () => {
 
   it('отвергает хеш чужого формата, не падая с ошибкой', async () => {
     // Временный scrypt из ранних версий seed не должен давать 500.
-    await expect(
-      service.verify('any', 'scrypt$deadbeef$0011223344'),
-    ).resolves.toBe(false);
+    await expect(service.verify('any', 'scrypt$deadbeef$0011223344')).resolves.toBe(false);
   });
 
   it('отвергает поврежденный Argon2-хеш, не падая с ошибкой', async () => {
-    await expect(service.verify('any', `${ARGON2ID_PREFIX}not-a-valid-hash`)).resolves.toBe(
-      false,
-    );
+    await expect(service.verify('any', `${ARGON2ID_PREFIX}not-a-valid-hash`)).resolves.toBe(false);
   });
 
   it('выдает разные хеши для одного пароля (соль случайна)', async () => {

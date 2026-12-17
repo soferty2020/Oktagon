@@ -31,7 +31,10 @@ export function hashInviteToken(token: string): string {
 
 // Код приглашения — тот же алгоритм, что у кода привязки родителя (ADR-0015).
 // Переэкспорт, чтобы не переписывать существующие импорты и тесты.
-export { generateLinkCode as generateInviteCode, hashLinkCode as hashInviteCode } from '../../shared/link-code';
+export {
+  generateLinkCode as generateInviteCode,
+  hashLinkCode as hashInviteCode,
+} from '../../shared/link-code';
 
 export interface CreateInviteInput {
   email: string;
@@ -240,6 +243,8 @@ export class InviteService {
       action: AuditAction.AUTH_INVITE_ACCEPTED,
       entityType: AuditEntityType.USER_INVITE,
       entityId: invite.id,
+      // Принимающий ещё не вошёл: автор — созданный по приглашению аккаунт (#277).
+      actorUserId: user.id,
       after: { userId: user.id, email, role: invite.role },
     });
 
@@ -293,10 +298,7 @@ export class InviteService {
       return byToken;
     }
 
-    throw new ApiException(
-      'INVITE_INVALID' satisfies ApiErrorCode,
-      'Укажите токен приглашения',
-    );
+    throw new ApiException('INVITE_INVALID' satisfies ApiErrorCode, 'Укажите токен приглашения');
   }
 
   private inviteTtlHours(): number {

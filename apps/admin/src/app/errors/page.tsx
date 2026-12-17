@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { AppShell, Notice, PageHeader } from '@/components/app-shell';
 import { EmptyState } from '@/components/empty-state';
+import { JournalTabs } from '@/components/journal-tabs';
 import { StatusBadge } from '@/components/status-badge';
 import { fieldClass, primaryButtonClass } from '@/components/ui';
 import { KpiCard, KpiGrid } from '@/components/ui/kpi-card';
@@ -26,7 +27,7 @@ export const metadata = {
 const PAGE_SIZE = 50;
 
 /**
- * Раздел «Ошибки» (#252, ADR-0026): ошибки API, админки и мобильного
+ * Вкладка «Ошибки» раздела «Журнал» (#252, ADR-0026, #277): ошибки API, админки и мобильного
  * приложения, сгруппированные по отпечатку.
  *
  * Только суперадминистратор — как журнал действий. Страница не показывает
@@ -59,9 +60,11 @@ export default async function ErrorsPage({
   return (
     <AppShell user={user}>
       <PageHeader
-        title="Ошибки"
+        title="Журнал"
         description="Сбои API, админки и приложения. Одинаковые ошибки собраны в одну строку со счётчиком."
       />
+
+      {isSuperAdmin ? <JournalTabs active="errors" /> : null}
 
       {!isSuperAdmin ? (
         <Notice tone="error">Раздел доступен только руководителю клуба.</Notice>

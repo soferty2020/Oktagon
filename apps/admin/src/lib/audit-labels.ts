@@ -18,6 +18,7 @@ const ACTIONS: Record<string, string> = {
   'auth.invite_accepted': 'Приглашение принято',
   'auth.password_reset_requested': 'Запрошен сброс пароля',
   'auth.password_reset_completed': 'Пароль сменён по ссылке',
+  'auth.registered': 'Самостоятельная регистрация',
 
   // Пользователи и права
   'user.invited': 'Пользователь приглашён',
@@ -27,6 +28,17 @@ const ACTIONS: Record<string, string> = {
   'user.archived': 'Пользователь архивирован',
   'permission.granted': 'Право выдано',
   'permission.revoked': 'Право отозвано',
+
+  // Заявки на пробную тренировку
+  'trial_request.created': 'Заявка на пробную получена',
+  'trial_request.status_changed': 'Статус заявки изменён',
+
+  // Привязка родителя к ребёнку
+  'athlete.link_code_issued': 'Выдан код привязки',
+  'athlete.linked_by_code': 'Ребёнок привязан по коду',
+  'link_request.created': 'Запрос на привязку отправлен',
+  'link_request.approved': 'Запрос на привязку одобрен',
+  'link_request.rejected': 'Запрос на привязку отклонён',
 
   // Структура клуба
   'branch.created': 'Зал создан',
@@ -43,6 +55,7 @@ const ACTIONS: Record<string, string> = {
   'athlete.created': 'Спортсмен создан',
   'athlete.updated': 'Спортсмен изменён',
   'athlete.archived': 'Спортсмен архивирован',
+  'athlete.erased': 'Персональные данные стёрты',
   'athlete.certified': 'Аттестация спортсмена',
   'athlete.certification_cancelled': 'Аттестация отменена',
   'athlete.account_linked': 'Аккаунт привязан',
@@ -91,6 +104,7 @@ const ACTIONS: Record<string, string> = {
   'finance.payment_refund_voided': 'Возврат отменён',
   'finance.period_marked_fully_paid': 'Отмечена полная оплата',
   'finance.period_fully_paid_unmarked': 'Отметка полной оплаты снята',
+  'finance.exported': 'Выгрузка финансов',
   'freeze.created': 'Заморозка открыта',
   'freeze.updated': 'Заморозка изменена',
   'freeze.closed': 'Заморозка завершена',
@@ -100,10 +114,35 @@ const ACTIONS: Record<string, string> = {
   'news.updated': 'Новость изменена',
   'news.archived': 'Новость архивирована',
   'news.comment_deleted': 'Комментарий удалён',
+  'news.image_added': 'Фото к новости добавлено',
+  'news.image_removed': 'Фото новости удалено',
   'chat.conversation_created': 'Диалог создан',
   'chat.member_added': 'Участник добавлен в диалог',
   'chat.member_removed': 'Участник удалён из диалога',
   'chat.message_deleted': 'Сообщение удалено',
+
+  // Соревнования
+  'competition.created': 'Соревнование создано',
+  'competition.updated': 'Соревнование изменено',
+  'competition.cancelled': 'Соревнование отменено',
+  'competition.published': 'Соревнование опубликовано',
+  'competition.participant_added': 'Участник соревнования добавлен',
+  'competition.participant_removed': 'Участник соревнования снят',
+  'competition.entry_added': 'Заявка в категорию добавлена',
+  'competition.result_recorded': 'Результат соревнования внесён',
+  'competition.result_corrected': 'Результат соревнования исправлен',
+  'competition.match_recorded': 'Поединок записан',
+
+  // Аттестации как мероприятия
+  'attestation.event_created': 'Аттестация назначена',
+  'attestation.event_updated': 'Аттестация изменена',
+  'attestation.event_cancelled': 'Аттестация отменена',
+  'attestation.event_published': 'Аттестация опубликована',
+  'attestation.participant_added': 'Участник аттестации добавлен',
+  'attestation.participant_removed': 'Участник аттестации снят',
+  'attestation.participant_updated': 'Участник аттестации изменён',
+  'attestation.result_recorded': 'Результат аттестации внесён',
+  'attestation.result_corrected': 'Результат аттестации исправлен',
 
   // Настройки
   'settings.club_updated': 'Профиль клуба изменён',
@@ -116,12 +155,20 @@ const ENTITIES: Record<string, string> = {
   User: 'Пользователь',
   UserPermission: 'Право пользователя',
   UserInvite: 'Приглашение',
+  LinkRequest: 'Запрос на привязку',
+  TrialRequest: 'Заявка на пробную',
   RefreshToken: 'Сессия',
   Branch: 'Зал',
   Hall: 'Зал',
   TrainerProfile: 'Тренер',
   Athlete: 'Спортсмен',
   Certification: 'Аттестация',
+  CertificationEvent: 'Аттестация (мероприятие)',
+  CertificationParticipant: 'Участник аттестации',
+  Competition: 'Соревнование',
+  CompetitionCategory: 'Категория соревнования',
+  CompetitionParticipant: 'Участник соревнования',
+  CompetitionEntry: 'Заявка в категорию',
   UserAthlete: 'Связь аккаунта',
   Group: 'Группа',
   GroupBranch: 'Зал группы',
