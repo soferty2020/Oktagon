@@ -95,7 +95,9 @@ describe('InviteService', () => {
         createdBy: 'admin-1',
       });
 
-      expect(invites.create).toHaveBeenCalledWith(expect.objectContaining({ role: 'SUPERADMIN' }));
+      expect(invites.create).toHaveBeenCalledWith(
+        expect.objectContaining({ role: 'SUPERADMIN' }),
+      );
     });
 
     it('создает приглашение и возвращает токен один раз', async () => {
