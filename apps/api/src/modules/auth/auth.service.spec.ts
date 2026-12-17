@@ -102,7 +102,8 @@ describe('AuthService', () => {
     expect(repository.findUserForAuth).toHaveBeenCalledWith('parent@example.com');
     expect(repository.markLogin).toHaveBeenCalledWith('user-1');
     expect(audit.recordSafely).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'auth.login_succeeded' }),
+      // Автор входа — сам пользователь, а не «система» (#277).
+      expect.objectContaining({ action: 'auth.login_succeeded', actorUserId: 'user-1' }),
     );
   });
 
@@ -327,11 +328,12 @@ describe('AuthService', () => {
   });
 
   it('отзывает refresh-токен при выходе', async () => {
+    refreshTokens.revoke.mockResolvedValue('user-1');
     await service.logout('refresh-1');
 
     expect(refreshTokens.revoke).toHaveBeenCalledWith('refresh-1');
     expect(audit.recordSafely).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'auth.logout' }),
+      expect.objectContaining({ action: 'auth.logout', actorUserId: 'user-1' }),
     );
   });
 

@@ -240,6 +240,8 @@ export class InviteService {
       action: AuditAction.AUTH_INVITE_ACCEPTED,
       entityType: AuditEntityType.USER_INVITE,
       entityId: invite.id,
+      // Принимающий ещё не вошёл: автор — созданный по приглашению аккаунт (#277).
+      actorUserId: user.id,
       after: { userId: user.id, email, role: invite.role },
     });
 

@@ -238,15 +238,19 @@ export class RefreshTokenService {
   }
 
   /** Отзывает один токен (выход из системы). */
-  async revoke(token: string): Promise<void> {
+  async revoke(token: string): Promise<string | null> {
     try {
       const payload = await this.signer.verify(token);
       await this.prisma.db.refreshToken.updateMany({
         where: { id: payload.jti, revokedAt: null },
         data: { revokedAt: new Date() },
       });
+      // Владелец токена нужен журналу (#277): выход идёт без access-токена,
+      // и иначе в журнале не видно, кто вышел.
+      return payload.sub;
     } catch {
       // Выход с невалидным токеном не является ошибкой: цель уже достигнута.
+      return null;
     }
   }
 

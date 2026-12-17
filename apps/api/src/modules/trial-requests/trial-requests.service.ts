@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
   ApiErrorCode,
+  AuditAction,
+  AuditEntityType,
   isFinalTrialStatus,
   type CreateTrialRequestInput,
   type TrialRequestStatus,
@@ -8,11 +10,9 @@ import {
 } from '@octagon/contracts';
 
 import { ApiException } from '../../shared/api-exception';
+import { AuditService } from '../audit/audit.service';
 import { RateLimiterService } from '../auth/rate-limiter.service';
-import {
-  TrialRequestsRepository,
-  toTrialRequestView,
-} from './trial-requests.repository';
+import { TrialRequestsRepository, toTrialRequestView } from './trial-requests.repository';
 
 /**
  * Редакция согласия на обработку ПДн (#56, SEC-15).
@@ -40,6 +40,7 @@ export class TrialRequestsService {
   constructor(
     private readonly repository: TrialRequestsRepository,
     private readonly rateLimiter: RateLimiterService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(status?: TrialRequestStatus): Promise<TrialRequestView[]> {
@@ -52,7 +53,10 @@ export class TrialRequestsService {
    * Если honeypot заполнен, возвращаем «успех» и ничего не создаём: бот не должен
    * понять, что его отсеяли, иначе начнёт перебирать поля.
    */
-  async submit(input: CreateTrialRequestInput, ip: string | null): Promise<TrialRequestView | null> {
+  async submit(
+    input: CreateTrialRequestInput,
+    ip: string | null,
+  ): Promise<TrialRequestView | null> {
     if (input.website && input.website.trim().length > 0) {
       this.logger.warn(`Заявка отклонена honeypot (ip ${ip ?? 'unknown'})`);
       return null;
@@ -98,6 +102,17 @@ export class TrialRequestsService {
     });
 
     this.logger.log(`Заявка ${record.id}: создана`);
+
+    // Журнал (#277): в записи нет имени и телефона — они есть в самой заявке,
+    // а журнал не должен размножать персональные данные. Сбой аудита не
+    // отменяет уже принятую заявку.
+    await this.audit.recordSafely({
+      action: AuditAction.TRIAL_REQUEST_CREATED,
+      entityType: AuditEntityType.TRIAL_REQUEST,
+      entityId: record.id,
+      after: { status: record.status, source: record.source },
+    });
+
     return toTrialRequestView(record);
   }
 
@@ -120,6 +135,18 @@ export class TrialRequestsService {
     }
 
     const record = await this.repository.updateStatus(id, status, callerId);
+
+    if (existing.status !== record.status) {
+      await this.audit.recordSafely({
+        action: AuditAction.TRIAL_REQUEST_STATUS_CHANGED,
+        entityType: AuditEntityType.TRIAL_REQUEST,
+        entityId: id,
+        actorUserId: callerId,
+        before: { status: existing.status },
+        after: { status: record.status },
+      });
+    }
+
     return toTrialRequestView(record);
   }
 }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { Icon, type IconName } from '@/components/icons';
+import { isNavActive } from '@/lib/nav-active';
 
 /**
  * Пункт боковой навигации.
@@ -20,13 +21,15 @@ export function NavLink({
   href,
   label,
   icon,
+  alsoActiveOn,
 }: {
   href: string;
   label: string;
   icon: IconName;
+  alsoActiveOn?: readonly string[];
 }) {
   const pathname = usePathname();
-  const isActive = href === '/' ? pathname === '/' : pathname.startsWith(href);
+  const isActive = isNavActive(pathname, href, alsoActiveOn);
 
   return (
     <Link

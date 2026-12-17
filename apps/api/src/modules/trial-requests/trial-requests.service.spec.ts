@@ -1,3 +1,4 @@
+import type { AuditService } from '../audit/audit.service';
 import type { RateLimiterService } from '../auth/rate-limiter.service';
 import type { TrialRequestsRepository } from './trial-requests.repository';
 import { TrialRequestsService } from './trial-requests.service';
@@ -11,6 +12,7 @@ import { TrialRequestsService } from './trial-requests.service';
 describe('TrialRequestsService', () => {
   let repository: jest.Mocked<TrialRequestsRepository>;
   let rateLimiter: { consume: jest.Mock };
+  let audit: { recordSafely: jest.Mock };
   let service: TrialRequestsService;
 
   const record = (overrides: Record<string, unknown> = {}) => ({
@@ -34,21 +36,26 @@ describe('TrialRequestsService', () => {
     repository = {
       list: jest.fn().mockResolvedValue([record()]),
       findById: jest.fn().mockResolvedValue(record()),
-      create: jest.fn().mockImplementation((input: Record<string, unknown>) =>
-        Promise.resolve(record(input)),
-      ),
-      updateStatus: jest.fn().mockImplementation((_id: string, status: string) =>
-        Promise.resolve(record({ status })),
-      ),
+      create: jest
+        .fn()
+        .mockImplementation((input: Record<string, unknown>) => Promise.resolve(record(input))),
+      updateStatus: jest
+        .fn()
+        .mockImplementation((_id: string, status: string) => Promise.resolve(record({ status }))),
     } as unknown as jest.Mocked<TrialRequestsRepository>;
 
     rateLimiter = {
-      consume: jest.fn().mockResolvedValue({ allowed: true, remaining: 4, retryAfterSeconds: 3600 }),
+      consume: jest
+        .fn()
+        .mockResolvedValue({ allowed: true, remaining: 4, retryAfterSeconds: 3600 }),
     };
+
+    audit = { recordSafely: jest.fn().mockResolvedValue(null) };
 
     service = new TrialRequestsService(
       repository,
       rateLimiter as unknown as RateLimiterService,
+      audit as unknown as AuditService,
     );
   });
 
@@ -105,5 +112,41 @@ describe('TrialRequestsService', () => {
 
     expect(result.status).toBe('CONTACTED');
     expect(repository.updateStatus).toHaveBeenCalledWith('request-1', 'CONTACTED', 'admin-1');
+  });
+
+  describe('журнал действий (#277)', () => {
+    it('новая заявка попадает в журнал без имени и телефона', async () => {
+      await service.submit({ name: 'Анна', phone: '+79991234567', consent: true }, '1.2.3.4');
+
+      expect(audit.recordSafely).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'trial_request.created',
+          entityType: 'TrialRequest',
+          entityId: 'request-1',
+        }),
+      );
+      const event = JSON.stringify(audit.recordSafely.mock.calls[0][0]);
+      expect(event).not.toContain('Анна');
+      expect(event).not.toContain('+79991234567');
+    });
+
+    it('смена статуса пишется с автором и значениями до/после', async () => {
+      await service.updateStatus('admin-1', 'request-1', 'CONTACTED' as never);
+
+      expect(audit.recordSafely).toHaveBeenCalledWith({
+        action: 'trial_request.status_changed',
+        entityType: 'TrialRequest',
+        entityId: 'request-1',
+        actorUserId: 'admin-1',
+        before: { status: 'NEW' },
+        after: { status: 'CONTACTED' },
+      });
+    });
+
+    it('повторная установка того же статуса не засоряет журнал', async () => {
+      await service.updateStatus('admin-1', 'request-1', 'NEW' as never);
+
+      expect(audit.recordSafely).not.toHaveBeenCalled();
+    });
   });
 });

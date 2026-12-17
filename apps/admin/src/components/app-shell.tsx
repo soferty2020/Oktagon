@@ -27,6 +27,8 @@ const NAVIGATION: readonly {
   href: string;
   label: string;
   icon: IconName;
+  /** Другие адреса того же раздела, на которых пункт тоже подсвечен. */
+  alsoActiveOn?: readonly string[];
   requiredPermissions?: readonly string[];
   /** Только суперадминистратор: по роли, а не по праву (как журнал действий). */
   superadminOnly?: boolean;
@@ -88,9 +90,16 @@ const NAVIGATION: readonly {
   // доступна только участникам, и решает это backend (ADR-0011).
   { href: '/chats', label: 'Чаты', icon: 'chats', requiredPermissions: ['chat.use'] },
   { href: '/users', label: 'Пользователи', icon: 'users' },
-  // Ошибки API, админки и приложения (#252, ADR-0026): стеки и пользователи в
-  // событиях — техническая информация, поэтому только суперадминистратор.
-  { href: '/errors', label: 'Ошибки', icon: 'alert', superadminOnly: true },
+  // Журнал (#277): действия пользователей (K6) и ошибки API, админки и
+  // приложения (#252, ADR-0026). Кто что изменил, стеки и пользователи в
+  // событиях — только для суперадминистратора.
+  {
+    href: '/journal',
+    label: 'Журнал',
+    icon: 'alert',
+    alsoActiveOn: ['/errors'],
+    superadminOnly: true,
+  },
   // Настройки: хаб со ссылками на существующие разделы и, позже, собственные
   // экраны (docs/26-admin-settings.md). Показывается тем, кому есть что там
   // делать: управление филиалами, сотрудниками или правами. Аудит и финансовые
@@ -152,7 +161,13 @@ export async function AppShell({
 
         <nav className="flex-1 space-y-1 px-3 pb-6">
           {navigation.map((item) => (
-            <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} />
+            <NavLink
+              key={item.href}
+              href={item.href}
+              label={item.label}
+              icon={item.icon}
+              alsoActiveOn={item.alsoActiveOn}
+            />
           ))}
         </nav>
 

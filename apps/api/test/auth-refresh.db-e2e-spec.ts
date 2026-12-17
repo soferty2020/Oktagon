@@ -212,8 +212,10 @@ describe('RefreshTokenService (db e2e, требуется PostgreSQL)', () => {
   it('отзывает токен при выходе', async () => {
     const issued = await service.issue(userId);
 
-    await service.revoke(issued.token);
+    const ownerId = await service.revoke(issued.token);
 
+    // Владелец токена возвращается журналу (#277): иначе выход не видно, кто.
+    expect(ownerId).toBe(userId);
     const record = await prisma.db.refreshToken.findFirst({
       where: { tokenHash: hashRefreshToken(issued.token) },
     });
@@ -221,6 +223,6 @@ describe('RefreshTokenService (db e2e, требуется PostgreSQL)', () => {
   });
 
   it('выход с невалидным токеном не падает', async () => {
-    await expect(service.revoke('garbage')).resolves.toBeUndefined();
+    await expect(service.revoke('garbage')).resolves.toBeNull();
   });
 });

@@ -122,6 +122,9 @@ export class AuthService {
       action: AuditAction.AUTH_LOGIN_SUCCEEDED,
       entityType: AuditEntityType.USER,
       entityId: user.id,
+      // Маршрут входа без guard'а: контекст запроса ещё не знает пользователя.
+      // Без явного автора журнал показывал вход от «системы» (#277).
+      actorUserId: user.id,
     });
 
     return session;
@@ -194,10 +197,11 @@ export class AuthService {
     if (!refreshToken) {
       return;
     }
-    await this.refreshTokens.revoke(refreshToken);
+    const userId = await this.refreshTokens.revoke(refreshToken);
     await this.audit.recordSafely({
       action: AuditAction.AUTH_LOGOUT,
       entityType: AuditEntityType.REFRESH_TOKEN,
+      ...(userId ? { entityId: userId, actorUserId: userId } : {}),
     });
   }
 
@@ -288,6 +292,7 @@ export class AuthService {
       action: AuditAction.AUTH_REGISTERED,
       entityType: AuditEntityType.USER,
       entityId: user.id,
+      actorUserId: user.id,
       after: { email, role: user.role },
     });
 

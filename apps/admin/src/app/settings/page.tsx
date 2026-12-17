@@ -63,16 +63,17 @@ const CATEGORIES: readonly SettingsCategory[] = [
   },
   {
     title: 'Финансовые правила',
-    description: 'Правила расчёта задолженности. Пока новые не утверждены, действуют правила по умолчанию.',
+    description:
+      'Правила расчёта задолженности. Пока новые не утверждены, действуют правила по умолчанию.',
     icon: 'sliders',
     href: '/settings/finance',
     superadminOnly: true,
   },
   {
     title: 'Журнал действий',
-    description: 'Кто и что изменил: фильтры и значения до/после.',
+    description: 'Кто и что изменил: фильтры и значения до/после. Теперь в разделе «Журнал».',
     icon: 'shield',
-    href: '/settings/audit',
+    href: '/journal',
     superadminOnly: true,
   },
 ];
@@ -101,8 +102,8 @@ export default async function SettingsPage() {
     return (
       <AppShell user={user}>
         <Notice tone="error">
-          Раздел доступен администраторам клуба: нужны права на управление филиалами,
-          сотрудниками или правами доступа.
+          Раздел доступен администраторам клуба: нужны права на управление филиалами, сотрудниками
+          или правами доступа.
         </Notice>
       </AppShell>
     );
@@ -123,8 +124,8 @@ export default async function SettingsPage() {
 
       {!isSuperAdmin ? (
         <p className="mt-6 text-xs text-muted">
-          Финансовые правила и журнал действий доступны только суперадминистратору —
-          независимо от индивидуальных прав.
+          Финансовые правила и журнал действий доступны только суперадминистратору — независимо от
+          индивидуальных прав.
         </p>
       ) : null}
     </AppShell>
@@ -139,9 +140,7 @@ function CategoryCard({ category }: { category: SettingsCategory }) {
           <Icon name={category.icon} size={18} />
         </span>
         {category.pending ? (
-          <span className="rounded-full bg-canvas px-2 py-0.5 text-[11px] text-muted">
-            скоро
-          </span>
+          <span className="rounded-full bg-canvas px-2 py-0.5 text-[11px] text-muted">скоро</span>
         ) : (
           <Icon name="chevron" size={16} className="text-muted" />
         )}

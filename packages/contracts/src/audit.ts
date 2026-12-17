@@ -33,6 +33,11 @@ export const AuditAction = {
   PERMISSION_GRANTED: 'permission.granted',
   PERMISSION_REVOKED: 'permission.revoked',
 
+  // Заявки на пробную тренировку (ADR-0021, #277)
+  /** Заявка с публичной формы: автора нет, это посетитель сайта. */
+  TRIAL_REQUEST_CREATED: 'trial_request.created',
+  TRIAL_REQUEST_STATUS_CHANGED: 'trial_request.status_changed',
+
   // Привязка родителя к ребёнку (ADR-0015)
   ATHLETE_LINK_CODE_ISSUED: 'athlete.link_code_issued',
   ATHLETE_LINKED_BY_CODE: 'athlete.linked_by_code',
@@ -171,6 +176,7 @@ export const AuditEntityType = {
   USER_PERMISSION: 'UserPermission',
   USER_INVITE: 'UserInvite',
   LINK_REQUEST: 'LinkRequest',
+  TRIAL_REQUEST: 'TrialRequest',
   REFRESH_TOKEN: 'RefreshToken',
   BRANCH: 'Branch',
   HALL: 'Hall',
