@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
+import '../../core/request_sequence.dart';
 import '../athletes/athlete_models.dart';
 import '../athletes/athlete_repository.dart';
 import '../attendance/attendance_repository.dart';
@@ -45,6 +46,9 @@ class MemberHomeController extends ChangeNotifier {
   /// зависело от даты запуска.
   final DateTime Function() _clock;
 
+  /// Отсекает ответы, пришедшие после более нового запроса (#259).
+  final RequestSequence _requests = RequestSequence();
+
   bool _loading = false;
   String? _error;
   String? _token;
@@ -71,46 +75,74 @@ class MemberHomeController extends ChangeNotifier {
   /// Загружает спортсменов и данные по основному.
   Future<void> load(String token) async {
     _token = token;
+    final request = _requests.next();
     _loading = true;
     _error = null;
     notifyListeners();
 
     try {
-      final previousId = _selected?.id;
-      _athletes = await _athleteRepository.listLinked(token);
+      final athletes = await _athleteRepository.listLinked(token);
+      if (!_requests.isLatest(request)) {
+        return;
+      }
       // Выбранный ребёнок сохраняется: перезагрузка (свайп, продление сессии,
       // возврат в приложение) не должна возвращать семью с несколькими детьми
       // к основному спортсмену. Если его уже нет в списке, берётся основной.
-      _selected =
-          _athletes.where((athlete) => athlete.id == previousId).firstOrNull ??
-          _pickPrimary(_athletes);
-      await _loadForSelected();
+      // Выбор читается после ответа: пока шёл запрос, родитель мог
+      // переключить ребёнка.
+      final previousId = _selected?.id;
+      final selected =
+          athletes.where((athlete) => athlete.id == previousId).firstOrNull ??
+          _pickPrimary(athletes);
+      _athletes = athletes;
+      _selected = selected;
+
+      final data = await _loadFor(selected, token);
+      if (_requests.isLatest(request)) {
+        _apply(data);
+      }
     } on ApiException catch (error) {
-      _error = _describe(error);
+      if (_requests.isLatest(request)) {
+        _error = _describe(error);
+      }
     } finally {
-      _loading = false;
-      notifyListeners();
+      if (_requests.isLatest(request)) {
+        _loading = false;
+        notifyListeners();
+      }
     }
   }
 
   /// Переключает спортсмена и подгружает его данные.
+  ///
+  /// Данные применяются, только если за время запроса не выбрали другого
+  /// ребёнка и не запустили новую загрузку (#259).
   Future<void> select(LinkedAthlete athlete) async {
-    if (_token == null || athlete.id == _selected?.id) {
+    final token = _token;
+    if (token == null || athlete.id == _selected?.id) {
       return;
     }
 
+    final request = _requests.next();
     _selected = athlete;
     _loading = true;
     _error = null;
     notifyListeners();
 
     try {
-      await _loadForSelected();
+      final data = await _loadFor(athlete, token);
+      if (_requests.isLatest(request)) {
+        _apply(data);
+      }
     } on ApiException catch (error) {
-      _error = _describe(error);
+      if (_requests.isLatest(request)) {
+        _error = _describe(error);
+      }
     } finally {
-      _loading = false;
-      notifyListeners();
+      if (_requests.isLatest(request)) {
+        _loading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -136,32 +168,25 @@ class MemberHomeController extends ChangeNotifier {
     return athletes.first;
   }
 
-  Future<void> _loadForSelected() async {
-    final athlete = _selected;
-    final token = _token;
-    if (athlete == null || token == null) {
-      _group = null;
-      _nextSession = null;
-      _attendanceSummary = null;
-      _latestNews = null;
-      _paymentStatus = null;
-      return;
+  /// Собирает данные спортсмена, не трогая состояние контроллера: результат
+  /// применяет вызывающий, если запрос ещё актуален.
+  Future<_AthleteData> _loadFor(LinkedAthlete? athlete, String token) async {
+    if (athlete == null) {
+      return const _AthleteData();
     }
 
-    _group = await _groups.currentForAthlete(token: token, athleteId: athlete.id);
+    final group = await _groups.currentForAthlete(token: token, athleteId: athlete.id);
 
     // Статус оплаты не зависит от группы: показывается и без занятий.
-    _paymentStatus = await _payments.forAthlete(
+    final paymentStatus = await _payments.forAthlete(
       token: token,
       athleteId: athlete.id,
       month: _clock(),
     );
 
-    final group = _group;
-    if (group == null) {
-      _nextSession = null;
-      _attendanceSummary = null;
-    } else {
+    TrainingSession? nextSession;
+    AthleteAttendance? attendanceSummary;
+    if (group != null) {
       final now = _clock();
       final sessions = await _schedule.listForGroup(
         token: token,
@@ -169,14 +194,14 @@ class MemberHomeController extends ChangeNotifier {
         from: now,
         to: now.add(const Duration(days: 30)),
       );
-      _nextSession = _findNextSession(sessions, now);
+      nextSession = _findNextSession(sessions, now);
 
       // Посещаемость считается за текущий календарный месяц: это период, за
       // который родитель платит и о котором спрашивает.
       // Конец периода — «сейчас», а не конец месяца (#218): будущие занятия ещё
       // нельзя отметить, и «был 0 из 10, без отметки 5» сбивало с толку.
       final monthStart = DateTime(now.year, now.month);
-      _attendanceSummary = await _attendance.forAthlete(
+      attendanceSummary = await _attendance.forAthlete(
         token: token,
         groupId: group.id,
         athleteId: athlete.id,
@@ -185,7 +210,23 @@ class MemberHomeController extends ChangeNotifier {
       );
     }
 
-    _latestNews = await _news.latestPublished(token);
+    final latestNews = await _news.latestPublished(token);
+
+    return _AthleteData(
+      group: group,
+      nextSession: nextSession,
+      attendance: attendanceSummary,
+      latestNews: latestNews,
+      paymentStatus: paymentStatus,
+    );
+  }
+
+  void _apply(_AthleteData data) {
+    _group = data.group;
+    _nextSession = data.nextSession;
+    _attendanceSummary = data.attendance;
+    _latestNews = data.latestNews;
+    _paymentStatus = data.paymentStatus;
   }
 
   /// Ближайшее неотменённое занятие, которое еще не началось.
@@ -208,4 +249,22 @@ class MemberHomeController extends ChangeNotifier {
       _ => error.message,
     };
   }
+}
+
+/// Данные выбранного спортсмена одной загрузки: применяются целиком, чтобы на
+/// экране не смешались блоки двух детей.
+class _AthleteData {
+  const _AthleteData({
+    this.group,
+    this.nextSession,
+    this.attendance,
+    this.latestNews,
+    this.paymentStatus,
+  });
+
+  final GroupSummary? group;
+  final TrainingSession? nextSession;
+  final AthleteAttendance? attendance;
+  final NewsPost? latestNews;
+  final PaymentStatus? paymentStatus;
 }

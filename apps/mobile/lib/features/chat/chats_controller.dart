@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
+import '../../core/request_sequence.dart';
 import 'chat_models.dart';
 import 'chat_repository.dart';
 
@@ -16,6 +17,9 @@ class ChatsController extends ChangeNotifier {
 
   /// Нужен экрану выбора тренера (#195): тот же источник, что и у списка.
   ChatRepository get repository => _repository;
+
+  /// Отсекает ответы, пришедшие после более нового запроса (#259).
+  final RequestSequence _requests = RequestSequence();
 
   bool _loading = false;
   String? _error;
@@ -35,18 +39,27 @@ class ChatsController extends ChangeNotifier {
   Future<void> load({required String token, required String currentUserId}) async {
     _token = token;
     _currentUserId = currentUserId;
+    final request = _requests.next();
     _loading = true;
     _error = null;
     notifyListeners();
 
     try {
-      _conversations = await _repository.list(token: token, currentUserId: currentUserId);
+      final conversations = await _repository.list(token: token, currentUserId: currentUserId);
+      if (_requests.isLatest(request)) {
+        _conversations = conversations;
+      }
     } on ApiException catch (error) {
+      if (!_requests.isLatest(request)) {
+        return;
+      }
       _error = _describe(error);
       _conversations = const [];
     } finally {
-      _loading = false;
-      notifyListeners();
+      if (_requests.isLatest(request)) {
+        _loading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -59,11 +72,22 @@ class ChatsController extends ChangeNotifier {
       return;
     }
 
+    final request = _requests.next();
     try {
-      _conversations = await _repository.list(token: token, currentUserId: userId);
-      notifyListeners();
+      final conversations = await _repository.list(token: token, currentUserId: userId);
+      if (_requests.isLatest(request)) {
+        _conversations = conversations;
+        _error = null;
+      }
     } on ApiException {
       // Ошибка тихого обновления не должна стирать уже показанный список.
+    } finally {
+      // Тихое обновление могло вытеснить обычную загрузку: тогда индикатор
+      // снимает оно.
+      if (_requests.isLatest(request)) {
+        _loading = false;
+        notifyListeners();
+      }
     }
   }
 
