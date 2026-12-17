@@ -45,6 +45,12 @@ enum UserStatus {
   BLOCKED
 }
 
+/// Платформа устройства для пуш-уведомлений (#279, ADR-0028).
+enum PushPlatform {
+  ANDROID
+  IOS
+}
+
 /// BR-006
 enum AthleteStatus {
   ACTIVE
@@ -176,6 +182,7 @@ model User {
   permissions        UserPermission[]
   refreshTokens      RefreshToken[]
   passwordResetTokens PasswordResetToken[]
+  pushDevices         PushDevice[]
   createdInvites     UserInvite[]       @relation("InviteCreatedBy")
   usedInvite         UserInvite?        @relation("InviteUsedBy")
   linkRequests       LinkRequest[]      @relation("LinkRequestUser")
@@ -290,6 +297,26 @@ model PasswordResetToken {
 
   @@index([userId, usedAt])
   @@map("password_reset_tokens")
+}
+
+/// Устройство для пуш-уведомлений (#279, ADR-0028).
+///
+/// Токен FCM уникален: устройство принадлежит одному аккаунту. Вход другим
+/// аккаунтом на том же телефоне переносит токен, а не дублирует его, иначе
+/// прежний владелец получал бы чужие уведомления.
+model PushDevice {
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String       @map("user_id") @db.Uuid
+  token      String       @unique
+  platform   PushPlatform
+  createdAt  DateTime     @default(now()) @map("created_at")
+  /// Когда приложение последний раз подтвердило токен.
+  lastSeenAt DateTime     @default(now()) @map("last_seen_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_devices")
 }
 
 // ---------------------------------------------------------------------------

@@ -1,5 +1,6 @@
 import { AuditService } from '../audit/audit.service';
 import { IdentityService } from '../identity/identity.service';
+import type { PushService } from '../push/push.service';
 import type {
   ChatRepository,
   ConversationRecord,
@@ -63,6 +64,7 @@ describe('ChatService', () => {
   let chat: jest.Mocked<ChatRepository>;
   let identity: { getPermissions: jest.Mock; listUsers: jest.Mock; getRole: jest.Mock };
   let audit: { recordSafely: jest.Mock };
+  let push: { notifyUsers: jest.Mock };
   let service: ChatService;
 
   const permissionsFor = (map: Record<string, string[]>) => {
@@ -111,11 +113,13 @@ describe('ChatService', () => {
       getRole: jest.fn().mockResolvedValue('MEMBER'),
     };
     audit = { recordSafely: jest.fn().mockResolvedValue(null) };
+    push = { notifyUsers: jest.fn().mockResolvedValue(undefined) };
 
     service = new ChatService(
       chat,
       identity as unknown as IdentityService,
       audit as unknown as AuditService,
+      push as unknown as PushService,
     );
   });
 
@@ -470,6 +474,41 @@ describe('ChatService', () => {
         senderId: 'trainer-1',
         body: 'Текст',
       });
+    });
+
+    it('пуш получают участники группового чата, кроме отправителя (#279)', async () => {
+      await service.sendMessage('trainer-1', 'conv-group', { body: 'Текст' });
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(push.notifyUsers).toHaveBeenCalledWith(['parent-1'], {
+        title: 'Старшая группа',
+        body: 'Иван Тренеров: Занятие переносится',
+        data: { type: 'chat.message', conversationId: 'conv-group', messageId: 'msg-1' },
+        channel: 'chat',
+        threadId: 'conv-group',
+      });
+    });
+
+    it('в личном диалоге заголовок пуша — имя отправителя (#279)', async () => {
+      chat.findConversation.mockResolvedValue(directConversation);
+
+      await service.sendMessage('trainer-1', 'conv-direct', { body: 'Текст' });
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(push.notifyUsers).toHaveBeenCalledWith(
+        ['parent-1'],
+        expect.objectContaining({ title: 'Иван Тренеров', body: 'Занятие переносится' }),
+      );
+    });
+
+    it('сбой рассылки пушей не мешает отправке сообщения (#279)', async () => {
+      push.notifyUsers.mockRejectedValue(new Error('fcm down'));
+
+      await expect(
+        service.sendMessage('trainer-1', 'conv-group', { body: 'Текст' }),
+      ).resolves.toMatchObject({ id: 'msg-1' });
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(push.notifyUsers).toHaveBeenCalled();
     });
 
     it('неучастник не может отправить сообщение', async () => {

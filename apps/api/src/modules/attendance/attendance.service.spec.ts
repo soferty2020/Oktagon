@@ -1,6 +1,9 @@
+import type { ConfigService } from '@nestjs/config';
+
 import { AuditService } from '../audit/audit.service';
 import type { GroupsRepository, RosterEntryRecord } from '../groups/groups.repository';
 import { ResourceScopeService } from '../identity/resource-scope.service';
+import type { PushService } from '../push/push.service';
 import type {
   AttendanceRepository,
   AttendanceRecord,
@@ -54,6 +57,7 @@ describe('AttendanceService', () => {
     visibleAthleteIds: jest.Mock;
   };
   let audit: { recordSafely: jest.Mock };
+  let push: { notifyUsers: jest.Mock };
   let service: AttendanceService;
 
   beforeEach(() => {
@@ -70,6 +74,7 @@ describe('AttendanceService', () => {
       findPlannedAbsence: jest.fn().mockResolvedValue(null),
       upsertPlannedAbsence: jest.fn().mockResolvedValue(absence),
       deletePlannedAbsence: jest.fn().mockResolvedValue(true),
+      listSessionTrainerUserIds: jest.fn().mockResolvedValue(['coach-1', 'coach-2']),
     } as unknown as jest.Mocked<AttendanceRepository>;
 
     groups = { listRosterAsOf: jest.fn().mockResolvedValue([rosterEntry]) };
@@ -80,12 +85,16 @@ describe('AttendanceService', () => {
     visibleAthleteIds: jest.fn().mockResolvedValue(null),
     };
     audit = { recordSafely: jest.fn().mockResolvedValue(null) };
+    push = { notifyUsers: jest.fn().mockResolvedValue(undefined) };
+    const config = { get: jest.fn().mockReturnValue('Asia/Almaty') };
 
     service = new AttendanceService(
       repository,
       groups as unknown as GroupsRepository,
       scope as unknown as ResourceScopeService,
       audit as unknown as AuditService,
+      push as unknown as PushService,
+      config as unknown as ConfigService<never, true>,
     );
   });
 
@@ -201,6 +210,27 @@ describe('AttendanceService', () => {
       // Итог подтверждает тренер: предупреждение родителя отметку не создает.
       expect(repository.upsertAttendance).not.toHaveBeenCalled();
       expect(view.roster[0]?.attendance).toBeNull();
+    });
+
+    it('сообщает тренерам занятия пушем (#279)', async () => {
+      await service.reportPlannedAbsence('parent-1', 'session-1', { athleteId: 'athlete-1' });
+      await new Promise((resolve) => setImmediate(resolve));
+
+      // 13:00 UTC — 18:00 в Алматы (UTC+5).
+      expect(push.notifyUsers).toHaveBeenCalledWith(['coach-1', 'coach-2'], {
+        title: 'Отсутствие: Дети 7-9 лет',
+        body: 'Али Серик не придёт на занятие 07.10, 18:00',
+        data: { type: 'attendance.planned_absence', sessionId: 'session-1', athleteId: 'athlete-1' },
+        channel: 'attendance',
+        threadId: 'session-1',
+      });
+    });
+
+    it('тренер, отметивший отсутствие сам, пуш себе не получает (#279)', async () => {
+      await service.reportPlannedAbsence('coach-1', 'session-1', { athleteId: 'athlete-1' });
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(push.notifyUsers).toHaveBeenCalledWith(['coach-2'], expect.anything());
     });
 
     it('не принимает предупреждение о спортсмене вне группы', async () => {

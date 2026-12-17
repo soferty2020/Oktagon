@@ -28,6 +28,7 @@ REST JSON API, versioned prefix: `/api/v1`.
 - /messages
 - /analytics
 - /me/athletes/:id — профиль своего ребёнка; /me/athletes/:id/photo — фото ставит и удаляет только родитель; /athletes/:id/photo — файл фото для любого вошедшего (ADR-0027)
+- /push-devices (регистрация токена FCM текущего пользователя) и /push-devices/remove (удаление перед выходом) — пуш-уведомления, ADR-0028
 - /client-errors (публичный приём ошибок админки и приложения) и /errors (группы ошибок, только SUPERADMIN) — мониторинг ошибок, ADR-0026
 
 ## Реестр спортсменов: фильтры, сортировка, пагинация

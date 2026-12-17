@@ -1319,6 +1319,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/push-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Зарегистрировать устройство для пуш-уведомлений
+         * @description Пуш-уведомления через Firebase Cloud Messaging (#279, ADR-0028).
+         *     Приложение вызывает после входа и при обновлении токена FCM. Токен
+         *     записывается за текущим пользователем; если он был у другого аккаунта
+         *     (вход другим аккаунтом на том же телефоне), он переходит к текущему.
+         */
+        post: operations["registerPushDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/push-devices/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Удалить устройство (перед выходом из аккаунта)
+         * @description Удаляет токен, только если он принадлежит текущему пользователю.
+         *     Неизвестный токен — тоже 204.
+         */
+        post: operations["removePushDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/errors": {
         parameters: {
             query?: never;
@@ -3374,6 +3418,15 @@ export interface components {
         ErrorSource: "API" | "ADMIN" | "MOBILE";
         /** @enum {string} */
         ErrorGroupStatus: "OPEN" | "RESOLVED" | "IGNORED";
+        RegisterPushDeviceInput: {
+            /** @description Токен FCM устройства */
+            token: string;
+            /** @enum {string} */
+            platform: "ANDROID" | "IOS";
+        };
+        RemovePushDeviceInput: {
+            token: string;
+        };
         ClientErrorReport: {
             /** @enum {string} */
             source: "ADMIN" | "MOBILE";
@@ -7364,6 +7417,54 @@ export interface operations {
             };
             400: components["responses"]["ValidationFailed"];
             429: components["responses"]["RateLimited"];
+        };
+    };
+    registerPushDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterPushDeviceInput"];
+            };
+        };
+        responses: {
+            /** @description Устройство сохранено */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthenticated"];
+        };
+    };
+    removePushDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemovePushDeviceInput"];
+            };
+        };
+        responses: {
+            /** @description Устройство удалено или его не было */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthenticated"];
         };
     };
     listErrorGroups: {

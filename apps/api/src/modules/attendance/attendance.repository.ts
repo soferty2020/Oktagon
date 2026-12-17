@@ -100,6 +100,12 @@ export abstract class AttendanceRepository {
     reportedById: string;
   }): Promise<PlannedAbsenceRecord>;
   abstract deletePlannedAbsence(sessionId: string, athleteId: string): Promise<boolean>;
+  /**
+   * Аккаунты тренеров занятия для уведомлений (#279): действующие тренеры
+   * группы и тренер, назначенный на само занятие (замена). Тренеры без
+   * аккаунта и заблокированные не попадают.
+   */
+  abstract listSessionTrainerUserIds(sessionId: string): Promise<string[]>;
 }
 
 const ATTENDANCE_SELECT = {
@@ -358,6 +364,36 @@ export class PrismaAttendanceRepository extends AttendanceRepository {
       where: { trainingSessionId: sessionId, athleteId },
     });
     return result.count > 0;
+  }
+
+  async listSessionTrainerUserIds(sessionId: string): Promise<string[]> {
+    const session = await this.prisma.db.trainingSession.findUnique({
+      where: { id: sessionId },
+      select: {
+        trainerProfile: { select: { userId: true, isActive: true, archivedAt: true } },
+        group: {
+          select: {
+            trainers: {
+              where: {
+                unassignedAt: null,
+                trainerProfile: { userId: { not: null }, isActive: true, archivedAt: null },
+              },
+              select: { trainerProfile: { select: { userId: true } } },
+            },
+          },
+        },
+      },
+    });
+    if (!session) {
+      return [];
+    }
+
+    const userIds = session.group.trainers.map((trainer) => trainer.trainerProfile.userId);
+    const substitute = session.trainerProfile;
+    if (substitute?.isActive && !substitute.archivedAt) {
+      userIds.push(substitute.userId);
+    }
+    return [...new Set(userIds.filter((id): id is string => id !== null))];
   }
 }
 

@@ -6,6 +6,8 @@ import {
   ConversationMemberRole,
   ConversationType,
   PermissionCode,
+  PushChannel,
+  PushNotificationType,
   type ConversationDetails,
   type ConversationMemberView,
   type ConversationView,
@@ -18,6 +20,7 @@ import {
 import { ApiException } from '../../shared/api-exception';
 import { AuditService } from '../audit/audit.service';
 import { IdentityService } from '../identity/identity.service';
+import { PushService } from '../push/push.service';
 import { ChatRepository } from './chat.repository';
 import type { ConversationRecord, MemberRecord, MessageRecord } from './chat.repository';
 
@@ -52,6 +55,7 @@ export class ChatService {
     private readonly chat: ChatRepository,
     private readonly identity: IdentityService,
     private readonly audit: AuditService,
+    private readonly push: PushService,
   ) {}
 
   /**
@@ -168,7 +172,7 @@ export class ChatService {
     conversationId: string,
     input: SendMessageInput,
   ): Promise<MessageView> {
-    await this.requireAccess(callerUserId, conversationId);
+    const conversation = await this.requireAccess(callerUserId, conversationId);
 
     const body = input.body.trim();
     if (!body) {
@@ -181,9 +185,53 @@ export class ChatService {
       body,
     });
 
+    // Пуш не ждется: ответ отправителю не зависит от доставки уведомлений
+    // (ADR-0028), а PushService сам гасит свои ошибки.
+    void this.notifyNewMessage(conversation, message);
+
     // Отправка не аудируется: BR-007 перечисляет оплаты, заморозки, права и
     // расписание, а переписка — не тот случай, когда нужен след в аудите.
     return toMessageView(message, callerUserId);
+  }
+
+  /**
+   * Пуш участникам диалога, кроме отправителя (#279, ADR-0028).
+   *
+   * В групповом чате заголовок — название чата, а имя отправителя в тексте; в
+   * личном заголовок — имя собеседника.
+   */
+  private async notifyNewMessage(
+    conversation: ConversationRecord,
+    message: MessageRecord,
+  ): Promise<void> {
+    try {
+      const members = await this.chat.listMembers(conversation.id);
+      const recipients = members
+        .map((member) => member.userId)
+        .filter((userId) => userId !== message.senderId);
+      if (recipients.length === 0) {
+        return;
+      }
+
+      const sender = `${message.senderFirstName} ${message.senderLastName}`.trim();
+      const isGroup = conversation.type === ConversationType.GROUP;
+      await this.push.notifyUsers(recipients, {
+        title: isGroup ? (conversation.title ?? conversation.groupName ?? 'Чат группы') : sender,
+        body: isGroup ? `${sender}: ${message.body}` : message.body,
+        data: {
+          type: PushNotificationType.CHAT_MESSAGE,
+          conversationId: conversation.id,
+          messageId: message.id,
+        },
+        channel: PushChannel.CHAT,
+        threadId: conversation.id,
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Не удалось разослать пуш о сообщении ${message.id}`,
+        error instanceof Error ? error.message : String(error),
+      );
+    }
   }
 
   /**
