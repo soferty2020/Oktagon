@@ -181,4 +181,46 @@ describe('resolveCorsOrigins', () => {
       expect(env.MAIL_FROM).toBe('OCTAGON <no-reply@example.com>');
     });
   });
+  describe('пуш-уведомления (#279)', () => {
+    const key = {
+      type: 'service_account',
+      project_id: 'octagon-club',
+      client_email: 'push@octagon-club.iam.gserviceaccount.com',
+      private_key: '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n',
+    };
+    const expected = {
+      projectId: 'octagon-club',
+      clientEmail: 'push@octagon-club.iam.gserviceaccount.com',
+      privateKey: key.private_key,
+    };
+
+    it('без ключа пуши выключены', () => {
+      expect(loadEnvironment(validEnv).FCM_SERVICE_ACCOUNT).toBeUndefined();
+    });
+
+    it('принимает ключ как JSON и как base64', () => {
+      const json = JSON.stringify(key);
+      expect(
+        loadEnvironment({ ...validEnv, FCM_SERVICE_ACCOUNT_JSON: json }).FCM_SERVICE_ACCOUNT,
+      ).toEqual(expected);
+      expect(
+        loadEnvironment({
+          ...validEnv,
+          FCM_SERVICE_ACCOUNT_JSON: Buffer.from(json).toString('base64'),
+        }).FCM_SERVICE_ACCOUNT,
+      ).toEqual(expected);
+    });
+
+    it('отклоняет испорченный ключ, не показывая его содержимое', () => {
+      expect(() => loadEnvironment({ ...validEnv, FCM_SERVICE_ACCOUNT_JSON: '{oops' })).toThrow(
+        /FCM_SERVICE_ACCOUNT_JSON must be/,
+      );
+      expect(() =>
+        loadEnvironment({
+          ...validEnv,
+          FCM_SERVICE_ACCOUNT_JSON: JSON.stringify({ ...key, private_key: 'secret' }),
+        }),
+      ).toThrow(/must contain project_id/);
+    });
+  });
 });

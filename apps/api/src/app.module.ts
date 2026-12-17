@@ -26,6 +26,7 @@ import { IdentityModule } from './modules/identity';
 import { ErrorMonitoringModule } from './modules/error-monitoring';
 import { MailModule } from './modules/mail';
 import { NewsModule } from './modules/news';
+import { PushModule } from './modules/push';
 import { SchedulingModule } from './modules/scheduling';
 import { SettingsModule } from './modules/settings';
 
@@ -53,6 +54,7 @@ import { SettingsModule } from './modules/settings';
     HealthModule,
     AuditModule,
     MailModule,
+    PushModule,
     ErrorMonitoringModule,
 
     // Identity / core

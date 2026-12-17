@@ -1,6 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { AppEnvironment } from '@octagon/config';
 import {
   ApiErrorCode,
+  PushChannel,
+  PushNotificationType,
   AuditAction,
   AuditEntityType,
   type AthleteAttendanceHistoryEntry,
@@ -16,6 +20,7 @@ import { ApiException } from '../../shared/api-exception';
 import { AuditService } from '../audit/audit.service';
 import { GroupsRepository } from '../groups/groups.repository';
 import { ResourceScopeService } from '../identity/resource-scope.service';
+import { PushService } from '../push/push.service';
 // Обычный импорт, не `import type`: репозиторий — DI-токен, его значение должно
 // попасть в метаданные конструктора (emitDecoratorMetadata).
 import { AttendanceRepository } from './attendance.repository';
@@ -42,6 +47,8 @@ export class AttendanceService {
     private readonly groups: GroupsRepository,
     private readonly scope: ResourceScopeService,
     private readonly audit: AuditService,
+    private readonly push: PushService,
+    private readonly config: ConfigService<AppEnvironment, true>,
   ) {}
 
   /** Список на занятие: состав группы на дату, отметки и предупреждения. */
@@ -161,7 +168,8 @@ export class AttendanceService {
     await this.scope.assertAthleteAccess(callerUserId, input.athleteId);
 
     const roster = await this.groups.listRosterAsOf(session.groupId, session.startsAt);
-    if (!roster.some((member) => member.athleteId === input.athleteId)) {
+    const athlete = roster.find((member) => member.athleteId === input.athleteId);
+    if (!athlete) {
       throw new ApiException(
         'ATHLETE_NOT_IN_GROUP' satisfies ApiErrorCode,
         'Спортсмен не числился в группе на дату занятия',
@@ -183,7 +191,54 @@ export class AttendanceService {
       after: { athleteId: input.athleteId },
     });
 
+    // Пуш не ждется: ответ родителю не зависит от доставки (ADR-0028).
+    void this.notifyTrainersAboutAbsence(callerUserId, session, {
+      athleteId: input.athleteId,
+      name: `${athlete.firstName} ${athlete.lastName}`.trim(),
+    });
+
     return this.buildView(session, callerUserId);
+  }
+
+  /** Пуш тренерам занятия о предупреждении об отсутствии (#279, ADR-0028). */
+  private async notifyTrainersAboutAbsence(
+    callerUserId: string,
+    session: SessionRecord,
+    athlete: { athleteId: string; name: string },
+  ): Promise<void> {
+    try {
+      const trainers = (await this.attendance.listSessionTrainerUserIds(session.id)).filter(
+        (userId) => userId !== callerUserId,
+      );
+      if (trainers.length === 0) {
+        return;
+      }
+
+      const when = new Intl.DateTimeFormat('ru-RU', {
+        timeZone: this.config.get('CLUB_TIMEZONE', { infer: true }),
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(session.startsAt);
+
+      await this.push.notifyUsers(trainers, {
+        title: `Отсутствие: ${session.groupName}`,
+        body: `${athlete.name} не придёт на занятие ${when}`,
+        data: {
+          type: PushNotificationType.PLANNED_ABSENCE,
+          sessionId: session.id,
+          athleteId: athlete.athleteId,
+        },
+        channel: PushChannel.ATTENDANCE,
+        threadId: session.id,
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Не удалось разослать пуш об отсутствии на занятии ${session.id}`,
+        error instanceof Error ? error.message : String(error),
+      );
+    }
   }
 
   /** Отменяет предупреждение об отсутствии: спортсмен придет. */

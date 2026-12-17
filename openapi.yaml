@@ -34,6 +34,8 @@ tags:
     description: Пользователи, приглашения и индивидуальные права
   - name: errors
     description: Мониторинг ошибок API и клиентов (ADR-0026)
+  - name: push
+    description: Устройства для пуш-уведомлений (ADR-0028)
 
 paths:
   /health:
@@ -3077,6 +3079,52 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/RateLimited'
+
+  /push-devices:
+    post:
+      tags: [push]
+      summary: Зарегистрировать устройство для пуш-уведомлений
+      description: |
+        Пуш-уведомления через Firebase Cloud Messaging (#279, ADR-0028).
+        Приложение вызывает после входа и при обновлении токена FCM. Токен
+        записывается за текущим пользователем; если он был у другого аккаунта
+        (вход другим аккаунтом на том же телефоне), он переходит к текущему.
+      operationId: registerPushDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterPushDeviceInput'
+      responses:
+        '204':
+          description: Устройство сохранено
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /push-devices/remove:
+    post:
+      tags: [push]
+      summary: Удалить устройство (перед выходом из аккаунта)
+      description: |
+        Удаляет токен, только если он принадлежит текущему пользователю.
+        Неизвестный токен — тоже 204.
+      operationId: removePushDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemovePushDeviceInput'
+      responses:
+        '204':
+          description: Устройство удалено или его не было
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
 
   /errors:
     get:
@@ -7136,6 +7184,28 @@ components:
     ErrorGroupStatus:
       type: string
       enum: [OPEN, RESOLVED, IGNORED]
+
+    RegisterPushDeviceInput:
+      type: object
+      required: [token, platform]
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          description: Токен FCM устройства
+        platform:
+          type: string
+          enum: [ANDROID, IOS]
+
+    RemovePushDeviceInput:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 4096
 
     ClientErrorReport:
       type: object

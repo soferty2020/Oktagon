@@ -65,6 +65,14 @@ export interface AppEnvironment {
    */
   ERROR_ALERT_EMAILS: string[];
   /**
+   * Ключ сервисного аккаунта Firebase для пуш-уведомлений (#279, ADR-0028).
+   *
+   * В переменной `FCM_SERVICE_ACCOUNT_JSON` — содержимое JSON-файла ключа как
+   * есть (одной строкой) или в base64. Не задан — пуши выключены, остальное
+   * работает как раньше.
+   */
+  FCM_SERVICE_ACCOUNT?: FcmServiceAccount;
+  /**
    * Каталог загруженных файлов (фотографии новостей, #70).
    *
    * В контейнере — том `/data/uploads`; локально — `./uploads`.
@@ -79,6 +87,13 @@ export interface AppEnvironment {
    */
   API_DOCS_ENABLED: boolean;
   LOG_LEVEL: string;
+}
+
+/** Поля ключа сервисного аккаунта, нужные для FCM HTTP v1 (ADR-0028). */
+export interface FcmServiceAccount {
+  projectId: string;
+  clientEmail: string;
+  privateKey: string;
 }
 
 export type RawEnvironment = Record<string, string | undefined>;
@@ -270,6 +285,10 @@ export function loadEnvironment(raw: RawEnvironment = process.env): AppEnvironme
   if (smtpUrl && !optionalString(raw.MAIL_FROM)) {
     problems.push('MAIL_FROM is required when SMTP_URL is set');
   }
+  const fcmRaw = optionalString(raw.FCM_SERVICE_ACCOUNT_JSON);
+  if (fcmRaw) {
+    env.FCM_SERVICE_ACCOUNT = parseFcmServiceAccount(fcmRaw, problems);
+  }
   const adminUrl = optionalString(raw.PUBLIC_ADMIN_URL);
   if (adminUrl && !/^https?:\/\//.test(adminUrl)) {
     problems.push('PUBLIC_ADMIN_URL must start with http:// or https://');
@@ -280,6 +299,38 @@ export function loadEnvironment(raw: RawEnvironment = process.env): AppEnvironme
   }
 
   return env;
+}
+
+/**
+ * Разбирает ключ сервисного аккаунта: JSON как есть или в base64 (так его проще
+ * положить в env-файл одной строкой). Значения ключа в сообщения об ошибках не
+ * попадают: это секрет.
+ */
+function parseFcmServiceAccount(value: string, problems: string[]): FcmServiceAccount | undefined {
+  const text = value.startsWith('{') ? value : Buffer.from(value, 'base64').toString('utf8');
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    problems.push('FCM_SERVICE_ACCOUNT_JSON must be a service account JSON key or its base64');
+    return undefined;
+  }
+  const record = (parsed ?? {}) as Record<string, unknown>;
+  const projectId = record.project_id;
+  const clientEmail = record.client_email;
+  const privateKey = record.private_key;
+  if (
+    typeof projectId !== 'string' ||
+    typeof clientEmail !== 'string' ||
+    typeof privateKey !== 'string' ||
+    !projectId ||
+    !clientEmail ||
+    !privateKey.includes('PRIVATE KEY')
+  ) {
+    problems.push('FCM_SERVICE_ACCOUNT_JSON must contain project_id, client_email and private_key');
+    return undefined;
+  }
+  return { projectId, clientEmail, privateKey };
 }
 
 function isValidTimeZone(timeZone: string): boolean {

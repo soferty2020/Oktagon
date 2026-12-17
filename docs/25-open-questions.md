@@ -17,7 +17,7 @@ These items must not block MVP unless explicitly promoted.
   следующие периоды и пропорциональный пересчет при заморозке внутри месяца: это
   изменение денежной логики, а не запись факта;
 - post-MVP grading eligibility rules;
-- push provider/configuration;
+- ~~push provider/configuration~~ — решено: Firebase Cloud Messaging, ADR-0028;
 - competition workflow;
 - CRM integration.
 
