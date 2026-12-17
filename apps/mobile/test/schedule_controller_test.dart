@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:octagon_mobile/core/api_exception.dart';
 import 'package:octagon_mobile/features/schedule/schedule_controller.dart';
@@ -106,5 +108,31 @@ void main() {
     final to = DateTime.parse(query['to']!);
     // Проверяется, что запрос не «за весь год»: это лишняя нагрузка на телефон.
     expect(to.difference(from).inDays, inInclusiveRange(28, 32));
+  });
+
+  test('ответ по прошлой группе не заменяет расписание новой (#259)', () async {
+    // Первый запрос (прошлый ребёнок) застревает в сети.
+    final slow = Completer<void>();
+    client.gates['GET /training-sessions'] = slow.future;
+    final first = controller.load(token: 'token', groupId: 'group-old');
+    await pumpEventQueue();
+
+    // Второй (новый ребёнок) отвечает сразу.
+    client.gates.clear();
+    client.responses['GET /training-sessions'] = {
+      'data': [session(id: 'new', startsAt: DateTime(2026, 10, 22, 10))],
+    };
+    await controller.load(token: 'token', groupId: 'group-1');
+    expect(controller.days.single.sessions.single.id, 'new');
+
+    // Ответ первого приходит последним и должен быть отброшен.
+    client.responses['GET /training-sessions'] = {
+      'data': [session(id: 'old', startsAt: DateTime(2026, 10, 23, 10))],
+    };
+    slow.complete();
+    await first;
+
+    expect(controller.days.single.sessions.single.id, 'new');
+    expect(controller.loading, isFalse);
   });
 }

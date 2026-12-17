@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/request_sequence.dart';
 import 'sports_models.dart';
 import 'sports_repository.dart';
 
@@ -15,6 +16,10 @@ class SportsController extends ChangeNotifier {
 
   MeSportsOverview? _overview;
   String? _error;
+
+  /// Отсекает ответы, пришедшие после более нового запроса (#259).
+  final RequestSequence _requests = RequestSequence();
+
   bool _loading = false;
   String? _selectedAthleteId;
 
@@ -59,6 +64,7 @@ class SportsController extends ChangeNotifier {
   /// [silent] — обновление без индикатора загрузки и без сброса показанных
   /// данных при ошибке (возврат в приложение, заход во вкладку).
   Future<void> load(String token, {bool silent = false}) async {
+    final request = _requests.next();
     if (!silent) {
       _loading = true;
       _error = null;
@@ -66,10 +72,13 @@ class SportsController extends ChangeNotifier {
     }
 
     try {
-      _overview = await repository.fetchOverview(token);
-      _error = null;
+      final overview = await repository.fetchOverview(token);
+      if (_requests.isLatest(request)) {
+        _overview = overview;
+        _error = null;
+      }
     } catch (error) {
-      if (!silent) {
+      if (!silent && _requests.isLatest(request)) {
         _error = 'Не удалось загрузить мероприятия';
         _overview = null;
       }
@@ -77,10 +86,12 @@ class SportsController extends ChangeNotifier {
         debugPrint('SportsController.load: $error');
       }
     } finally {
-      if (!silent) {
+      // Последний запрос снимает индикатор, даже если он тихий: он мог
+      // вытеснить обычную загрузку, и та индикатор уже не снимет.
+      if (_requests.isLatest(request)) {
         _loading = false;
+        notifyListeners();
       }
-      notifyListeners();
     }
   }
 

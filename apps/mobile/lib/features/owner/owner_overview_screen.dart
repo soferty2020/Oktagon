@@ -5,6 +5,7 @@ import '../../design/tokens.dart';
 import '../../core/club_clock.dart';
 import '../auth/auth_controller.dart';
 import 'owner_session_details_screen.dart';
+import 'owner_reload.dart';
 
 /// Обзор клуба для владельца.
 ///
@@ -19,6 +20,7 @@ class OwnerOverviewScreen extends StatefulWidget {
     required this.onOpen,
     this.onOpenTrialRequests,
     this.onOpenTab,
+    this.reload,
   });
 
   final AuthController auth;
@@ -33,11 +35,18 @@ class OwnerOverviewScreen extends StatefulWidget {
   /// 3 — финансы, 4 — «Ещё».
   final void Function(int index)? onOpenTab;
 
+  /// Перезагрузка по сигналу оболочки: возврат в приложение, заход во
+  /// вкладку, кнопка «Обновить» (#260).
+  final OwnerReloadSignal? reload;
+
   @override
   State<OwnerOverviewScreen> createState() => _OwnerOverviewScreenState();
 }
 
 class _OwnerOverviewScreenState extends State<OwnerOverviewScreen> {
+  /// Номер последней загрузки: ответ более ранней не применяется (#259).
+  int _request = 0;
+
   bool _loading = true;
   String? _error;
 
@@ -54,19 +63,46 @@ class _OwnerOverviewScreenState extends State<OwnerOverviewScreen> {
   @override
   void initState() {
     super.initState();
+    widget.reload?.addListener(_onReload);
     _load();
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    widget.reload?.removeListener(_onReload);
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant OwnerOverviewScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reload != widget.reload) {
+      oldWidget.reload?.removeListener(_onReload);
+      widget.reload?.addListener(_onReload);
+    }
+  }
+
+  void _onReload() {
+    final signal = widget.reload;
+    if (signal != null) {
+      _load(silent: signal.silent);
+    }
+  }
+
+  /// [silent] — без скелетона и без сброса показанных данных при ошибке.
+  Future<void> _load({bool silent = false}) async {
     final token = widget.auth.session?.accessToken;
     if (token == null) {
       return;
     }
 
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    final request = ++_request;
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
 
     final now = ClubClock.todayInClub();
     final today = ClubClock.dayRange(now);
@@ -88,10 +124,11 @@ class _OwnerOverviewScreenState extends State<OwnerOverviewScreen> {
       final finance = results[4];
       final certifications = results[5];
 
-      if (!mounted) {
+      if (!mounted || request != _request) {
         return;
       }
       setState(() {
+        _error = null;
         _athletes = (athletes['total'] as num?)?.toInt() ?? 0;
         _groups = _listOf(groups).length;
         _todaySessions = _listOf(sessions);
@@ -103,11 +140,11 @@ class _OwnerOverviewScreenState extends State<OwnerOverviewScreen> {
         _nextAttestation = _listOf(certifications).firstOrNull;
       });
     } catch (_) {
-      if (mounted) {
+      if (mounted && !silent && request == _request) {
         setState(() => _error = 'Не удалось загрузить данные клуба');
       }
     } finally {
-      if (mounted) {
+      if (mounted && request == _request) {
         setState(() => _loading = false);
       }
     }
