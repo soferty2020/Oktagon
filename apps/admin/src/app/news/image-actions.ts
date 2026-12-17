@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 
 import { apiBaseUrl } from '@/lib/api/client';
+import { pickNewsImageFiles } from '@/lib/news-image-files';
+import { uploadNewsImageFile } from '@/lib/server/news-images';
 import { getCurrentUser, readTokens } from '@/lib/server/session';
 
 export interface NewsImageState {
@@ -16,18 +18,18 @@ export async function uploadNewsImageAction(
   formData: FormData,
 ): Promise<NewsImageState> {
   const postId = String(formData.get('postId') ?? '');
-  const file = formData.get('file');
 
   if (!postId) {
     return { error: 'Не указана новость' };
   }
 
-  if (!(file instanceof File) || file.size === 0) {
-    return { error: 'Выберите файл' };
+  const picked = pickNewsImageFiles(formData.getAll('file'));
+  if (!picked.ok) {
+    return { error: picked.error };
   }
-
-  if (file.size > 5 * 1024 * 1024) {
-    return { error: 'Файл больше 5 МБ' };
+  const file = picked.files[0];
+  if (!file) {
+    return { error: 'Выберите файл' };
   }
 
   const user = await getCurrentUser();
@@ -40,19 +42,9 @@ export async function uploadNewsImageAction(
     return { error: 'Сессия истекла, войдите заново' };
   }
 
-  // Отдельный fetch, а не apiFetch: тот отправляет JSON, а здесь multipart.
-  const body = new FormData();
-  body.append('file', file);
-
-  const response = await fetch(`${apiBaseUrl()}/news/${postId}/images`, {
-    method: 'POST',
-    headers: { authorization: `Bearer ${accessToken}` },
-    body,
-  });
-
-  if (!response.ok) {
-    const payload = (await response.json().catch(() => null)) as { message?: string } | null;
-    return { error: payload?.message ?? 'Не удалось загрузить фотографию' };
+  const error = await uploadNewsImageFile(postId, file, accessToken);
+  if (error) {
+    return { error };
   }
 
   revalidatePath(`/news/${postId}`);

@@ -28,6 +28,17 @@ const nextConfig: NextConfig = {
    * запрос, иначе ошибка вида «модуль не найден» всплыла бы только на сервере.
    */
   output: 'standalone',
+  experimental: {
+    serverActions: {
+      /**
+       * Фото новостей идут через server actions (#70): до трёх файлов по 5 МБ
+       * плюс текст. Стандартный предел Next — 1 МБ, с ним обычный снимок с
+       * телефона отклонялся ещё до API. 16 МБ — с запасом, но меньше
+       * `client_max_body_size 20m` в infra/nginx/edge.conf.
+       */
+      bodySizeLimit: '16mb',
+    },
+  },
   // Workspace-пакеты содержат TypeScript-исходники, их нужно транспилировать.
   transpilePackages: ['@octagon/contracts'],
   webpack: (config) => {

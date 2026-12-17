@@ -2,6 +2,7 @@
 
 import { fieldClass } from '@/components/ui';
 
+import Link from 'next/link';
 import { useActionState, useState } from 'react';
 
 import {
@@ -68,6 +69,21 @@ export function CreateNewsForm({ inPanel = false }: { inPanel?: boolean } = {}) 
         <textarea name="body" required rows={5} maxLength={10000} className={inputClass} />
       </label>
 
+      <label className={labelClass}>
+        Фотографии
+        <input
+          type="file"
+          name="images"
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          className="text-xs text-ink"
+        />
+        <span className="font-normal">
+          До трёх, до 5 МБ каждая, JPEG, PNG или WebP. Первая станет обложкой в ленте. Добавить
+          или убрать фото можно и позже, в карточке новости.
+        </span>
+      </label>
+
       <label className="flex items-center gap-2 text-xs text-muted">
         <input
           type="checkbox"
@@ -84,6 +100,11 @@ export function CreateNewsForm({ inPanel = false }: { inPanel?: boolean } = {}) 
       </label>
 
       <StateMessages state={state} />
+      {state.createdId ? (
+        <Link href={`/news/${state.createdId}`} className="text-xs text-ink underline">
+          Открыть карточку новости
+        </Link>
+      ) : null}
 
       <button type="submit" disabled={pending} className={buttonClass}>
         {pending ? 'Сохранение…' : publishNow ? 'Опубликовать' : 'Сохранить черновик'}
