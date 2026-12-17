@@ -1,0 +1,39 @@
+name: golden-update
+
+# Временный workflow: сгенерировать golden на Linux, где их и сравнивает CI.
+# Удаляется из ветки после получения артефакта.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: обновить golden главной
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: apps/mobile
+        run: flutter pub get
+
+      - name: Update golden
+        working-directory: apps/mobile
+        run: flutter test --update-goldens test/golden_screens_test.dart --plain-name "скриншот: главная участника"
+
+      - name: Upload golden
+        uses: actions/upload-artifact@v7
+        with:
+          name: golden-home
+          path: apps/mobile/test/goldens/home.png
