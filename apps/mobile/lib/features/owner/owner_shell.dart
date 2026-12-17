@@ -14,6 +14,7 @@ import 'owner_athletes_screen.dart';
 import 'owner_finance_screen.dart';
 import 'owner_more_screen.dart';
 import 'owner_overview_screen.dart';
+import 'owner_reload.dart';
 import 'owner_schedule_screen.dart';
 
 /// Каркас приложения владельца клуба.
@@ -49,14 +50,64 @@ class OwnerShell extends StatefulWidget {
   State<OwnerShell> createState() => _OwnerShellState();
 }
 
-class _OwnerShellState extends State<OwnerShell> {
+class _OwnerShellState extends State<OwnerShell> with WidgetsBindingObserver {
   int _index = 0;
+
+  /// Сигналы перезагрузки вкладок с данными: Обзор, Спортсмены, Расписание,
+  /// Финансы. «Ещё» — меню, ему обновляться нечего.
+  final List<OwnerReloadSignal> _reload = List.generate(4, (_) => OwnerReloadSignal());
+
+  /// Когда приложение ушло в фон: по нему понятно, насколько устарели данные.
+  DateTime? _pausedAt;
+
+  /// Сколько приложение может пробыть в фоне, прежде чем данные обновятся при
+  /// возврате. То же значение, что у участника и тренера.
+  static const Duration _staleAfter = Duration(minutes: 2);
 
   @override
   void initState() {
     super.initState();
     // Часовой пояс клуба: без него время занятий показывалось в поясе телефона.
     ClubClock.load(widget.client);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    for (final signal in _reload) {
+      signal.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _pausedAt = DateTime.now();
+      return;
+    }
+    if (state != AppLifecycleState.resumed) {
+      return;
+    }
+    final pausedAt = _pausedAt;
+    _pausedAt = null;
+    if (pausedAt != null && DateTime.now().difference(pausedAt) >= _staleAfter) {
+      // Все вкладки живут в IndexedStack, поэтому обновляются все: иначе
+      // переход на соседнюю показал бы вчерашние цифры.
+      for (final signal in _reload) {
+        signal.reload();
+      }
+    }
+  }
+
+  /// Переключает вкладку и тихо обновляет её данные (#260).
+  void _selectTab(int index) {
+    final changed = index != _index;
+    setState(() => _index = index);
+    if (changed && index < _reload.length) {
+      _reload[index].reload();
+    }
   }
 
   /// Показываем шапку с логотипом только на корневых экранах: на вложенных
@@ -93,11 +144,12 @@ class _OwnerShellState extends State<OwnerShell> {
             _openNested(screen, needsChrome: needsChrome, title: title),
         onOpenTrialRequests: () =>
             _openNested(TrialRequestsScreen(auth: widget.auth, controller: widget.trialRequests)),
-        onOpenTab: (index) => setState(() => _index = index),
+        onOpenTab: _selectTab,
+        reload: _reload[0],
       ),
-      OwnerAthletesScreen(auth: widget.auth, client: widget.client),
-      OwnerScheduleScreen(auth: widget.auth, client: widget.client),
-      OwnerFinanceScreen(auth: widget.auth, client: widget.client),
+      OwnerAthletesScreen(auth: widget.auth, client: widget.client, reload: _reload[1]),
+      OwnerScheduleScreen(auth: widget.auth, client: widget.client, reload: _reload[2]),
+      OwnerFinanceScreen(auth: widget.auth, client: widget.client, reload: _reload[3]),
       OwnerMoreScreen(
         auth: widget.auth,
         client: widget.client,
@@ -117,7 +169,13 @@ class _OwnerShellState extends State<OwnerShell> {
                 IconButton(
                   tooltip: 'Обновить',
                   icon: const Icon(Icons.refresh, color: Colors.white),
-                  onPressed: () => setState(() {}),
+                  // Раньше кнопка только перерисовывала оболочку, а данные
+                  // вкладки не перезапрашивались. Теперь загрузка видна.
+                  onPressed: () {
+                    if (_index < _reload.length) {
+                      _reload[_index].reload(silent: false);
+                    }
+                  },
                 ),
               ],
             )
@@ -127,7 +185,7 @@ class _OwnerShellState extends State<OwnerShell> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (index) => setState(() => _index = index),
+        onDestinationSelected: _selectTab,
         backgroundColor: AppColors.background,
         indicatorColor: AppColors.accentSoft,
         destinations: const [
