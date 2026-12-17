@@ -3,7 +3,9 @@ name: golden-update
 # Временный workflow: сгенерировать golden на Linux, где их и сравнивает CI.
 # Удаляется из ветки после получения артефакта.
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - fix/golden-home-child-card
 
 permissions:
   contents: read
