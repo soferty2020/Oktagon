@@ -28,11 +28,15 @@ class TrainerCalendarController extends ChangeNotifier {
 
   /// Загружает две недели от сегодня: неделя может быть пустой из-за каникул, и
   /// тренер решил бы, что занятий нет вообще.
-  Future<void> load(String token) async {
+  /// [silent] — обновление без индикатора загрузки и без сброса показанных
+  /// данных при ошибке (возврат в приложение, заход во вкладку).
+  Future<void> load(String token, {bool silent = false}) async {
     _token = token;
-    _loading = true;
-    _error = null;
-    notifyListeners();
+    if (!silent) {
+      _loading = true;
+      _error = null;
+      notifyListeners();
+    }
 
     try {
       final groups = await _repository.listGroups(token);
@@ -48,11 +52,16 @@ class TrainerCalendarController extends ChangeNotifier {
       );
 
       _days = ScheduleController.groupByDay(sessions);
+      _error = null;
     } on ApiException catch (error) {
-      _error = _describe(error);
-      _days = const [];
+      if (!silent) {
+        _error = _describe(error);
+        _days = const [];
+      }
     } finally {
-      _loading = false;
+      if (!silent) {
+        _loading = false;
+      }
       notifyListeners();
     }
   }
@@ -61,6 +70,14 @@ class TrainerCalendarController extends ChangeNotifier {
     final token = _token;
     if (token != null) {
       await load(token);
+    }
+  }
+
+  /// Тихое обновление окна «две недели от сегодня».
+  Future<void> refresh() async {
+    final token = _token;
+    if (token != null) {
+      await load(token, silent: true);
     }
   }
 

@@ -35,6 +35,8 @@ interface AthleteDetails {
   beltAwardedAt: string | null;
   phone: string | null;
   email: string | null;
+  /** Фото (ADR-0027): путь относительно API; ставит только родитель. */
+  photoUrl: string | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -352,9 +354,20 @@ function ProfileHero({
 
       <div className="relative flex flex-wrap items-start justify-between gap-6">
         <div className="flex min-w-0 items-start gap-5">
-          <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full bg-accent-warm text-2xl font-bold text-accent-text">
-            {initials(athlete.firstName, athlete.lastName)}
-          </span>
+          {athlete.photoUrl ? (
+            // Фото ставит родитель в приложении (ADR-0027); админка только
+            // показывает его. Файл идёт через прокси: он подставит токен.
+            // biome-ignore lint/performance/noImgElement: фото за авторизацией, next/image его не загрузит.
+            <img
+              src={`/api/proxy${athlete.photoUrl}`}
+              alt={fullName}
+              className="h-[76px] w-[76px] shrink-0 rounded-full object-cover"
+            />
+          ) : (
+            <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full bg-accent-warm text-2xl font-bold text-accent-text">
+              {initials(athlete.firstName, athlete.lastName)}
+            </span>
+          )}
 
           <div className="min-w-0">
             <h1 className="text-[28px] font-bold leading-tight text-ink">{fullName}</h1>

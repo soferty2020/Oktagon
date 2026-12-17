@@ -41,10 +41,15 @@ class ScheduleController extends ChangeNotifier {
   ///
   /// Период — месяц: неделя слишком коротка (бывают пропуски из-за каникул), а
   /// квартал на телефоне не нужен.
-  Future<void> load({required String token, required String? groupId}) async {
-    _loading = true;
-    _error = null;
-    notifyListeners();
+  /// [silent] — обновление без индикатора загрузки и без сброса показанных
+  /// данных при ошибке: так расписание подтягивается при возврате в приложение
+  /// и при заходе во вкладку, не мигая.
+  Future<void> load({required String token, required String? groupId, bool silent = false}) async {
+    if (!silent) {
+      _loading = true;
+      _error = null;
+      notifyListeners();
+    }
 
     try {
       if (groupId == null) {
@@ -63,11 +68,16 @@ class ScheduleController extends ChangeNotifier {
       );
 
       _days = groupByDay(sessions);
+      _error = null;
     } on ApiException catch (error) {
-      _error = _describe(error);
-      _days = const [];
+      if (!silent) {
+        _error = _describe(error);
+        _days = const [];
+      }
     } finally {
-      _loading = false;
+      if (!silent) {
+        _loading = false;
+      }
       notifyListeners();
     }
   }

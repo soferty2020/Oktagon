@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:octagon_mobile/app_theme.dart';
@@ -32,7 +30,9 @@ import 'auth_repository_test.dart' show sessionResponse;
 /// Отдельный файл от экранов участника: у тренера другие данные и свои экраны.
 /// Запуск с обновлением эталонов (только Windows):
 ///   flutter test --update-goldens test/golden_trainer_test.dart
-final DateTime now = DateTime(2026, 10, 21, 12);
+/// Полдень 21 октября по Алматы. Момент в UTC, а не местное время машины (#263):
+/// иначе время занятий на скриншоте зависело бы от часового пояса компьютера.
+final DateTime now = DateTime.utc(2026, 10, 21, 7);
 
 FakeApiClient buildClient() {
   final client = FakeApiClient();
@@ -137,9 +137,7 @@ void main() {
     await loadGoldenFonts();
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: оболочка тренера (тёмная шапка)', (
-    tester,
-  ) async {
+  testWidgets('скриншот: оболочка тренера (тёмная шапка)', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -173,7 +171,7 @@ void main() {
     await expectLater(find.byType(TrainerShell), matchesGoldenFile('goldens/trainer_shell.png'));
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: ученики тренера', (tester) async {
+  testWidgets('скриншот: ученики тренера', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -199,7 +197,7 @@ void main() {
     );
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: журнал посещаемости', (tester) async {
+  testWidgets('скриншот: журнал посещаемости', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 

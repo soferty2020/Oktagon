@@ -43,6 +43,8 @@ export interface LinkedAthleteRecord {
   beltAwardedAt: Date | null;
   /** Ступень из каталога (ADR-0020); пояс выводится из неё. */
   rank: string | null;
+  /** Фото (ADR-0027); необязательно для старых фикстур тестов. */
+  photoPath?: string | null;
   relation: string;
   isPrimary: boolean;
 }
@@ -212,6 +214,7 @@ export class PrismaIdentityRepository extends IdentityRepository {
             beltGrade: true,
             beltAwardedAt: true,
             rank: true,
+            photoPath: true,
           },
         },
       },
@@ -227,6 +230,7 @@ export class PrismaIdentityRepository extends IdentityRepository {
       beltGrade: link.athlete.beltGrade,
       beltAwardedAt: link.athlete.beltAwardedAt,
       rank: link.athlete.rank,
+      photoPath: link.athlete.photoPath,
       relation: link.relation,
       isPrimary: link.isPrimary,
     }));

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/club_clock.dart';
 import '../../design/tokens.dart';
+import '../../widgets/athlete_avatar.dart';
 import '../athletes/athlete_models.dart';
 import '../athletes/belt_grades.dart';
 import '../payments/payment_status_models.dart';
@@ -26,6 +27,8 @@ class MemberHomeContent extends StatefulWidget {
     this.onOpenSchedule,
     this.onOpenNews,
     this.onOpenAttendance,
+    this.onOpenProfile,
+    this.loadPhoto,
     this.onboarding,
     this.now = DateTime.now,
   });
@@ -47,6 +50,12 @@ class MemberHomeContent extends StatefulWidget {
 
   /// История посещений: отдельный экран, открывается с главной.
   final VoidCallback? onOpenAttendance;
+
+  /// Профиль выбранного ребёнка (ADR-0027): открывается тапом по его карточке.
+  final VoidCallback? onOpenProfile;
+
+  /// Фото ребёнка грузится с токеном; без загрузчика — инициалы.
+  final PhotoLoader? loadPhoto;
 
   @override
   State<MemberHomeContent> createState() => _MemberHomeContentState();
@@ -111,7 +120,22 @@ class _MemberHomeContentState extends State<MemberHomeContent> {
         }
 
         if (controller.athletes.isEmpty) {
-          return _NoChildrenState(onAddChild: widget.onboarding == null ? null : _openLinkChild);
+          // Свайп вниз: заявку на привязку мог одобрить администратор, и без
+          // обновления родитель до перезапуска видел бы «Детей пока нет».
+          return RefreshIndicator(
+            onRefresh: controller.retry,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: _NoChildrenState(
+                    onAddChild: widget.onboarding == null ? null : _openLinkChild,
+                  ),
+                ),
+              ),
+            ),
+          );
         }
 
         final user = widget.auth.user;
@@ -132,16 +156,23 @@ class _MemberHomeContentState extends State<MemberHomeContent> {
               ),
               const SizedBox(height: AppSpacing.lg),
 
-              AthleteSwitcher(
-                athletes: controller.athletes,
-                selected: controller.selected,
-                onSelect: controller.select,
-              ),
-
-              if (controller.selected != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                _BeltLine(athlete: controller.selected!),
+              // Несколько детей — переключатель; карточка ниже показывает
+              // выбранного и ведёт в его профиль (ADR-0027).
+              if (controller.athletes.length > 1) ...[
+                AthleteSwitcher(
+                  athletes: controller.athletes,
+                  selected: controller.selected,
+                  onSelect: controller.select,
+                ),
+                const SizedBox(height: AppSpacing.md),
               ],
+
+              if (controller.selected != null)
+                _ChildCard(
+                  athlete: controller.selected!,
+                  loadPhoto: widget.loadPhoto,
+                  onTap: widget.onOpenProfile,
+                ),
 
               if (controller.paymentStatus != null) ...[
                 const SizedBox(height: AppSpacing.xs),
@@ -227,6 +258,58 @@ class _PaymentStatusLine extends StatelessWidget {
   }
 }
 
+/// Карточка выбранного ребёнка: фото, имя и ступень (ADR-0027).
+///
+/// Раньше здесь были только строка с именем и строка со ступенью; профиль
+/// открыть было неоткуда.
+class _ChildCard extends StatelessWidget {
+  const _ChildCard({required this.athlete, this.loadPhoto, this.onTap});
+
+  final LinkedAthlete athlete;
+  final PhotoLoader? loadPhoto;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceMuted,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              AthleteAvatar(
+                initials: athlete.initials,
+                photoUrl: athlete.photoUrl,
+                loadPhoto: loadPhoto,
+                size: 48,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      athlete.displayName,
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                    ),
+                    const SizedBox(height: 2),
+                    _BeltLine(athlete: athlete),
+                  ],
+                ),
+              ),
+              if (onTap != null) Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Ступень выбранного спортсмена (ADR-0020).
 ///
 /// Ступень — источник истины, пояс выводится из неё. Показываем ступень, потому
@@ -247,12 +330,17 @@ class _BeltLine extends StatelessWidget {
       children: [
         Icon(Icons.military_tech_outlined, size: 16, color: AppColors.textSecondary),
         const SizedBox(width: AppSpacing.xs),
-        Text(
-          description,
-          style: TextStyle(
-            fontSize: 13,
-            color: AppColors.textSecondary,
-            fontWeight: FontWeight.w500,
+        // Flexible: в карточке рядом с фото длинная подпись пояса не должна
+        // выталкивать стрелку за край.
+        Flexible(
+          child: Text(
+            description,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],

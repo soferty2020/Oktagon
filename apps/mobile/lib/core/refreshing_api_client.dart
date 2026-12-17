@@ -46,10 +46,7 @@ class RefreshingApiClient implements ApiClient {
     return future;
   }
 
-  Future<Map<String, dynamic>> _run(
-    Future<Map<String, dynamic>> Function(String? token) call,
-    String? token,
-  ) async {
+  Future<T> _run<T>(Future<T> Function(String? token) call, String? token) async {
     // Публичный запрос остаётся публичным; авторизованный идёт с актуальным
     // токеном сессии, а если сессии уже нет — с тем, что передали.
     final used = token == null ? null : (_currentToken() ?? token);
@@ -101,6 +98,38 @@ class RefreshingApiClient implements ApiClient {
   @override
   Future<Map<String, dynamic>> patchJson(String path, {Map<String, dynamic>? body, String? token}) {
     return _run((value) => _inner.patchJson(path, body: body, token: value), token);
+  }
+
+  @override
+  Future<Map<String, dynamic>> deleteJson(String path, {String? token}) {
+    return _run((value) => _inner.deleteJson(path, token: value), token);
+  }
+
+  @override
+  Future<Map<String, dynamic>> postFile(
+    String path, {
+    required Uint8List bytes,
+    required String filename,
+    required String contentType,
+    String field = 'file',
+    String? token,
+  }) {
+    return _run(
+      (value) => _inner.postFile(
+        path,
+        bytes: bytes,
+        filename: filename,
+        contentType: contentType,
+        field: field,
+        token: value,
+      ),
+      token,
+    );
+  }
+
+  @override
+  Future<Uint8List> getBytes(String path, {String? token}) {
+    return _run((value) => _inner.getBytes(path, token: value), token);
   }
 
   @visibleForTesting

@@ -132,6 +132,34 @@ void main() {
       expect(controller.group?.name, 'Дети 10-12');
     });
 
+    test('перезагрузка сохраняет выбранного спортсмена', () async {
+      client.responses['GET /me/athletes'] = {
+        'data': [
+          athlete(id: 'athlete-1', firstName: 'Алия', isPrimary: true),
+          athlete(id: 'athlete-2', firstName: 'Дамир'),
+        ],
+      };
+      client.responses['GET /groups/by-athlete/athlete-1'] = {'id': 'group-1', 'name': 'Дети 7-9'};
+      client.responses['GET /groups/by-athlete/athlete-2'] = {
+        'id': 'group-2',
+        'name': 'Дети 10-12',
+      };
+      client.responses['GET /training-sessions'] = {'data': <Map<String, dynamic>>[]};
+      client.responses['GET /attendance/summary'] = {'data': <Map<String, dynamic>>[]};
+      client.responses['GET /news'] = {'data': <Map<String, dynamic>>[]};
+
+      final controller = buildController(client);
+      await controller.load('token');
+      await controller.select(controller.athletes[1]);
+
+      // Свайп вниз, продление сессии и возврат в приложение вызывают load():
+      // выбор родителя не должен сбрасываться на основного спортсмена.
+      await controller.retry();
+
+      expect(controller.selected?.id, 'athlete-2');
+      expect(controller.group?.name, 'Дети 10-12');
+    });
+
     test('без связанных спортсменов состояние пустое', () async {
       client.responses['GET /me/athletes'] = {'data': <Map<String, dynamic>>[]};
 

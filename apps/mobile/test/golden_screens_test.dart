@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:octagon_mobile/app_theme.dart';
 import 'package:octagon_mobile/features/attendance/attendance_history_controller.dart';
@@ -28,47 +25,25 @@ import 'package:octagon_mobile/features/athletes/athlete_repository.dart';
 import 'package:octagon_mobile/features/groups/group_repository.dart';
 
 import 'support/fake_api_client.dart';
+import 'support/golden_fonts.dart';
 import 'support/in_memory_token_storage.dart';
 import 'auth_repository_test.dart' show sessionResponse;
 
-/// Скриншоты экранов для визуальной проверки дизайна.
-///
-/// Golden-тесты, а не скриншоты браузера: они рендерят те же виджеты тем же
-/// движком, что и устройство, но не требуют запущенного API, эмулятора и
-/// автоматизации браузера. Запуск с обновлением эталонов:
-///   flutter test --update-goldens test/golden_screens_test.dart
-///
-/// Шрифт подгружается из системы: без него Flutter в тестах рисует текст
-/// прямоугольниками (тестовый шрифт Ahem), и скриншот не показателен.
-Future<void> loadSystemFont() async {
-  final candidates = ['C:/Windows/Fonts/segoeui.ttf', 'C:/Windows/Fonts/arial.ttf'];
+// Скриншоты экранов для визуальной проверки дизайна.
+//
+// Golden-тесты, а не скриншоты браузера: они рендерят те же виджеты тем же
+// движком, что и устройство, но не требуют запущенного API, эмулятора и
+// автоматизации браузера. Запуск с обновлением эталонов:
+//   flutter test --update-goldens test/golden_screens_test.dart
 
-  for (final path in candidates) {
-    final file = File(path);
-    if (!file.existsSync()) {
-      continue;
-    }
-    final bytes = file.readAsBytesSync();
-    final loader = FontLoader('Roboto')
-      ..addFont(Future.value(ByteData.view(Uint8List.fromList(bytes).buffer)));
-    await loader.load();
-    break;
-  }
+/// Полдень 21 октября по Алматы. Момент в UTC, а не местное время машины (#263):
+/// иначе время занятий на скриншоте зависело бы от часового пояса компьютера.
+DateTime get now => DateTime.utc(2026, 10, 21, 7);
 
-  // Шрифт иконок: без него вместо иконок рисуются прямоугольники, и скриншот
-  // выглядит сломанным, хотя приложение в порядке.
-  final iconFont = File(
-    '../../.tools/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
-  );
-  if (iconFont.existsSync()) {
-    final iconBytes = iconFont.readAsBytesSync();
-    final iconLoader = FontLoader('MaterialIcons')
-      ..addFont(Future.value(ByteData.view(Uint8List.fromList(iconBytes).buffer)));
-    await iconLoader.load();
-  }
-}
-
-DateTime get now => DateTime(2026, 10, 21, 12);
+/// Тот же полдень как местное время без пояса: новости и сообщения чата
+/// показываются по часам телефона, и с таким значением скриншот одинаков в любом
+/// часовом поясе.
+DateTime get localNow => DateTime(2026, 10, 21, 12);
 
 FakeApiClient buildClient() {
   final client = FakeApiClient();
@@ -173,10 +148,10 @@ FakeApiClient buildClient() {
         'status': 'PUBLISHED',
         'author': {'id': 'user-9', 'firstName': 'Ирина', 'lastName': 'Клуб'},
         'isPinned': true,
-        'publishedAt': now.subtract(const Duration(days: 2)).toIso8601String(),
+        'publishedAt': localNow.subtract(const Duration(days: 2)).toIso8601String(),
         'archivedAt': null,
-        'createdAt': now.toIso8601String(),
-        'updatedAt': now.toIso8601String(),
+        'createdAt': localNow.toIso8601String(),
+        'updatedAt': localNow.toIso8601String(),
         'commentsCount': 0,
         'canEdit': false,
       },
@@ -187,10 +162,10 @@ FakeApiClient buildClient() {
         'status': 'PUBLISHED',
         'author': {'id': 'user-9', 'firstName': 'Ирина', 'lastName': 'Клуб'},
         'isPinned': false,
-        'publishedAt': now.subtract(const Duration(days: 6)).toIso8601String(),
+        'publishedAt': localNow.subtract(const Duration(days: 6)).toIso8601String(),
         'archivedAt': null,
-        'createdAt': now.toIso8601String(),
-        'updatedAt': now.toIso8601String(),
+        'createdAt': localNow.toIso8601String(),
+        'updatedAt': localNow.toIso8601String(),
         'commentsCount': 0,
         'canEdit': false,
       },
@@ -218,7 +193,7 @@ FakeApiClient buildClient() {
     'body': body,
     'isDeleted': false,
     'canDelete': sender['userId'] == 'user-1',
-    'createdAt': now.subtract(Duration(minutes: minutes)).toIso8601String(),
+    'createdAt': localNow.subtract(Duration(minutes: minutes)).toIso8601String(),
   };
 
   client.responses['GET /conversations'] = {
@@ -231,8 +206,8 @@ FakeApiClient buildClient() {
         'participants': [user, trainer],
         'lastMessage': chatMessage('message-1', trainer, 'Напоминаю: завтра занятие в 18:00', 30),
         'unreadCount': 2,
-        'lastMessageAt': now.subtract(const Duration(minutes: 30)).toIso8601String(),
-        'createdAt': now.toIso8601String(),
+        'lastMessageAt': localNow.subtract(const Duration(minutes: 30)).toIso8601String(),
+        'createdAt': localNow.toIso8601String(),
       },
       {
         'id': 'conversation-2',
@@ -242,8 +217,8 @@ FakeApiClient buildClient() {
         'participants': [user, trainer],
         'lastMessage': chatMessage('message-2', user, 'Спасибо, будем', 180),
         'unreadCount': 0,
-        'lastMessageAt': now.subtract(const Duration(hours: 3)).toIso8601String(),
-        'createdAt': now.toIso8601String(),
+        'lastMessageAt': localNow.subtract(const Duration(hours: 3)).toIso8601String(),
+        'createdAt': localNow.toIso8601String(),
       },
     ],
   };
@@ -256,8 +231,8 @@ FakeApiClient buildClient() {
     'participants': [user, trainer],
     'lastMessage': chatMessage('message-4', trainer, 'Хорошо, до завтра!', 5),
     'unreadCount': 0,
-    'lastMessageAt': now.subtract(const Duration(minutes: 5)).toIso8601String(),
-    'createdAt': now.toIso8601String(),
+    'lastMessageAt': localNow.subtract(const Duration(minutes: 5)).toIso8601String(),
+    'createdAt': localNow.toIso8601String(),
     'olderCursor': null,
     'messages': [
       chatMessage('message-1', trainer, 'Напоминаю: завтра занятие в 18:00', 40),
@@ -333,10 +308,10 @@ Widget wrap(Widget child) {
 
 void main() {
   setUpAll(() async {
-    await loadSystemFont();
+    await loadGoldenFonts();
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: главная участника', (tester) async {
+  testWidgets('скриншот: главная участника', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -351,7 +326,7 @@ void main() {
     await expectLater(find.byType(MemberHomeContent), matchesGoldenFile('goldens/home.png'));
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: расписание', (tester) async {
+  testWidgets('скриншот: расписание', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -382,7 +357,7 @@ void main() {
     await expectLater(find.byType(ScheduleScreen), matchesGoldenFile('goldens/schedule.png'));
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: новости', (tester) async {
+  testWidgets('скриншот: новости', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -397,7 +372,7 @@ void main() {
     await expectLater(find.byType(NewsScreen), matchesGoldenFile('goldens/news.png'));
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: профиль', (tester) async {
+  testWidgets('скриншот: профиль', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -410,7 +385,7 @@ void main() {
     await expectLater(find.byType(ProfileScreen), matchesGoldenFile('goldens/profile.png'));
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: список чатов', (tester) async {
+  testWidgets('скриншот: список чатов', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -438,7 +413,7 @@ void main() {
     await expectLater(find.byType(ChatsScreen), matchesGoldenFile('goldens/chats.png'));
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: переписка', (tester) async {
+  testWidgets('скриншот: переписка', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -455,7 +430,7 @@ void main() {
     await expectLater(find.byType(ChatScreen), matchesGoldenFile('goldens/chat.png'));
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: история посещений', (tester) async {
+  testWidgets('скриншот: история посещений', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 

@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';
 import '../../core/club_clock.dart';
 import '../../design/tokens.dart';
+import '../../widgets/athlete_avatar.dart';
 import '../auth/auth_controller.dart';
 import 'owner_athlete_attestations.dart';
 
@@ -110,6 +113,10 @@ class _OwnerAthleteCardScreenState extends State<OwnerAthleteCardScreen> {
     }
   }
 
+  /// Фото отдаётся только с токеном (ADR-0027).
+  Future<Uint8List> _loadPhoto(String url) =>
+      widget.client.getBytes(url, token: widget.auth.session?.accessToken);
+
   @override
   Widget build(BuildContext context) {
     final athlete = _athlete ?? widget.preview ?? const <String, dynamic>{};
@@ -135,15 +142,23 @@ class _OwnerAthleteCardScreenState extends State<OwnerAthleteCardScreen> {
                 ],
                 Row(
                   children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundColor: AppColors.accentSoft,
-                      foregroundColor: AppColors.accentDark,
-                      child: Text(
-                        _initials(firstName, lastName),
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
-                      ),
-                    ),
+                    // Фото ставит родитель (ADR-0027); без фото — инициалы.
+                    athlete['photoUrl'] is String
+                        ? AthleteAvatar(
+                            initials: _initials(firstName, lastName),
+                            photoUrl: athlete['photoUrl'] as String,
+                            loadPhoto: _loadPhoto,
+                            size: 56,
+                          )
+                        : CircleAvatar(
+                            radius: 28,
+                            backgroundColor: AppColors.accentSoft,
+                            foregroundColor: AppColors.accentDark,
+                            child: Text(
+                              _initials(firstName, lastName),
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                            ),
+                          ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(

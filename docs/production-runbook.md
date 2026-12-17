@@ -197,7 +197,8 @@ curl -fsS https://<API_HOST>/api/v1/health/ready
 
 ## 8. Файлы
 
-Фотографии новостей живут в томе `octagon_uploads` (`UPLOAD_DIR=/data/uploads`).
+Фотографии новостей (`news/`) и фото спортсменов (`athletes/`, ADR-0027) живут в
+томе `octagon_uploads` (`UPLOAD_DIR=/data/uploads`).
 В дамп базы не входят; при переносе копируются отдельно:
 
 ```bash

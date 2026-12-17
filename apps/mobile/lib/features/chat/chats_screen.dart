@@ -51,10 +51,15 @@ class _ChatsScreenState extends State<ChatsScreen> {
   }
 
   void _load() {
+    _reload();
+  }
+
+  /// Полная перезагрузка списка: при входе, по «Повторить» и свайпом вниз.
+  Future<void> _reload() async {
     final token = widget.auth.session?.accessToken;
     final userId = widget.auth.user?.id;
     if (token != null && userId != null) {
-      widget.controller.load(token: token, currentUserId: userId);
+      await widget.controller.load(token: token, currentUserId: userId);
     }
   }
 
@@ -117,17 +122,25 @@ class _ChatsScreenState extends State<ChatsScreen> {
         }
 
         if (controller.conversations.isEmpty) {
-          return _EmptyView(onStartDirect: widget.canStartDirect ? _startDirect : null);
+          // Свайп вниз работает и на пустом экране: родителя могли привязать к
+          // ребёнку или добавить в группу уже после входа, и без обновления
+          // чат группы не появился бы до перезапуска приложения.
+          return RefreshIndicator(
+            onRefresh: _reload,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: _EmptyView(onStartDirect: widget.canStartDirect ? _startDirect : null),
+                ),
+              ),
+            ),
+          );
         }
 
         return RefreshIndicator(
-          onRefresh: () async {
-            final token = widget.auth.session?.accessToken;
-            final userId = widget.auth.user?.id;
-            if (token != null && userId != null) {
-              await controller.load(token: token, currentUserId: userId);
-            }
-          },
+          onRefresh: _reload,
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg,

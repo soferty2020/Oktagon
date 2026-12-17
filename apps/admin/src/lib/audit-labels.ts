@@ -48,6 +48,8 @@ const ACTIONS: Record<string, string> = {
   'athlete.account_linked': 'Аккаунт привязан',
   'athlete.account_unlinked': 'Аккаунт отвязан',
   'athlete.links_viewed': 'Просмотр контактов спортсмена',
+  'athlete.photo_updated': 'Фото спортсмена изменено',
+  'athlete.photo_removed': 'Фото спортсмена удалено',
   'group.created': 'Группа создана',
   'group.updated': 'Группа изменена',
   'group.archived': 'Группа архивирована',

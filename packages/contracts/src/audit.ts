@@ -63,6 +63,9 @@ export const AuditAction = {
   ATHLETE_ACCOUNT_UNLINKED: 'athlete.account_unlinked',
   /** Обращение к списку связанных спортсменов: контактные данные (docs/15-security.md). */
   ATHLETE_LINKS_VIEWED: 'athlete.links_viewed',
+  /** Фото спортсмена поставлено или заменено родителем (ADR-0027). */
+  ATHLETE_PHOTO_UPDATED: 'athlete.photo_updated',
+  ATHLETE_PHOTO_REMOVED: 'athlete.photo_removed',
   GROUP_CREATED: 'group.created',
   GROUP_UPDATED: 'group.updated',
   GROUP_ARCHIVED: 'group.archived',

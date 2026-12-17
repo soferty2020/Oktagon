@@ -72,58 +72,62 @@ class _TrainerStudentsScreenState extends State<TrainerStudentsScreen> {
 
         final students = controller.students;
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xxl,
-          ),
-          children: [
-            Text('Ученики', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Всего: ${controller.totalCount}',
-              style: TextStyle(color: AppColors.textSecondary),
+        return RefreshIndicator(
+          onRefresh: controller.refresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xxl,
             ),
-            const SizedBox(height: AppSpacing.lg),
-
-            TextField(
-              controller: _searchController,
-              onChanged: controller.search,
-              decoration: const InputDecoration(
-                hintText: 'Поиск по ученикам',
-                prefixIcon: Icon(Icons.search, size: 20),
+            children: [
+              Text('Ученики', style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Всего: ${controller.totalCount}',
+                style: TextStyle(color: AppColors.textSecondary),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.lg),
 
-            if (students.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-                child: Column(
-                  children: [
-                    Icon(Icons.people_outline, size: 36, color: AppColors.textSecondary),
-                    const SizedBox(height: AppSpacing.md),
-                    const Text(
-                      'Учеников нет',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'Когда спортсменов добавят в ваши группы, они появятся здесь.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ],
+              TextField(
+                controller: _searchController,
+                onChanged: controller.search,
+                decoration: const InputDecoration(
+                  hintText: 'Поиск по ученикам',
+                  prefixIcon: Icon(Icons.search, size: 20),
                 ),
-              )
-            else
-              for (final student in students) ...[
-                _StudentTile(name: student.displayName, groups: student.groupNames),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-          ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              if (students.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+                  child: Column(
+                    children: [
+                      Icon(Icons.people_outline, size: 36, color: AppColors.textSecondary),
+                      const SizedBox(height: AppSpacing.md),
+                      const Text(
+                        'Учеников нет',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        'Когда спортсменов добавят в ваши группы, они появятся здесь.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                for (final student in students) ...[
+                  _StudentTile(name: student.displayName, groups: student.groupNames),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+            ],
+          ),
         );
       },
     );

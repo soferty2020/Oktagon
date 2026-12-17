@@ -1,6 +1,12 @@
 import { Module } from '@nestjs/common';
 
 import { IdentityModule } from '../identity/identity.module';
+import { AthletePhotoController, MyAthleteProfileController } from './athlete-photo.controller';
+import { AthletePhotoService } from './athlete-photo.service';
+import {
+  AthleteProfileRepository,
+  PrismaAthleteProfileRepository,
+} from './athlete-profile.repository';
 import { AthletesController } from './athletes.controller';
 import { AthletesRepository, PrismaAthletesRepository } from './athletes.repository';
 import { AthletesService } from './athletes.service';
@@ -28,11 +34,21 @@ import { CertificationsService } from './certifications.service';
  */
 @Module({
   imports: [IdentityModule],
-  controllers: [AthletesController, BeltGradesController, CertificationsController, CertificationCancelController],
+  controllers: [
+    AthletesController,
+    BeltGradesController,
+    CertificationsController,
+    CertificationCancelController,
+    MyAthleteProfileController,
+    AthletePhotoController,
+  ],
   providers: [
     AthletesService,
     PrismaAthletesRepository,
     { provide: AthletesRepository, useExisting: PrismaAthletesRepository },
+    AthletePhotoService,
+    PrismaAthleteProfileRepository,
+    { provide: AthleteProfileRepository, useExisting: PrismaAthleteProfileRepository },
     CertificationsService,
     PrismaCertificationsRepository,
     { provide: CertificationsRepository, useExisting: PrismaCertificationsRepository },

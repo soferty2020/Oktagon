@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:octagon_mobile/app_theme.dart';
+import 'package:octagon_mobile/core/club_clock.dart';
 import 'package:octagon_mobile/features/attestations/attestation_controller.dart';
 import 'package:octagon_mobile/features/attestations/attestation_repository.dart';
 import 'package:octagon_mobile/features/auth/auth_controller.dart';
@@ -27,12 +26,18 @@ import 'auth_repository_test.dart' show sessionResponse;
 /// Скриншоты экранов владельца.
 ///
 /// Данные — те же формы, что отдаёт API: списки приходят в `data`, страницы —
-/// в `items`. Обновление эталонов (только Windows):
+/// в `items`. Обновление эталонов (на любой платформе):
 ///   flutter test --update-goldens test/golden_owner_test.dart
-final DateTime now = DateTime.now();
+/// Фиксированное «сейчас» клуба (#263): без него скриншоты зависели от даты
+/// запуска, а время занятий — от часового пояса машины. 07:00Z — полдень в Алматы.
+final DateTime fixedNow = DateTime.utc(2026, 10, 21, 7);
 
-String two(int value) => value.toString().padLeft(2, '0');
-String day(DateTime date) => '${date.year}-${two(date.month)}-${two(date.day)}';
+/// Календарная дата клуба для [fixedNow].
+final DateTime now = DateTime(2026, 10, 21);
+
+/// Момент `hh:mm` по Алматы (UTC+5) в день [now].
+String clubTime(int hour, [int minute = 0]) =>
+    DateTime.utc(now.year, now.month, now.day, hour - 5, minute).toIso8601String();
 
 FakeApiClient buildClient() {
   final client = FakeApiClient();
@@ -49,14 +54,15 @@ FakeApiClient buildClient() {
     ],
   };
 
-  client.responses['GET /training-sessions?from=${day(now)}&to=${day(now)}'] = {
+  final today = ClubClock.dayRange(now);
+  client.responses['GET /training-sessions?from=${today.from}&to=${today.to}'] = {
     'data': [
       {
         'id': 'session-1',
         'groupName': 'Школьники 8–12 лет',
         'hallName': 'Заречная 4',
-        'startsAt': DateTime(now.year, now.month, now.day, 18).toUtc().toIso8601String(),
-        'endsAt': DateTime(now.year, now.month, now.day, 19, 30).toUtc().toIso8601String(),
+        'startsAt': clubTime(18),
+        'endsAt': clubTime(19, 30),
         'status': 'SCHEDULED',
       },
     ],
@@ -152,17 +158,27 @@ Future<AuthController> buildAuth(FakeApiClient client) async {
 
 void main() {
   setUpAll(() async {
+    ClubClock.setTimeZoneForTest('Asia/Almaty');
+    ClubClock.setNowForTest(fixedNow);
     await loadGoldenFonts();
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: обзор владельца', (tester) async {
+  testWidgets('скриншот: обзор владельца', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     final client = buildClient();
     final auth = await buildAuth(client);
 
-    await tester.pumpWidget(wrap(OwnerOverviewScreen(auth: auth, client: client, onOpen: (_) {})));
+    // В приложении обзор живёт внутри Scaffold оболочки: без Material-предка
+    // плитки KPI (InkWell) не строятся.
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: OwnerOverviewScreen(auth: auth, client: client, onOpen: (_) {}),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await expectLater(
@@ -171,7 +187,7 @@ void main() {
     );
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: спортсмены владельца', (tester) async {
+  testWidgets('скриншот: спортсмены владельца', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -193,7 +209,7 @@ void main() {
     );
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: финансы владельца', (tester) async {
+  testWidgets('скриншот: финансы владельца', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -215,7 +231,7 @@ void main() {
     );
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: расписание владельца', (tester) async {
+  testWidgets('скриншот: расписание владельца', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -237,9 +253,7 @@ void main() {
     );
   });
 
-  testWidgets(skip: !Platform.isWindows, 'скриншот: оболочка владельца с логотипом', (
-    tester,
-  ) async {
+  testWidgets('скриншот: оболочка владельца с логотипом', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 

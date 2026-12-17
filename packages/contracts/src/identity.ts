@@ -67,6 +67,8 @@ export interface LinkedAthlete {
   /** Связь с аккаунтом: SELF, PARENT, GUARDIAN. */
   relation: string;
   isPrimary: boolean;
+  /** Фото (ADR-0027): путь относительно базового URL API; `null` — нет. */
+  photoUrl: string | null;
 }
 
 /** Вход для resolvePermissions. */
