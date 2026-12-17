@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
+import '../../core/request_sequence.dart';
 import 'attendance_repository.dart';
 
 /// История посещений спортсмена (H5).
@@ -16,6 +17,9 @@ class AttendanceHistoryController extends ChangeNotifier {
 
   final AttendanceRepository _repository;
   final DateTime Function() _clock;
+
+  /// Отсекает ответы, пришедшие после более нового запроса (#259).
+  final RequestSequence _requests = RequestSequence();
 
   bool _loading = false;
   String? _error;
@@ -45,6 +49,7 @@ class AttendanceHistoryController extends ChangeNotifier {
   Future<void> load({required String token, required String athleteId}) async {
     _token = token;
     _athleteId = athleteId;
+    final request = _requests.next();
     _loading = true;
     _error = null;
     notifyListeners();
@@ -53,13 +58,27 @@ class AttendanceHistoryController extends ChangeNotifier {
       final to = _clock();
       final from = to.subtract(const Duration(days: 90));
 
-      _records = await _repository.history(token: token, athleteId: athleteId, from: from, to: to);
+      final records = await _repository.history(
+        token: token,
+        athleteId: athleteId,
+        from: from,
+        to: to,
+      );
+      // История прошлого ребёнка не должна попасть на экран нового.
+      if (_requests.isLatest(request)) {
+        _records = records;
+      }
     } on ApiException catch (error) {
+      if (!_requests.isLatest(request)) {
+        return;
+      }
       _error = _describe(error);
       _records = const [];
     } finally {
-      _loading = false;
-      notifyListeners();
+      if (_requests.isLatest(request)) {
+        _loading = false;
+        notifyListeners();
+      }
     }
   }
 

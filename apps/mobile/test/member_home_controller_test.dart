@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:octagon_mobile/core/api_exception.dart';
 import 'package:octagon_mobile/features/athletes/athlete_repository.dart';
@@ -158,6 +160,77 @@ void main() {
 
       expect(controller.selected?.id, 'athlete-2');
       expect(controller.group?.name, 'Дети 10-12');
+    });
+
+    test('медленный ответ по прошлому ребёнку не перезаписывает данные (#259)', () async {
+      client.responses['GET /me/athletes'] = {
+        'data': [
+          athlete(id: 'athlete-1', firstName: 'Алия', isPrimary: true),
+          athlete(id: 'athlete-2', firstName: 'Дамир'),
+        ],
+      };
+      client.responses['GET /groups/by-athlete/athlete-1'] = {'id': 'group-1', 'name': 'Дети 7-9'};
+      client.responses['GET /groups/by-athlete/athlete-2'] = {
+        'id': 'group-2',
+        'name': 'Дети 10-12',
+      };
+      client.responses['GET /training-sessions'] = {'data': <Map<String, dynamic>>[]};
+      client.responses['GET /attendance/summary'] = {'data': <Map<String, dynamic>>[]};
+      client.responses['GET /news'] = {'data': <Map<String, dynamic>>[]};
+
+      final controller = buildController(client);
+      await controller.load('token');
+
+      // Родитель выбирает Дамира, но сервер отвечает по нему медленно…
+      final slow = Completer<void>();
+      client.gates['GET /groups/by-athlete/athlete-2'] = slow.future;
+      final switchToSecond = controller.select(controller.athletes[1]);
+
+      // …и тут же возвращается к Алие: этот ответ приходит первым.
+      await controller.select(controller.athletes[0]);
+      expect(controller.group?.name, 'Дети 7-9');
+
+      slow.complete();
+      await switchToSecond;
+
+      expect(controller.selected?.id, 'athlete-1');
+      expect(controller.group?.name, 'Дети 7-9');
+      expect(controller.loading, isFalse);
+    });
+
+    test('загрузка, начатая до переключения, не возвращает прошлого ребёнка (#259)', () async {
+      client.responses['GET /me/athletes'] = {
+        'data': [
+          athlete(id: 'athlete-1', firstName: 'Алия', isPrimary: true),
+          athlete(id: 'athlete-2', firstName: 'Дамир'),
+        ],
+      };
+      client.responses['GET /groups/by-athlete/athlete-1'] = {'id': 'group-1', 'name': 'Дети 7-9'};
+      client.responses['GET /groups/by-athlete/athlete-2'] = {
+        'id': 'group-2',
+        'name': 'Дети 10-12',
+      };
+      client.responses['GET /training-sessions'] = {'data': <Map<String, dynamic>>[]};
+      client.responses['GET /attendance/summary'] = {'data': <Map<String, dynamic>>[]};
+      client.responses['GET /news'] = {'data': <Map<String, dynamic>>[]};
+
+      final controller = buildController(client);
+      await controller.load('token');
+
+      // Возврат в приложение запускает перезагрузку, она застревает на группе
+      // Алии; в это время родитель выбирает Дамира.
+      final slow = Completer<void>();
+      client.gates['GET /groups/by-athlete/athlete-1'] = slow.future;
+      final reload = controller.retry();
+      await pumpEventQueue();
+      await controller.select(controller.athletes[1]);
+
+      slow.complete();
+      await reload;
+
+      expect(controller.selected?.id, 'athlete-2');
+      expect(controller.group?.name, 'Дети 10-12');
+      expect(controller.loading, isFalse);
     });
 
     test('без связанных спортсменов состояние пустое', () async {

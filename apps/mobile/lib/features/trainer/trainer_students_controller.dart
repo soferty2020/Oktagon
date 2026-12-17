@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
+import '../../core/request_sequence.dart';
 import 'trainer_repository.dart';
 
 /// Ученик тренера: спортсмен из его групп.
@@ -39,6 +40,9 @@ class TrainerStudentsController extends ChangeNotifier {
 
   final TrainerRepository _repository;
 
+  /// Отсекает ответы, пришедшие после более нового запроса (#259).
+  final RequestSequence _requests = RequestSequence();
+
   bool _loading = false;
   String? _error;
   String? _token;
@@ -71,6 +75,7 @@ class TrainerStudentsController extends ChangeNotifier {
   /// данных при ошибке (возврат в приложение, заход во вкладку).
   Future<void> load(String token, {bool silent = false}) async {
     _token = token;
+    final request = _requests.next();
     if (!silent) {
       _loading = true;
       _error = null;
@@ -98,19 +103,24 @@ class TrainerStudentsController extends ChangeNotifier {
         }
       }
 
+      if (!_requests.isLatest(request)) {
+        return;
+      }
       _students = byId.values.toList()
         ..sort((left, right) => left.displayName.compareTo(right.displayName));
       _error = null;
     } on ApiException catch (error) {
-      if (!silent) {
+      if (!silent && _requests.isLatest(request)) {
         _error = _describe(error);
         _students = const [];
       }
     } finally {
-      if (!silent) {
+      // Последний запрос снимает индикатор, даже если он тихий: он мог
+      // вытеснить обычную загрузку, и та индикатор уже не снимет.
+      if (_requests.isLatest(request)) {
         _loading = false;
+        notifyListeners();
       }
-      notifyListeners();
     }
   }
 
