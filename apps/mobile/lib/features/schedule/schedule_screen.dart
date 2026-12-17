@@ -83,6 +83,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     }
   }
 
+  /// Свайп вниз: обновление без смены экрана на индикатор загрузки, иначе
+  /// список исчезал бы посреди жеста.
+  Future<void> _pullToRefresh() async {
+    final token = widget.auth.session?.accessToken;
+    if (token != null) {
+      await widget.controller.load(token: token, groupId: widget.groupId, silent: true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -100,9 +109,20 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         }
 
         if (widget.groupId == null) {
-          return const _EmptyView(
-            title: 'Группа не назначена',
-            message: 'Когда спортсмена распределят в группу, здесь появится расписание.',
+          return RefreshIndicator(
+            onRefresh: _pullToRefresh,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: const _EmptyView(
+                    title: 'Группа не назначена',
+                    message: 'Когда спортсмена распределят в группу, здесь появится расписание.',
+                  ),
+                ),
+              ),
+            ),
           );
         }
 
@@ -119,46 +139,50 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
         final selectedSessions = _sessionsForDate(effectiveDate);
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xxl,
-          ),
-          children: [
-            Text('Расписание', style: Theme.of(context).textTheme.headlineMedium),
-            if (widget.athleteName.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(widget.athleteName, style: TextStyle(color: AppColors.textSecondary)),
-            ],
-            const SizedBox(height: AppSpacing.lg),
-
-            _DateStrip(
-              dates: dates,
-              selected: effectiveDate,
-              hasSessions: (date) => _sessionsForDate(date).isNotEmpty,
-              onSelect: (date) => setState(() => _selectedDate = date),
+        return RefreshIndicator(
+          onRefresh: _pullToRefresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xxl,
             ),
-
-            const SizedBox(height: AppSpacing.lg),
-
-            if (selectedSessions.isEmpty)
-              const _EmptyView(
-                title: 'Занятий нет',
-                message: 'В этот день тренировок нет. Выберите другой день.',
-                compact: true,
-              )
-            else
-              for (final session in selectedSessions) ...[
-                _SessionTile(
-                  session: session,
-                  canReportAbsence: _canReportAbsence(session),
-                  onReportAbsence: () => _reportAbsence(session),
-                ),
-                const SizedBox(height: AppSpacing.sm),
+            children: [
+              Text('Расписание', style: Theme.of(context).textTheme.headlineMedium),
+              if (widget.athleteName.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(widget.athleteName, style: TextStyle(color: AppColors.textSecondary)),
               ],
-          ],
+              const SizedBox(height: AppSpacing.lg),
+
+              _DateStrip(
+                dates: dates,
+                selected: effectiveDate,
+                hasSessions: (date) => _sessionsForDate(date).isNotEmpty,
+                onSelect: (date) => setState(() => _selectedDate = date),
+              ),
+
+              const SizedBox(height: AppSpacing.lg),
+
+              if (selectedSessions.isEmpty)
+                const _EmptyView(
+                  title: 'Занятий нет',
+                  message: 'В этот день тренировок нет. Выберите другой день.',
+                  compact: true,
+                )
+              else
+                for (final session in selectedSessions) ...[
+                  _SessionTile(
+                    session: session,
+                    canReportAbsence: _canReportAbsence(session),
+                    onReportAbsence: () => _reportAbsence(session),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+            ],
+          ),
         );
       },
     );

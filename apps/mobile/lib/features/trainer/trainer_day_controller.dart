@@ -38,11 +38,15 @@ class TrainerDayController extends ChangeNotifier {
   /// Учеников в группах (сумма по группам).
   int get studentsCount => _groups.fold(0, (sum, group) => sum + group.activeMembersCount);
 
-  Future<void> load(String token) async {
+  /// [silent] — обновление без индикатора загрузки и без сброса показанных
+  /// данных при ошибке (возврат в приложение, заход во вкладку).
+  Future<void> load(String token, {bool silent = false}) async {
     _token = token;
-    _loading = true;
-    _error = null;
-    notifyListeners();
+    if (!silent) {
+      _loading = true;
+      _error = null;
+      notifyListeners();
+    }
 
     try {
       _groups = await _repository.listGroups(token);
@@ -61,11 +65,16 @@ class TrainerDayController extends ChangeNotifier {
       // Отмененные занятия не показываются: место в расписании они уже не
       // занимают, и тренеру не нужно подтверждать их проведение.
       _todaySessions = sessions.where((session) => !session.isCancelled).toList(growable: false);
+      _error = null;
     } on ApiException catch (error) {
-      _error = _describe(error);
-      _todaySessions = const [];
+      if (!silent) {
+        _error = _describe(error);
+        _todaySessions = const [];
+      }
     } finally {
-      _loading = false;
+      if (!silent) {
+        _loading = false;
+      }
       notifyListeners();
     }
   }
@@ -74,6 +83,15 @@ class TrainerDayController extends ChangeNotifier {
     final token = _token;
     if (token != null) {
       await load(token);
+    }
+  }
+
+  /// Тихое обновление: «сегодня» пересчитывается по текущей дате, поэтому после
+  /// полуночи приложение, не закрывавшееся со вчера, показывает новый день.
+  Future<void> refresh() async {
+    final token = _token;
+    if (token != null) {
+      await load(token, silent: true);
     }
   }
 

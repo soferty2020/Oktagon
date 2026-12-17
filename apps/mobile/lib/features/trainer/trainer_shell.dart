@@ -61,12 +61,67 @@ class TrainerShell extends StatefulWidget {
   State<TrainerShell> createState() => _TrainerShellState();
 }
 
-class _TrainerShellState extends State<TrainerShell> {
+class _TrainerShellState extends State<TrainerShell> with WidgetsBindingObserver {
   int _index = 0;
+
+  /// Когда приложение ушло в фон: по нему понятно, насколько устарели данные.
+  DateTime? _pausedAt;
+
+  /// Сколько приложение может пробыть в фоне, прежде чем данные обновятся при
+  /// возврате.
+  static const Duration _staleAfter = Duration(minutes: 2);
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Возврат после перерыва: «Сегодня» после полуночи должно показать новый день,
+  /// а группы, ученики и чаты — новые назначения и сообщения.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _pausedAt = DateTime.now();
+      return;
+    }
+    if (state != AppLifecycleState.resumed) {
+      return;
+    }
+    final pausedAt = _pausedAt;
+    _pausedAt = null;
+    if (pausedAt != null && DateTime.now().difference(pausedAt) >= _staleAfter) {
+      widget.day.refresh();
+      widget.calendar.refresh();
+      widget.students.refresh();
+      widget.chats.refresh();
+    }
+  }
+
+  /// Тихое обновление при заходе во вкладку.
+  void _selectTab(int index) {
+    final changed = index != _index;
+    setState(() => _index = index);
+    if (!changed) {
+      return;
+    }
+    switch (index) {
+      case 0:
+        widget.day.refresh();
+      case 1:
+        widget.calendar.refresh();
+      case 2:
+        widget.students.refresh();
+      case 4:
+        // Значок непрочитанных на «Ещё» должен быть свежим.
+        widget.chats.refresh();
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // Список чатов грузится сразу: иначе число непрочитанных на «Ещё» появлялось
     // бы только после захода в раздел.
     final token = widget.auth.session?.accessToken;
@@ -158,7 +213,7 @@ class _TrainerShellState extends State<TrainerShell> {
         listenable: widget.chats,
         builder: (context, _) => NavigationBar(
           selectedIndex: _index,
-          onDestinationSelected: (index) => setState(() => _index = index),
+          onDestinationSelected: _selectTab,
           destinations: [
             const NavigationDestination(
               icon: Icon(Icons.today_outlined),
