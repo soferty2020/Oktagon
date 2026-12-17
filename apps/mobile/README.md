@@ -35,11 +35,18 @@ flutter build web        # проверка компиляции (не треб�
 Скриншоты экранов для проверки дизайна:
 
 ```bash
-flutter test --update-goldens test/golden_screens_test.dart test/golden_trainer_test.dart
+flutter test --update-goldens test/golden_screens_test.dart test/golden_trainer_test.dart \
+  test/golden_owner_test.dart test/golden_owner_v2_test.dart
 ```
 
-Эталоны лежат в `test/goldens`. Тесты выполняются только на Windows: на Linux
-шрифт подменяется тестовым, и сравнение теряет смысл (в CI шаг пропускается).
+Эталоны лежат в `test/goldens` и проверяются обычным `flutter test`, в том числе
+в CI (#263). Шрифты берутся из репозитория (Inter) и из Flutter SDK (Roboto,
+Material Icons), а не из системы, «сейчас» и время занятий заданы в поясе клуба,
+поэтому скриншот не зависит от машины, даты и часового пояса. Эталоны создаются
+на Linux, как в CI: там сравнение попиксельное. На Windows и macOS сглаживание
+текста может слегка отличаться, поэтому там допускается расхождение до 0,5 %
+(`test/flutter_test_config.dart`). Пересоздавать эталоны лучше на Linux (или в
+WSL), иначе CI увидит разницу.
 
 `flutter build web` используется для проверки компиляции в окружениях без
 Android SDK.

@@ -360,7 +360,8 @@ class _WeekView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final days = List.generate(7, (index) => start.add(Duration(days: index)));
-    final today = DateTime.now();
+    // Сегодня по часам клуба: так же строится и запрос расписания.
+    final today = ClubClock.todayInClub();
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -461,7 +462,8 @@ class _MonthView extends StatelessWidget {
         counts[local.day] = (counts[local.day] ?? 0) + 1;
       }
     }
-    final today = DateTime.now();
+    // Сегодня по часам клуба: так же строится и запрос расписания.
+    final today = ClubClock.todayInClub();
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
