@@ -29,8 +29,8 @@
     "db:studio": "pnpm --filter @octagon/api db:studio"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "prettier": "^3.10.2"
+    "@biomejs/biome": "^2.6.11",
+    "prettier": "^3.10.3"
   },
   "pnpm": {
     "overrides": {
